@@ -1735,6 +1735,7 @@ export default {
     otherActorsLabel: "Ostali akteri",
     performanceRelatedOutputTypeLabel: "Tip rezultata",
     performanceRelatedOutputLabel: "Rezultat vezan za performans",
+    updatePerformanceRelatedOutputLabel: "Ažuriraj rezultat vezan za performans",
     sectionLabel: "Sekcija",
     organizersLabel: "Organizatori",
     invitedSpeakersLabel: "Pozvani govornici",

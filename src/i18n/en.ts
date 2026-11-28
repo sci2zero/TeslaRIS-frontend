@@ -1728,6 +1728,7 @@ export default {
     otherActorsLabel: "Other actors",
     performanceRelatedOutputTypeLabel: "Performance related output type",
     performanceRelatedOutputLabel: "Performance related output",
+    updatePerformanceRelatedOutputLabel: "Update performance related output",
     sectionLabel: "Section",
     organizersLabel: "Organizers",
     invitedSpeakersLabel: "Invited speakers",
