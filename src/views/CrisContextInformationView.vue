@@ -332,6 +332,8 @@ import { useValidationUtils } from '@/utils/ValidationUtils';
 const IDENTIFIER_GROUP_LABELS: { entityType: ApplicableEntityType, labelKey: string }[] = [
     { entityType: ApplicableEntityType.PERSON, labelKey: "personLabel" },
     { entityType: ApplicableEntityType.ORGANISATION_UNIT, labelKey: "organisationUnitLabel" },
+    { entityType: ApplicableEntityType.PROJECT, labelKey: "projectLabel" },
+    { entityType: ApplicableEntityType.FUNDING, labelKey: "fundingLabel" },
     { entityType: ApplicableEntityType.DOCUMENT, labelKey: "documentLabel" }
 ];
 

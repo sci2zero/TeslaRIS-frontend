@@ -31,9 +31,9 @@
             rel="noopener noreferrer"
             class="underline break-all"
         >
-            {{ entityIdentifier.value }}
+            {{ entityIdentifier.linkText }}
         </a>
-        <template v-else>
+        <template v-else-if="!entityIdentifier.valueHidden">
             {{ entityIdentifier.value }}
         </template>
     </landing-meta-item>
@@ -50,7 +50,7 @@ import { nationalIdentifierNameOf, useCrisContextInformation, useIdentifierConfi
 import { ApplicableEntityType } from "@/models/Common";
 import { returnCurrentLocaleContent } from "@/i18n/MultilingualContentUtil";
 import type { EntityIdentifierResponse } from "@/models/IdentifierModel";
-import { buildIdentifierUrl } from "@/utils/StringUtil";
+import { buildEntityIdentifierUrl } from "@/utils/StringUtil";
 
 
 const props = defineProps<{
@@ -92,7 +92,6 @@ const featuredIdentifiers = computed(() => {
             isIdentifierShown(props.entityType, featured.identifier, featured.value));
 });
 
-// Every set value of an identifier marked as featured, shown after the configured ones.
 const featuredEntityIdentifiers = computed(() => {
     // Read so that labels recompute on a language switch.
     const _activeLocale = locale.value;
@@ -100,13 +99,20 @@ const featuredEntityIdentifiers = computed(() => {
     return props.entityIdentifiers
         .filter(entityIdentifier =>
             entityIdentifier.identifierResponse?.featured && !!entityIdentifier.value)
-        .map(entityIdentifier => ({
-            id: entityIdentifier.id,
-            value: entityIdentifier.value,
-            label: returnCurrentLocaleContent(entityIdentifier.identifierResponse.title) ??
-                entityIdentifier.identifierResponse.code,
-            url: buildIdentifierUrl(entityIdentifier.identifierResponse.urlTemplate,
-                entityIdentifier.value)
-        }));
+        .map(entityIdentifier => {
+            const label = returnCurrentLocaleContent(entityIdentifier.identifierResponse.title) ??
+                entityIdentifier.identifierResponse.code;
+
+            return {
+                id: entityIdentifier.id,
+                value: entityIdentifier.value,
+                label: label,
+                valueHidden: !!entityIdentifier.identifierResponse.valueHidden,
+                linkText: entityIdentifier.identifierResponse.valueHidden ?
+                    t("openInSourceLabel", { source: label }) : entityIdentifier.value,
+                url: buildEntityIdentifierUrl(entityIdentifier.identifierResponse,
+                    entityIdentifier.value)
+            };
+        });
 });
 </script>

@@ -63,7 +63,7 @@
                 </v-row>
 
                 <!-- Grant Agreement ID -->
-                <v-row>
+                <v-row v-if="canBeUpdated(ApplicableEntityType.FUNDING, 'grantAgreementId')">
                     <v-col cols="12">
                         <ui-input
                             v-model="grantAgreementId"
@@ -227,6 +227,8 @@ import type { AxiosError } from 'axios';
 import type { ErrorResponse } from '@/models/Common';
 import type {Funding, FundingType, PrepopulatedFundingMetadata} from "@/models/FundingModel";
 import MonetaryAmountInput from "@/components/core/MonetaryAmountInput.vue";
+import { useIdentifierConfiguration } from '@/composables/useCrisContextInformation';
+import { ApplicableEntityType } from '@/models/Common';
 import type { MonetaryAmount } from "@/models/Common";
 import IDFFundingMetadataPrepopulator from "@/components/project/IDFFundingMetadataPrepopulator.vue";
 import ProjectAutocompleteSearch from "@/components/project/ProjectAutocompleteSearch.vue";
@@ -300,6 +302,8 @@ const {
     requiredFieldRules,
     uriValidationRules
 } = useValidationUtils();
+
+const { canBeUpdated } = useIdentifierConfiguration();
 
 const requiredSelectionRules = [(v: any[]) => v.length > 0 || i18n.t("requiredFieldMessage")];
 
