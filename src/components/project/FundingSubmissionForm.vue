@@ -11,10 +11,10 @@
                     </v-col>
                 </v-row>
 
-                <!-- Project* -->
+                <!-- Project -->
                 <v-row v-if="!presetProject">
                     <v-col cols="12">
-                        <project-autocomplete-search v-model="selectedProject" required />
+                        <project-autocomplete-search v-model="selectedProject" />
                     </v-col>
                 </v-row>
 
@@ -398,7 +398,7 @@ const submitFunding = (stayOnPage: boolean) => {
         internalInvestment: internalInvestment.value,
         oaMandated: oaMandated.value,
         oaMandateUrl: oaMandateUrl.value || undefined,
-        projectId: props.presetProject?.id ?? selectedProject.value.value,
+        projectId: props.presetProject?.id ?? (selectedProject.value.value > 0 ? selectedProject.value.value : undefined),
         fundingCallId: props.presetFundingCallId ?? (selectedFundingCall.value.value > 0 ? selectedFundingCall.value.value : undefined),
         funderId: selectedFunder.value.value > 0 ? selectedFunder.value.value : undefined,
         internalIdentifiers: [],
