@@ -19,7 +19,7 @@
   "dependencies": {
     "@floating-ui/dom": "^1.6.0",
     "@mdi/font": "5.9.55",
-    "@tailwindcss/vite": "^4.1.11",
+    "@tailwindcss/vite": "^4.3.5",
     "@tiptap/extensions": "^3.31.3",
     "@tiptap/pm": "^3.31.3",
     "@tiptap/starter-kit": "^3.31.3",
