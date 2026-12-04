@@ -25,6 +25,18 @@
                 {{ showAll ? $t("showForInstitutionLabel") : $t("showAllLabel") }}
             </v-btn>
         </v-col>
+        <v-col cols="auto">
+            <v-btn
+                class="mt-2"
+                icon
+                variant="text"
+                :to="'/' + $i18n.locale + '/loader/ignored'">
+                <v-icon>mdi-eye-off-outline</v-icon>
+                <v-tooltip activator="parent" location="bottom">
+                    {{ $t("ignoredImportsLabel") }}
+                </v-tooltip>
+            </v-btn>
+        </v-col>
     </v-row>
     <v-container v-if="(!noRecordsRemaining && !isAdmin) || (!noRecordsRemaining && isAdmin && ((selectedOrganisationUnit && selectedOrganisationUnit.value > 0) || showAll))">
         <h1>{{ $t("currentlyLoadingLabel") }}: {{ returnCurrentLocaleContent(currentLoadRecord?.title) }}</h1>
@@ -52,6 +64,12 @@
             class="load-action mb-5 same-line"
             @click="skipDocument(true)">
             {{ $t('notMyPublicationLabel') }}
+        </v-btn>
+        <v-btn
+            v-if="isAdmin"
+            class="load-action mb-5 same-line"
+            @click="displayIgnoreDialog = true">
+            {{ $t('ignoreDocumentLabel') }}
         </v-btn>
         <v-btn
             class="load-action mb-5 same-line"
@@ -169,15 +187,21 @@
             @unbind="skipDocument(true)"
         />
 
+        <persistent-question-dialog
+            v-model="displayIgnoreDialog"
+            :title="$t('areYouSureLabel')"
+            :message="$t('ignoreDocumentMessage')"
+            @continue="ignoreDocument" />
+
         <toast v-model="snackbar" :message="errorMessage" />
     </v-container>
     <v-container v-else-if="isAdmin && selectedOrganisationUnit && selectedOrganisationUnit.value <= 0 && !showAll">
-        <h1 class="text-3xl font-bold tracking-tight text-slate-800">
+        <h1 class="text-3xl font-bold tracking-tight text-slate-800 text-center mt-10">
             {{ $t("selectInstitutionMessage") }}
         </h1>
     </v-container>
     <v-container v-else>
-        <h1 class="text-3xl font-bold tracking-tight text-slate-800">
+        <h1 class="text-3xl font-bold tracking-tight text-slate-800 text-center mt-10">
             {{ $t("noRecordsRemainingMessage") }}
         </h1>
     </v-container>
@@ -209,11 +233,12 @@ import { type LanguageTagResponse } from "@/models/Common";
 import AuthorshipSelectionModal from "@/components/import/AuthorshipSelectionModal.vue";
 import { getErrorMessageForErrorKey } from "@/i18n";
 import { useRoute, useRouter } from "vue-router";
+import PersistentQuestionDialog from "@/components/core/comparators/PersistentQuestionDialog.vue";
 
 
 export default defineComponent({
     name: "LoaderView",
-    components: { ImportAuthor, ImportJournal, ImportJournalPublicationDetails, ImportProceedingsPublicationDetails, Deduplicator, ImportProceedings, Toast, OrganisationUnitAutocompleteSearch, AuthorshipSelectionModal },
+    components: { ImportAuthor, ImportJournal, ImportJournalPublicationDetails, ImportProceedingsPublicationDetails, Deduplicator, ImportProceedings, Toast, OrganisationUnitAutocompleteSearch, AuthorshipSelectionModal, PersistentQuestionDialog },
     setup() {
         const selectedOrganisationUnit = ref<{ title: string, value: number }>({title: "", value: -1});
         const { isAdmin, isResearcher } = useUserRole();
@@ -389,6 +414,28 @@ export default defineComponent({
                 importAuthorsRef.value = [];
                 importAuthorsRef.value.length = 0;
                 fetchNextRecordForLoading();
+                smartLoading.value = shouldToggleSmartLoading;
+            });
+        };
+
+        const displayIgnoreDialog = ref(false);
+
+        const ignoreDocument = () => {
+            const shouldToggleSmartLoading = smartLoading.value;
+            smartLoading.value = false;
+            currentSmartSkipRunId.value = crypto.randomUUID();
+
+            ImportService.ignoreWizardRecord(
+                selectedOrganisationUnit.value.value > 0 ? selectedOrganisationUnit.value.value : null
+            ).then(() => {
+                stepperValue.value = shouldToggleSmartLoading ? 0 : 1;
+                importAuthorsRef.value = [];
+                importAuthorsRef.value.length = 0;
+                fetchNextRecordForLoading();
+                smartLoading.value = shouldToggleSmartLoading;
+            }).catch((error) => {
+                errorMessage.value = getErrorMessageForErrorKey(error.response?.data?.message);
+                snackbar.value = true;
                 smartLoading.value = shouldToggleSmartLoading;
             });
         };
@@ -822,6 +869,7 @@ export default defineComponent({
             localiseDate, stepperValue, steps, stepperRef,
             nextStep, previousStep, canAdvance,
             skipDocument, importAuthorsRef, smartSkip,
+            displayIgnoreDialog, ignoreDocument,
             loadingJournalPublication, updateRecord,
             loadingProceedingsPublication, finishLoad,
             journalImportRef, journalPublicationDetailsRef,

@@ -1,7 +1,7 @@
 import type { AxiosResponse } from "axios";
 import { BaseService } from "../BaseService";
 import axios from "axios";
-import type { AuthorCentricInstitutionHarvestRequest, FormatDescription, JournalPublicationLoad, ProceedingsPublicationLoad, RecurrenceType } from "@/models/LoadModel";
+import type { AuthorCentricInstitutionHarvestRequest, FormatDescription, IgnoredImport, JournalPublicationLoad, ProceedingsPublicationLoad, RecurrenceType } from "@/models/LoadModel";
 import type { OrganisationUnitResponse } from "@/models/OrganisationUnitModel";
 import type { PublicationSeries } from "@/models/PublicationSeriesModel";
 import type { Page } from "@/models/Common";
@@ -62,6 +62,18 @@ export class ImportService extends BaseService {
 
     async skipWizard(institutionId: number | null = null, removeFromRecord: boolean = false): Promise<AxiosResponse<void>> {
           return super.sendRequest(axios.patch, `load/skip?removeFromRecord=${removeFromRecord}${institutionId ? "&institutionId=" + institutionId : ""}`);
+    }
+
+    async ignoreWizardRecord(institutionId: number | null = null): Promise<AxiosResponse<void>> {
+          return super.sendRequest(axios.patch, `load/ignore${institutionId ? "?institutionId=" + institutionId : ""}`);
+    }
+
+    async getIgnoredRecords(page: number, size: number, institutionId: number | null = null): Promise<AxiosResponse<Page<IgnoredImport>>> {
+          return super.sendRequest(axios.get, `load/ignored?page=${page}&size=${size}${institutionId ? "&institutionId=" + institutionId : ""}`);
+    }
+
+    async restoreIgnoredRecord(recordId: string): Promise<AxiosResponse<void>> {
+          return super.sendRequest(axios.patch, `load/ignored/${recordId}/restore`);
     }
 
     async prepareOldDocumentForOverwriting(oldDocumentId: number, institutionId: number | null = null): Promise<AxiosResponse<void>> {

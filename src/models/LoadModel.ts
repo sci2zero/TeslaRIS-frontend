@@ -103,3 +103,13 @@ export enum RecurrenceType {
     THREE_MONTHLY = "THREE_MONTHLY",
     YEARLY = "YEARLY"
 }
+
+export interface IgnoredImport {
+    id: string;
+    titleSr: string;
+    titleOther: string;
+    authorNames: string;
+    type: string;
+    year: number | null;
+    doi: string | null;
+}

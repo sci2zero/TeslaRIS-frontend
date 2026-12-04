@@ -44,6 +44,7 @@ import SubmitMonographView from "@/views/SubmitMonographView.vue";
 import MonographLandingView from "@/views/landingPages/MonographLandingView.vue";
 import HarvesterView from "@/views/HarvesterView.vue";
 import LoaderView from "@/views/LoaderView.vue";
+import IgnoredImportsView from "@/views/IgnoredImportsView.vue";
 import JournalPublicationsComparatorView from "@/views/comparators/journal/JournalPublicationsComparatorView.vue";
 import JournalMetadataComparatorView from "@/views/comparators/journal/JournalMetadataComparatorView.vue";
 import PersonPublicationsComparatorView from "@/views/comparators/person/PersonPublicationsComparatorView.vue";
@@ -1250,6 +1251,15 @@ const router = createRouter({
                     meta: {
                         authenticated: true,
                         authorities: [roles.researcher, roles.admin, roles.institutionalEditor],
+                    },
+                },
+                {
+                    path: "loader/ignored",
+                    name: "ignoredImports",
+                    component: IgnoredImportsView,
+                    meta: {
+                        authenticated: true,
+                        authorities: [roles.admin],
                     },
                 },
                 {
