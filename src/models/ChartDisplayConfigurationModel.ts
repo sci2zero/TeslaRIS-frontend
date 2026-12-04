@@ -37,9 +37,13 @@ export interface OUChartDisplaySettings extends BaseChartDisplaySettings {
     viewCountDocumentLeaderboard: ChartDisplaySettings;
     downloadCountDocumentLeaderboard: ChartDisplaySettings;
     citationCountDocumentLeaderboard: ChartDisplaySettings;
+    projectCountTotal: ChartDisplaySettings;
+    projectCountByYear: ChartDisplaySettings;
 }
 
 export interface PersonChartDisplaySettings extends BaseChartDisplaySettings {
+    projectCountTotal: ChartDisplaySettings;
+    projectCountByYear: ChartDisplaySettings;
 }
 
 export interface DigitalLibraryChartDisplaySettings {

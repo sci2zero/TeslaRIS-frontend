@@ -688,6 +688,7 @@
                         :display-publications-tab="displaySettings.shouldDisplayPublicationTab()"
                         :display-type-ratios-tab="displaySettings.shouldDisplayTypeTab()"
                         :display-statistics-tab="displaySettings.shouldDisplayStatisticsTab()"
+                        :display-projects-tab="displaySettings.shouldDisplayProjectsTab()"
                         :is-digital-library-client="organisationUnit?.clientInstitutionDl"
                     />
                 </landing-section-card>

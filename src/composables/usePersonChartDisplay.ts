@@ -63,18 +63,28 @@ export function usePersonChartDisplay(personId: Ref<number> | number) {
             settings.citationCountByYear.display;
     };
 
+    const shouldDisplayProjectsTab = () => {
+        if (!displaySettings.value) return false;
+
+        const settings = displaySettings.value
+        return Boolean(settings.projectCountTotal?.display ||
+            settings.projectCountByYear?.display);
+    };
+
     const shouldDisplayVisualisations = () => {
         if (!displaySettings.value) return false;
         
         return shouldDisplayPublicationTab() ||
             shouldDisplayTypeTab() ||
-            shouldDisplayStatisticsTab();
+            shouldDisplayStatisticsTab() ||
+            shouldDisplayProjectsTab();
     };
 
     return {
         displaySettings, loading, error,
         loadDisplaySettings, shouldDisplayStatisticsTab,
         shouldDisplayPublicationTab, shouldDisplayTypeTab,
-        shouldDisplayCitationsTab, shouldDisplayVisualisations
+        shouldDisplayCitationsTab, shouldDisplayVisualisations,
+        shouldDisplayProjectsTab
     };
 }

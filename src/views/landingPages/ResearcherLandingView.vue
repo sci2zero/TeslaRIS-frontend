@@ -408,6 +408,7 @@
                                 :display-type-ratios-tab="displaySettings.shouldDisplayTypeTab()"
                                 :display-citations-tab="displaySettings.shouldDisplayCitationsTab()"
                                 :display-statistics-tab="displaySettings.shouldDisplayStatisticsTab()"
+                                :display-projects-tab="displaySettings.shouldDisplayProjectsTab()"
                             />
                         </div>
                     </landing-section-card>
