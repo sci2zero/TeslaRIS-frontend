@@ -45,6 +45,7 @@ export interface MigrationStartRequest {
     modifiedAfter: string | null;
     backfillOnlyCreated: boolean;
     isUpdate: boolean;
+    fixAfterMigration: boolean;
 }
 
 export interface MigrationScheduleRequest {
@@ -53,6 +54,7 @@ export interface MigrationScheduleRequest {
     modifiedAfterDays: number;
     backfillOnlyCreated: boolean;
     isUpdate: boolean;
+    fixAfterMigration: boolean;
     timestamp: string;
     recurrence: RecurrenceType;
 }

@@ -1,7 +1,7 @@
 <template>
     <v-form v-model="isFormValid" @submit.prevent>
         <v-row>
-            <v-col cols="6">
+            <v-col v-if="canBeUpdated(ApplicableEntityType.FUNDING, 'doi')" cols="6">
                 <ui-input
                     v-model="doi"
                     label="DOI"
@@ -9,7 +9,7 @@
                     :rules="doiValidationRules"
                 />
             </v-col>
-            <v-col cols="6">
+            <v-col v-if="canBeUpdated(ApplicableEntityType.FUNDING, 'grantAgreementId')" cols="6">
                 <ui-input
                     v-model="grantAgreementId"
                     :label="$t('grantAgreementIdLabel')"
@@ -176,6 +176,8 @@ import MonetaryAmountInput from '@/components/core/MonetaryAmountInput.vue';
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import { toMultilingualTextInput } from '@/i18n/MultilingualContentUtil';
 import { useLanguageTags } from '@/composables/useLanguageTags';
+import { useIdentifierConfiguration } from '@/composables/useCrisContextInformation';
+import { ApplicableEntityType } from '@/models/Common';
 import type { MonetaryAmount, MultilingualContent } from '@/models/Common';
 import type {Funding, FundingType} from '@/models/FundingModel';
 import { getFundingTypesForGivenLocale } from '@/i18n/fundingType';
@@ -192,6 +194,7 @@ const isFormValid = ref(false);
 const { languageTags } = useLanguageTags();
 
 const { doiValidationRules } = useValidationUtils();
+const { canBeUpdated } = useIdentifierConfiguration();
 
 const displayFunderRef = ref<typeof MultilingualTextInput>();
 const displayCallRef = ref<typeof MultilingualTextInput>();

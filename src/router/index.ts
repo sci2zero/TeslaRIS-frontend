@@ -44,6 +44,7 @@ import SubmitMonographView from "@/views/SubmitMonographView.vue";
 import MonographLandingView from "@/views/landingPages/MonographLandingView.vue";
 import HarvesterView from "@/views/HarvesterView.vue";
 import LoaderView from "@/views/LoaderView.vue";
+import IgnoredImportsView from "@/views/IgnoredImportsView.vue";
 import JournalPublicationsComparatorView from "@/views/comparators/journal/JournalPublicationsComparatorView.vue";
 import JournalMetadataComparatorView from "@/views/comparators/journal/JournalMetadataComparatorView.vue";
 import PersonPublicationsComparatorView from "@/views/comparators/person/PersonPublicationsComparatorView.vue";
@@ -143,6 +144,7 @@ import RepositoryAnalyticsView from "@/views/revisions/RepositoryAnalyticsView.v
 import IssueExplorerView from "@/views/revisions/IssueExplorerView.vue";
 import PolicyExplorerView from "@/views/revisions/PolicyExplorerView.vue";
 import DataQualityFixatorView from "@/views/revisions/DataQualityFixatorView.vue";
+import PolicyManagementView from "@/views/revisions/PolicyManagementView.vue";
 import MigrationControlPanelView from "@/views/migration/MigrationControlPanelView.vue";
 
 
@@ -1252,6 +1254,15 @@ const router = createRouter({
                     },
                 },
                 {
+                    path: "loader/ignored",
+                    name: "ignoredImports",
+                    component: IgnoredImportsView,
+                    meta: {
+                        authenticated: true,
+                        authorities: [roles.admin],
+                    },
+                },
+                {
                     path: "reset-password/:resetToken",
                     name: "resetPassword",
                     component: ResetPasswordView,
@@ -1614,6 +1625,15 @@ const router = createRouter({
                     meta: {
                         authenticated: true,
                         authorities: [roles.admin, roles.institutionalEditor, roles.viceDeanForScience],
+                    },
+                },
+                {
+                    path: "policy-management",
+                    name: "policyManagement",
+                    component: PolicyManagementView,
+                    meta: {
+                        authenticated: true,
+                        authorities: [roles.admin],
                     },
                 },
                 {

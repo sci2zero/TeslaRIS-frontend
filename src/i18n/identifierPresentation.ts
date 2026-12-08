@@ -35,8 +35,8 @@ const ORGANISATION_UNIT: Record<string, IdentifierPresentation> = {
     openAlexId: { label: "OpenAlex ID", abbrev: "OA", tone: "slate", linkType: "open_alex" },
     wikidata: { label: "Wikidata ID", abbrev: "WD", tone: "indigo", linkType: "wikidata" },
     ringgold: { label: "Ringgold ID", abbrev: "RG", tone: "slate" },
-    fundref: { label: "FundRef", abbrev: "FR", tone: "slate" },
-    isni: { label: "ISNI", abbrev: "ISNI", tone: "slate" },
+    fundref: { label: "FundRef", abbrev: "FR", tone: "slate", linkType: "fundref" },
+    isni: { label: "ISNI", abbrev: "ISNI", tone: "slate", linkType: "isni" },
     fctId: { label: "FCT ID", abbrev: "FCT", tone: "slate" },
     grid: { label: "GRID", abbrev: "GRID", tone: "slate" },
     taxNumber: { labelKey: "taxNumberLabel", icon: "mdi-numeric", tone: "slate" },
@@ -49,6 +49,12 @@ const PROJECT: Record<string, IdentifierPresentation> = {
     raid: { labelKey: "raidLabel", abbrev: "RAiD", tone: "indigo", linkType: "raid" },
     nationalId: { labelKey: "nationalIdLabel", icon: "mdi-identifier", tone: "violet",
         linkType: "national_project" }
+};
+
+const FUNDING: Record<string, IdentifierPresentation> = {
+    doi: { label: "DOI", abbrev: "DOI", tone: "blue", linkType: "doi" },
+    grantAgreementId: { labelKey: "grantAgreementIdLabel", icon: "mdi-file-certificate",
+        tone: "emerald" }
 };
 
 const DOCUMENT: Record<string, IdentifierPresentation> = {
@@ -69,6 +75,7 @@ const PRESENTATION: Partial<Record<ApplicableEntityType, Record<string, Identifi
     [ApplicableEntityType.PERSON]: PERSON,
     [ApplicableEntityType.ORGANISATION_UNIT]: ORGANISATION_UNIT,
     [ApplicableEntityType.PROJECT]: PROJECT,
+    [ApplicableEntityType.FUNDING]: FUNDING,
     [ApplicableEntityType.DOCUMENT]: DOCUMENT
 };
 

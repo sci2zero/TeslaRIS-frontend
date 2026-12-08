@@ -50,6 +50,14 @@ export class ProjectService extends BaseService {
         );
     }
 
+    async findActiveProjectsForResearcher(personId: number, year: number, parameters: string): Promise<AxiosResponse<Page<ProjectIndex>>> {
+        return super.sendRequest(axios.get, `project/for-researcher/${personId}/active?year=${year}${parameters}`);
+    }
+
+    async findActiveProjectsForOrganisationUnit(organisationUnitId: number, year: number, parameters: string): Promise<AxiosResponse<Page<ProjectIndex>>> {
+        return super.sendRequest(axios.get, `project/for-organisation-unit/${organisationUnitId}/active?year=${year}${parameters}`);
+    }
+
     private buildFilterParams(onlyActive: boolean, allowedStatuses: ProjectStatus[]): string {
         let params = onlyActive ? "&onlyActive=true" : "";
         allowedStatuses.forEach(allowedStatus => {

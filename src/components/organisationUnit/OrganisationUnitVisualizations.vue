@@ -68,6 +68,9 @@
         <v-tab value="citationCount">
             {{ $t("citationCountLabel") }}
         </v-tab>
+        <v-tab v-show="displayProjectsTab" value="projects">
+            {{ $t("projectsLabel") }}
+        </v-tab>
         <v-tab v-show="displayStatisticsTab" value="statistics">
             {{ $t("viewsLabel") }}
         </v-tab>
@@ -78,7 +81,7 @@
         v-model="currentTab"
     >
         <v-tabs-window-item value="publicationCount">
-            <div v-if="isDigitalLibraryEnabled && isDigitalLibraryClient" class="mt-7">
+            <div v-if="canSeeDigitalLibraryAnalytics" class="mt-7">
                 <v-checkbox
                     v-model="displayThesesLibraryAnalytics"
                     class="table-checkbox"
@@ -103,7 +106,7 @@
                         :data="publicationsYearData"
                         :title="$t('numberOfPublicationsYearlyLabel')"
                         :y-label="$t('countLabel')"
-                        @list-publications="showPublicationListModalBar"
+                        @drill-down="showPublicationListModalBar"
                     />
                 </v-col>
             </v-row>
@@ -116,7 +119,7 @@
                         :title="$t('publicationTypeRatioLabel')"
                         :donut="true"
                         :show-percentage="true"
-                        @list-publications="showPublicationListModalPie"
+                        @drill-down="showPublicationListModalPie"
                     />
                 </v-col>
                 <v-col
@@ -126,13 +129,13 @@
                         :data="publicationsYearTypeData"
                         :title="$t('numberOfPublicationsByTypeAndYearLabel')"
                         :y-label="$t('countLabel')"
-                        @list-publications="showPublicationListModalBar"
+                        @drill-down="showPublicationListModalBar"
                     />
                 </v-col>
             </v-row>
             <v-row v-for="mCategoryCounts in commissionsYearMCategoryData" :key="mCategoryCounts.commissionName">
                 <v-col
-                    v-if="displaySettings?.publicationCategoryByYear.display"
+                    v-if="isAssessmentModuleEnabled && displaySettings?.publicationCategoryByYear.display"
                     cols="12" :md="displaySettings?.publicationCategoryByYear.spanWholeRow ? 12 : 6">
                     <stacked-bar-chart
                         :data="{categories: mCategoryCounts.categories, series: mCategoryCounts.series}"
@@ -147,7 +150,7 @@
                 :key="mCategoryRatio.commissionName"
                 class="mt-10 d-flex justify-center">
                 <v-col
-                    v-if="displaySettings?.publicationCategoryRatio.display"
+                    v-if="isAssessmentModuleEnabled && displaySettings?.publicationCategoryRatio.display"
                     cols="12" :md="displaySettings?.publicationCategoryRatio.spanWholeRow ? 8 : 6">
                     <pie-chart
                         :data="mCategoryRatio.data"
@@ -160,7 +163,7 @@
             </v-row>
 
             <div
-                v-if="isDigitalLibraryEnabled && displayThesesLibraryAnalytics"
+                v-if="canSeeDigitalLibraryAnalytics && displayThesesLibraryAnalytics"
                 ref="thesisLibraryAnalyticsRef">
                 <div class="flex flex-col justify-center items-center text-center mt-14">
                     <h2 class="text-3xl font-semibold">
@@ -194,7 +197,7 @@
                             :title="$t('numberOfThesesYearlyLabel')"
                             :y-label="$t('countLabel')"
                             theses-data
-                            @list-publications="showPublicationListModalBar"
+                            @drill-down="showPublicationListModalBar"
                         />
                     </v-col>
                 </v-row>
@@ -207,7 +210,7 @@
                             :title="$t('thesisTypeRatioLabel')"
                             :donut="true"
                             :show-percentage="true"
-                            @list-publications="showPublicationListModalPie"
+                            @drill-down="showPublicationListModalPie"
                         />
                     </v-col>
                     <v-col
@@ -217,7 +220,7 @@
                             :data="thesesYearTypeData"
                             :title="$t('numberOfThesesByTypeAndYearLabel')"
                             :y-label="$t('countLabel')"
-                            @list-publications="showPublicationListModalBar"
+                            @drill-down="showPublicationListModalBar"
                         />
                     </v-col>
                 </v-row>
@@ -246,8 +249,31 @@
                 </v-col>
             </v-row>
         </v-tabs-window-item>
+        <v-tabs-window-item value="projects">
+            <v-row class="mt-10">
+                <v-col
+                    v-if="displaySettings?.projectCountTotal?.display"
+                    cols="12" :md="displaySettings?.projectCountTotal.spanWholeRow ? 12 : 6"
+                    class="d-flex justify-center items-center">
+                    <display-card
+                        :display-value="totalProjectCount"
+                        :label="$t('totalActiveProjectsLabel')"
+                    />
+                </v-col>
+                <v-col
+                    v-if="displaySettings?.projectCountByYear?.display"
+                    cols="12" :md="displaySettings?.projectCountByYear.spanWholeRow ? 12 : 6">
+                    <simple-bar-chart
+                        :data="projectsYearData"
+                        :title="$t('numberOfActiveProjectsYearlyLabel')"
+                        :y-label="$t('countLabel')"
+                        @drill-down="showProjectListModal"
+                    />
+                </v-col>
+            </v-row>
+        </v-tabs-window-item>
         <v-tabs-window-item value="statistics">
-            <div v-if="isDigitalLibraryEnabled && isDigitalLibraryClient" class="mt-7">
+            <div v-if="canSeeDigitalLibraryAnalytics" class="mt-7">
                 <v-checkbox
                     v-model="displayThesesLibraryAnalytics"
                     class="table-checkbox"
@@ -292,7 +318,7 @@
             </v-row>
 
             <div
-                v-if="isDigitalLibraryEnabled && displayThesesLibraryAnalytics"
+                v-if="canSeeDigitalLibraryAnalytics && displayThesesLibraryAnalytics"
                 ref="thesisLibraryAnalyticsRef">
                 <div class="flex flex-col justify-center items-center text-center mt-14">
                     <h2 class="text-3xl font-semibold">
@@ -390,10 +416,16 @@
         :year-to="toYearList"
         :publication-sub-type="publicationSubType"
     />
+
+    <visualization-projects-dialog
+        ref="projectsViewRef"
+        :institution-id="organisationUnitId"
+        :year="selectedProjectYear"
+    />
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, type PropType, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, type PropType, ref, watch } from 'vue';
 import StackedBarChart, { type StackedBarSeries } from '../charts/StackedBarChart.vue';
 import OrganisationUnitVisualizationService from '@/services/visualization/OrganisationUnitVisualizationService';
 import { MCategory, type YearlyCounts } from '@/models/Common';
@@ -412,6 +444,7 @@ import { localiseDate } from '@/utils/DateUtil';
 import type { DigitalLibraryChartDisplaySettings, OUChartDisplaySettings } from '@/models/ChartDisplayConfigurationModel';
 import lodash from "lodash";
 import PersonVisualizationPublications from '../person/PersonVisualizationPublications.vue';
+import VisualizationProjectsDialog from '@/components/project/VisualizationProjectsDialog.vue';
 import DigitalLibraryVisualizationService from '@/services/visualization/DigitalLibraryVisualizationService';
 import { getThesisTitleFromValueAutoLocale, getThesisTypesForGivenLocale } from '@/i18n/thesisType';
 import { useUserRole } from '@/composables/useUserRole';
@@ -444,6 +477,10 @@ const props = defineProps({
         type: Boolean,
         required: true
     },
+    displayProjectsTab: {
+        type: Boolean,
+        default: false
+    },
     isDigitalLibraryClient: {
         type: Boolean,
         default: false
@@ -451,6 +488,9 @@ const props = defineProps({
 });
 
 const { 
+    loaded,
+    fetchCrisContextInformation,
+    isAssessmentModuleEnabled,
     isDigitalLibraryEnabled
  } = useCrisContextInformation();
 
@@ -460,6 +500,12 @@ const publicationTypeRatioData = ref<PieDataItem[]>([]);
 const citationsYearData = ref<{ categories: string[]; series: BarSeries[]; }>();
 const totalPublicationCount = ref<number>(-1);
 const totalCitationCount = ref<number>(-1);
+
+const projectsYearData = ref<{ categories: string[]; series: BarSeries[]; }>();
+const totalProjectCount = ref<number>(-1);
+const projectActivityLoaded = ref(false);
+const selectedProjectYear = ref<number>(0);
+const projectsViewRef = ref<typeof VisualizationProjectsDialog>();
 
 const viewsMonthly = ref<{ categories: string[]; series: BarSeries[]; }>();
 const viewsByCountry = ref<CountryStatisticsData[]>([]);
@@ -514,6 +560,11 @@ const handleYearChange = lodash.debounce(() => {
         }
 
         getOrganisationUnitPublicationCounts(props.organisationUnitId, fromYear.value, toYear.value);
+
+        projectActivityLoaded.value = false;
+        if (currentTab.value === "projects") {
+            getOrganisationUnitProjectActivity(props.organisationUnitId);
+        }
     } else if(initialDatesSet.value) {
         watchDates.value = true;
     }
@@ -544,7 +595,12 @@ watch([startDate, endDate], () => {
     );
 });
 
-onMounted(() => {
+// The module toggles arrive from the server, so the first fetch waits for them.
+onMounted(async () => {
+    if (!loaded.value) {
+        await fetchCrisContextInformation();
+    }
+
     getOrganisationUnitPublicationCounts(props.organisationUnitId);
 
     endDate.value = (new Date()).toISOString().split("T")[0];
@@ -565,7 +621,11 @@ const fetchVisualizationsData = () => {
         return;
     }
 
-    if (currentTab.value !== "statistics" && totalPublicationCount.value === 0) {
+    if (currentTab.value === "projects") {
+        if (!projectActivityLoaded.value) {
+            getOrganisationUnitProjectActivity(props.organisationUnitId);
+        }
+    } else if (currentTab.value !== "statistics" && totalPublicationCount.value === 0) {
         getOrganisationUnitPublicationCounts(props.organisationUnitId);
     } else if (currentTab.value === "statistics" && viewsByCountry.value.length === 0) {
         getOrganisationUnitStatistics(
@@ -617,6 +677,14 @@ const selectedThesisTypes = ref<{ title: string, value: ThesisType }[]>([]);
 
 const displayThesesLibraryAnalytics = ref();
 
+const canSeeDigitalLibraryAnalytics = computed(
+    () => isDigitalLibraryEnabled.value && props.isDigitalLibraryClient);
+
+watch(canSeeDigitalLibraryAnalytics, (canSee) => {
+    displayThesesLibraryAnalytics.value =
+        canSee && (isInstitutionalLibrarian.value || isHeadOfLibrary.value);
+}, { immediate: true });
+
 const thesesYearTypeData = ref<{ categories: string[]; series: StackedBarSeries[]; }>();
 const thesesYearData = ref<{ categories: string[]; series: BarSeries[]; }>();
 const thesisTypeRatioData = ref<PieDataItem[]>([]);
@@ -631,6 +699,10 @@ watch([
 );
 
 const fetchDigitalLibraryData = () => {
+    if (!canSeeDigitalLibraryAnalytics.value) {
+        return;
+    }
+
     if (fromYear.value == 0 || toYear.value == 0) {
         return;
     }
@@ -691,10 +763,6 @@ const getOrganisationUnitPublicationCounts = (organisationUnitId: number, from: 
             initialDatesSet.value = true;
             fromYear.value = minYear.value;
             toYear.value = maxYear.value;
-
-            if (isInstitutionalLibrarian.value || isHeadOfLibrary.value) {
-                displayThesesLibraryAnalytics.value = true;
-            }
         }
 
         const typeSeries: any[] = Object.values(PublicationType).map(pubType => ({
@@ -737,6 +805,50 @@ const getOrganisationUnitPublicationCounts = (organisationUnitId: number, from: 
             }
         }
     });
+};
+
+const getOrganisationUnitProjectActivity = (organisationUnitId: number) => {
+    // Without a publication year range the projects define it
+    const hasYearRange = Boolean(minYear.value || maxYear.value);
+
+    OrganisationUnitVisualizationService.getProjectActivity(
+        organisationUnitId,
+        hasYearRange ? fromYear.value : null,
+        hasYearRange ? toYear.value : null
+    ).then(response => {
+        const activity = response.data;
+        projectActivityLoaded.value = true;
+
+        if (activity.minYear !== null && activity.maxYear !== null) {
+            if (hasYearRange) {
+                minYear.value = Math.min(minYear.value, activity.minYear);
+                maxYear.value = Math.max(maxYear.value, activity.maxYear);
+            } else {
+                minYear.value = activity.minYear;
+                maxYear.value = activity.maxYear;
+                fromYear.value = activity.minYear;
+                toYear.value = activity.maxYear;
+                initialDatesSet.value = true;
+            }
+        }
+
+        totalProjectCount.value = activity.total;
+        projectsYearData.value = {
+            categories: activity.yearlyCounts.map(yearlyCount => String(yearlyCount.year)),
+            series: [{
+                name: i18n.t("projectsLabel"),
+                data: activity.yearlyCounts.map(yearlyCount => yearlyCount.count)
+            }]
+        };
+    });
+};
+
+const showProjectListModal = (_: unknown, year: number) => {
+    if (projectsViewRef.value && year) {
+        selectedProjectYear.value = year;
+        // Opens after the dialog has received the new year, so it fetches that year
+        nextTick(() => projectsViewRef.value?.open());
+    }
 };
 
 const getOrganisationUnitStatistics = (organisationUnitId: number, startDate: string, endDate: string) => {
@@ -826,6 +938,12 @@ const getDigitalLibraryStatistics = (organisationUnitId: number, startDate: stri
 };
 
 const getMCategoryCounts = (organisationUnitId: number) => {
+    if (!isAssessmentModuleEnabled.value) {
+        commissionMCategoryRatios.value.splice(0);
+        commissionsYearMCategoryData.value.splice(0);
+        return;
+    }
+
     OrganisationUnitVisualizationService.getOrganisationUnitMCategories(organisationUnitId, fromYear.value, toYear.value).then((response) => {
         commissionMCategoryRatios.value.splice(0);
         response.data.forEach(commissionCount => {
@@ -865,6 +983,8 @@ const deduceStartTab = () => {
         currentTab.value = "publicationType";
     } else if (props.displayStatisticsTab) {
         currentTab.value = "statistics";
+    } else if (props.displayProjectsTab) {
+        currentTab.value = "projects";
     }
 };
 

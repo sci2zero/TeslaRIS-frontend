@@ -110,7 +110,7 @@ const categoryTotals = computed(() => {
     });
 });
 
-const emit = defineEmits(["listPublications"]);
+const emit = defineEmits(["drillDown"]);
 
 const loading = ref(true);
 const chartInstance = ref<ECharts | null>(null);
@@ -297,11 +297,11 @@ const onChartReady = (chart: ECharts) => {
     chart.on("click", (params: any) => {
         const publicationType = getPublicationTypeValueFromTitleAutoLocale(params.seriesName);
         if (publicationType) {
-            emit("listPublications", publicationType, parseInt(params.name), false);
+            emit("drillDown", publicationType, parseInt(params.name), false);
         } else {
             const thesisType = getThesisTypeValueFromTitleAutoLocale(params.seriesName);
             if (thesisType) {
-                emit("listPublications", thesisType, parseInt(params.name), true);
+                emit("drillDown", thesisType, parseInt(params.name), true);
             }
         }
     });

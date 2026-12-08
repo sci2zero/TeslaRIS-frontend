@@ -77,6 +77,9 @@
         <v-tab v-show="displayCitationsTab" value="citationCount">
             {{ $t("citationCountLabel") }}
         </v-tab>
+        <v-tab v-show="displayProjectsTab" value="projects">
+            {{ $t("projectsLabel") }}
+        </v-tab>
         <v-tab value="collaborationNetwork">
             {{ $t("collaborationNetworkLabel") }}
         </v-tab>
@@ -107,7 +110,7 @@
                         :data="publicationsYearData"
                         :title="$t('numberOfPublicationsYearlyLabel')"
                         :y-label="$t('countLabel')"
-                        @list-publications="showPublicationListModalBar"
+                        @drill-down="showPublicationListModalBar"
                     />
                 </v-col>
             </v-row>
@@ -120,7 +123,7 @@
                         :title="$t('publicationTypeRatioLabel')"
                         :donut="true"
                         :show-percentage="true"
-                        @list-publications="showPublicationListModalPie"
+                        @drill-down="showPublicationListModalPie"
                     />
                 </v-col>
                 <v-col
@@ -130,13 +133,13 @@
                         :data="publicationsYearTypeData"
                         :title="$t('numberOfPublicationsByTypeAndYearLabel')"
                         :y-label="$t('countLabel')"
-                        @list-publications="showPublicationListModalBar"
+                        @drill-down="showPublicationListModalBar"
                     />
                 </v-col>
             </v-row>
             <v-row v-for="mCategoryCounts in commissionsYearMCategoryData" :key="mCategoryCounts.commissionName">
                 <v-col
-                    v-if="displaySettings?.publicationCategoryByYear.display"
+                    v-if="isAssessmentModuleEnabled && displaySettings?.publicationCategoryByYear.display"
                     cols="12" :md="displaySettings?.publicationCategoryByYear.spanWholeRow ? 12 : 6">
                     <stacked-bar-chart
                         :data="{categories: mCategoryCounts.categories, series: mCategoryCounts.series}"
@@ -151,7 +154,7 @@
                 :key="mCategoryRatio.commissionName"
                 class="mt-10 d-flex justify-center">
                 <v-col
-                    v-if="displaySettings?.publicationCategoryRatio.display"
+                    v-if="isAssessmentModuleEnabled && displaySettings?.publicationCategoryRatio.display"
                     cols="12" :md="displaySettings?.publicationCategoryRatio.spanWholeRow ? 12 : 6">
                     <pie-chart
                         :data="mCategoryRatio.data"
@@ -182,6 +185,29 @@
                         :title="$t('numberOfCitationsYearlyLabel')"
                         :y-label="$t('countLabel')"
                         show-trend-line
+                    />
+                </v-col>
+            </v-row>
+        </v-tabs-window-item>
+        <v-tabs-window-item value="projects">
+            <v-row class="mt-10">
+                <v-col
+                    v-if="displaySettings?.projectCountTotal?.display"
+                    cols="12" :md="displaySettings?.projectCountTotal.spanWholeRow ? 12 : 6"
+                    class="d-flex justify-center items-center">
+                    <display-card
+                        :display-value="totalProjectCount"
+                        :label="$t('totalActiveProjectsLabel')"
+                    />
+                </v-col>
+                <v-col
+                    v-if="displaySettings?.projectCountByYear?.display"
+                    cols="12" :md="displaySettings?.projectCountByYear.spanWholeRow ? 12 : 6">
+                    <simple-bar-chart
+                        :data="projectsYearData"
+                        :title="$t('numberOfActiveProjectsYearlyLabel')"
+                        :y-label="$t('countLabel')"
+                        @drill-down="showProjectListModal"
                     />
                 </v-col>
             </v-row>
@@ -244,10 +270,16 @@
         :year-from="fromYearList"
         :year-to="toYearList"
     />
+
+    <visualization-projects-dialog
+        ref="projectsViewRef"
+        :person-id="personId"
+        :year="selectedProjectYear"
+    />
 </template>
 
 <script setup lang="ts">
-import { onMounted, type PropType, ref, watch } from 'vue';
+import { nextTick, onMounted, type PropType, ref, watch } from 'vue';
 import StackedBarChart, { type StackedBarSeries } from '../charts/StackedBarChart.vue';
 import PersonVisualizationService from '@/services/visualization/PersonVisualizationService';
 import { MCategory, type YearlyCounts } from '@/models/Common';
@@ -268,6 +300,8 @@ import lodash from "lodash";
 import PersonCollaborationNetwork from '@/components/person/PersonCollaborationNetwork.vue';
 import { useRoute } from 'vue-router';
 import PersonVisualizationPublications from './PersonVisualizationPublications.vue';
+import VisualizationProjectsDialog from '@/components/project/VisualizationProjectsDialog.vue';
+import { useCrisContextInformation } from '@/composables/useCrisContextInformation';
 import { getTitleFromValueAutoLocale } from '@/i18n/documentContributionType';
 
 
@@ -295,6 +329,10 @@ const props = defineProps({
     displayStatisticsTab: {
         type: Boolean,
         required: true
+    },
+    displayProjectsTab: {
+        type: Boolean,
+        default: false
     }
 });
 
@@ -305,6 +343,12 @@ const publicationTypeRatioData = ref<PieDataItem[]>([]);
 const totalPublicationCount = ref<number>(-1);
 const totalCitationCount = ref<number>(-1);
 
+const projectsYearData = ref<{ categories: string[]; series: BarSeries[]; }>();
+const totalProjectCount = ref<number>(-1);
+const projectActivityLoaded = ref(false);
+const selectedProjectYear = ref<number>(0);
+const projectsViewRef = ref<typeof VisualizationProjectsDialog>();
+
 const viewsMonthly = ref<{ categories: string[]; series: BarSeries[]; }>();
 const viewsByCountry = ref<CountryStatisticsData[]>([]);
 
@@ -313,6 +357,8 @@ const commissionsYearMCategoryData = ref<{commissionName: string, categories: st
 
 const i18n = useI18n();
 const currentTab = ref("publicationCount");
+
+const { isAssessmentModuleEnabled } = useCrisContextInformation();
 
 const initialDatesSet = ref(false);
 const watchDates = ref(false);
@@ -360,6 +406,11 @@ const handleYearChange = lodash.debounce(() => {
         }
 
         getPersonPublicationCounts(props.personId, fromYear.value, toYear.value);
+
+        projectActivityLoaded.value = false;
+        if (currentTab.value === "projects") {
+            getPersonProjectActivity(props.personId);
+        }
     } else if(initialDatesSet.value) {
         watchDates.value = true;
     }
@@ -470,7 +521,11 @@ const fetchVisualizationsData = () => {
         return;
     }
 
-    if (currentTab.value !== "statistics" && totalPublicationCount.value === 0) {
+    if (currentTab.value === "projects") {
+        if (!projectActivityLoaded.value) {
+            getPersonProjectActivity(props.personId);
+        }
+    } else if (currentTab.value !== "statistics" && totalPublicationCount.value === 0) {
         getPersonPublicationCounts(props.personId);
     } else if (currentTab.value === "statistics" && viewsByCountry.value.length === 0) {
         getPersonStatistics(
@@ -557,6 +612,50 @@ const getPersonCitationCounts = (personId: number, from: number, to: number) => 
     });
 };
 
+const getPersonProjectActivity = (personId: number) => {
+    // Without a publication year range the projects define it
+    const hasYearRange = Boolean(minYear.value || maxYear.value);
+
+    PersonVisualizationService.getProjectActivity(
+        personId,
+        hasYearRange ? fromYear.value : null,
+        hasYearRange ? toYear.value : null
+    ).then(response => {
+        const activity = response.data;
+        projectActivityLoaded.value = true;
+
+        if (activity.minYear !== null && activity.maxYear !== null) {
+            if (hasYearRange) {
+                minYear.value = Math.min(minYear.value, activity.minYear);
+                maxYear.value = Math.max(maxYear.value, activity.maxYear);
+            } else {
+                minYear.value = activity.minYear;
+                maxYear.value = activity.maxYear;
+                fromYear.value = activity.minYear;
+                toYear.value = activity.maxYear;
+                initialDatesSet.value = true;
+            }
+        }
+
+        totalProjectCount.value = activity.total;
+        projectsYearData.value = {
+            categories: activity.yearlyCounts.map(yearlyCount => String(yearlyCount.year)),
+            series: [{
+                name: i18n.t("projectsLabel"),
+                data: activity.yearlyCounts.map(yearlyCount => yearlyCount.count)
+            }]
+        };
+    });
+};
+
+const showProjectListModal = (_: unknown, year: number) => {
+    if (projectsViewRef.value && year) {
+        selectedProjectYear.value = year;
+        // Opens after the dialog has received the new year, so it fetches that year
+        nextTick(() => projectsViewRef.value?.open());
+    }
+};
+
 const getPersonStatistics = (personId: number, startDate: string, endDate: string) => {
     PersonVisualizationService.getPersonViewsByCountry(
         personId, startDate, endDate
@@ -584,6 +683,12 @@ const getPersonStatistics = (personId: number, startDate: string, endDate: strin
 };
 
 const getMCategoryCounts = (personId: number) => {
+    if (!isAssessmentModuleEnabled.value) {
+        commissionMCategoryRatios.value.splice(0);
+        commissionsYearMCategoryData.value.splice(0);
+        return;
+    }
+
     PersonVisualizationService.getPersonMCategories(personId, fromYear.value, toYear.value).then((response) => {
         commissionMCategoryRatios.value.splice(0);
         response.data.forEach(commissionCount => {
@@ -631,6 +736,8 @@ const deduceStartTab = () => {
         currentTab.value = "citationCount";
     } else if (props.displayStatisticsTab) {
         currentTab.value = "statistics";
+    } else if (props.displayProjectsTab) {
+        currentTab.value = "projects";
     }
 };
 

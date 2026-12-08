@@ -67,11 +67,11 @@
                             {{ $t("deleteLabel") }}
                         </v-btn>
                         <v-btn
-                            v-if="buildIdentifierUrl(identifier.identifierResponse.urlTemplate, identifier.value)"
+                            v-if="buildEntityIdentifierUrl(identifier.identifierResponse, identifier.value)"
                             class="mb-3"
                             density="compact"
                             variant="text"
-                            :href="buildIdentifierUrl(identifier.identifierResponse.urlTemplate, identifier.value)"
+                            :href="buildEntityIdentifierUrl(identifier.identifierResponse, identifier.value)"
                             target="_blank"
                             rel="noopener noreferrer">
                             {{ $t("visitLinkLabel") }}
@@ -96,7 +96,7 @@ import { ApplicableEntityType } from '@/models/Common';
 import EntityIdentifierService from '@/services/EntityIdentifierService';
 import EntityIdentifierForm from '@/components/core/identifiers/EntityIdentifierForm.vue';
 import Toast from '../Toast.vue';
-import { buildIdentifierUrl } from '@/utils/StringUtil';
+import { buildEntityIdentifierUrl } from '@/utils/StringUtil';
 
 
 export default defineComponent({
@@ -239,7 +239,7 @@ export default defineComponent({
             updateIdentifier, message,
             deleteIdentifier, snackbar,
             openedPanel, createIdentifier,
-            buildIdentifierUrl
+            buildEntityIdentifierUrl
         };
     }
 });

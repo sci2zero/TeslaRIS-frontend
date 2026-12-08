@@ -11,6 +11,8 @@ export interface Identifier {
     regularExpression?: string;
     urlTemplate?: string;
     featured?: boolean;
+    valuePrefixedWithCode?: boolean;
+    valueHidden?: boolean;
 }
 
 export interface IdentifierResponse {
@@ -22,6 +24,8 @@ export interface IdentifierResponse {
     regularExpression?: string;
     urlTemplate?: string;
     featured?: boolean;
+    valuePrefixedWithCode?: boolean;
+    valueHidden?: boolean;
 }
 
 export interface EntityIdentifier {

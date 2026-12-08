@@ -1,6 +1,6 @@
 import type { AxiosResponse } from "axios";
 import axios from "axios";
-import type { CommissionYearlyCounts, MCategoryCounts, PersonFeaturedInformation, StatisticsByCountry, YearlyCounts, YearRange } from "@/models/Common";
+import type { CommissionYearlyCounts, MCategoryCounts, PersonFeaturedInformation, ProjectActivity, StatisticsByCountry, YearlyCounts, YearRange } from "@/models/Common";
 import { BaseService } from "../BaseService";
 import { DocumentContributionType } from "@/models/PublicationModel";
 
@@ -29,6 +29,10 @@ export class PersonVisualizationService extends BaseService {
 
     async getMonthlyViewsForPerson(personId: number, startDate: string, endDate: string): Promise<AxiosResponse<Record<string, number>>> {
         return super.sendRequest(axios.get, `visualization-data/person/monthly-statistics/${personId}?startDate=${startDate}&endDate=${endDate}`);
+    }
+
+    async getProjectActivity(personId: number, from: number | null = null, to: number | null = null): Promise<AxiosResponse<ProjectActivity>> {
+        return super.sendRequest(axios.get, `visualization-data/person/project-count/${personId}?from=${from ?? ''}&to=${to ?? ''}`);
     }
 
     async getFeaturedInformationForPerson(personId: number): Promise<AxiosResponse<PersonFeaturedInformation>> {

@@ -87,12 +87,21 @@ export function useOUChartDisplay(organisationUnitId: Ref<number> | number) {
             shouldDisplayAssessmentPointsLeaderboards;
     };
 
+    const shouldDisplayProjectsTab = () => {
+        if (!displaySettings.value) return false;
+
+        const settings = displaySettings.value
+        return Boolean(settings.projectCountTotal?.display ||
+            settings.projectCountByYear?.display);
+    };
+
     const shouldDisplayVisualisations = () => {
         if (!displaySettings.value) return false;
         
         return shouldDisplayPublicationTab() ||
             shouldDisplayTypeTab() ||
-            shouldDisplayStatisticsTab();
+            shouldDisplayStatisticsTab() ||
+            shouldDisplayProjectsTab();
     };
 
     return {
@@ -102,6 +111,7 @@ export function useOUChartDisplay(organisationUnitId: Ref<number> | number) {
         shouldDisplayPublicationLeaderboards,
         shouldDisplayCitationLeaderboards,
         shouldDisplayAssessmentPointsLeaderboards,
-        shouldDisplayLeaderboards, shouldDisplayVisualisations
+        shouldDisplayLeaderboards, shouldDisplayVisualisations,
+        shouldDisplayProjectsTab
     };
 }

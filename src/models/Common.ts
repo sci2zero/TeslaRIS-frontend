@@ -321,6 +321,13 @@ export interface YearlyCounts {
     countsByCategory: Record<string, number>;
 }
 
+export interface ProjectActivity {
+    total: number;
+    yearlyCounts: { year: number, count: number }[];
+    minYear: number | null;
+    maxYear: number | null;
+}
+
 export interface StatisticsByCountry {
     countryCode: string;
     countryName: string;
@@ -457,6 +464,7 @@ export interface CrisContextInformation {
     organisationUnitNationalIdUrl: string;
     projectNationalIdUrl: string;
     documentNationalIdUrl: string;
+    thesisLibraryInstitutionIds: number[];
     orcidLoginToggle: boolean;
 }
 
