@@ -51,6 +51,12 @@ const PROJECT: Record<string, IdentifierPresentation> = {
         linkType: "national_project" }
 };
 
+const FUNDING: Record<string, IdentifierPresentation> = {
+    doi: { label: "DOI", abbrev: "DOI", tone: "blue", linkType: "doi" },
+    grantAgreementId: { labelKey: "grantAgreementIdLabel", icon: "mdi-file-certificate",
+        tone: "emerald" }
+};
+
 const DOCUMENT: Record<string, IdentifierPresentation> = {
     doi: { label: "DOI", abbrev: "DOI", tone: "blue", linkType: "doi" },
     scopusId: { label: "Scopus ID", abbrev: "SC", tone: "amber", linkType: "scopus" },
@@ -69,6 +75,7 @@ const PRESENTATION: Partial<Record<ApplicableEntityType, Record<string, Identifi
     [ApplicableEntityType.PERSON]: PERSON,
     [ApplicableEntityType.ORGANISATION_UNIT]: ORGANISATION_UNIT,
     [ApplicableEntityType.PROJECT]: PROJECT,
+    [ApplicableEntityType.FUNDING]: FUNDING,
     [ApplicableEntityType.DOCUMENT]: DOCUMENT
 };
 

@@ -1,6 +1,6 @@
 import type { AxiosResponse } from "axios";
 import axios from "axios";
-import type { CommissionYearlyCounts, MCategoryCounts, StatisticsByCountry, YearlyCounts } from "@/models/Common";
+import type { CommissionYearlyCounts, MCategoryCounts, ProjectActivity, StatisticsByCountry, YearlyCounts } from "@/models/Common";
 import { BaseService } from "../BaseService";
 
 
@@ -28,6 +28,10 @@ export class OrganisationUnitVisualizationService extends BaseService {
 
     async getOrganisationUnitCitationCountsByYear(institutionId: number, from: number | null = null, to: number | null = null): Promise<AxiosResponse<Record<number, number>>> {
         return super.sendRequest(axios.get, `visualization-data/organisation-unit/yearly-citations/${institutionId}?from=${from ?? ''}&to=${to ?? ''}`);
+    }
+
+    async getProjectActivity(organisationUnitId: number, from: number | null = null, to: number | null = null): Promise<AxiosResponse<ProjectActivity>> {
+        return super.sendRequest(axios.get, `visualization-data/organisation-unit/project-count/${organisationUnitId}?from=${from ?? ''}&to=${to ?? ''}`);
     }
 }
 

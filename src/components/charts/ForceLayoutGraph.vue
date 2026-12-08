@@ -50,7 +50,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(["listPublications"]);
+const emit = defineEmits(["drillDown"]);
 
 
 const loading = ref(true);
@@ -173,7 +173,7 @@ const onChartReady = (chart: ECharts) => {
                 }
             );
         } else if (params.dataType === "edge") {
-            emit("listPublications", params.data, getCollaborationName(params.data))
+            emit("drillDown", params.data, getCollaborationName(params.data))
         }
     });
 };

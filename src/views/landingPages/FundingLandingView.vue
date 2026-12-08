@@ -43,13 +43,6 @@
 
                             <basic-info-loader v-if="!funding" />
                             <div v-else class="info-columns">
-                                <div v-if="funding.grantAgreementId" class="info-item">
-                                    <div>{{ $t("grantAgreementIdLabel") }}:</div>
-                                    <div class="response">
-                                        {{ funding.grantAgreementId }}
-                                    </div>
-                                </div>
-
                                 <featured-identifiers
                                     :entity-type="ApplicableEntityType.FUNDING"
                                     :source="funding"
@@ -294,6 +287,11 @@
                                 label="DOI">
                                 <identifier-link v-if="funding?.doi" :identifier="funding.doi" type="doi" compact />
                                 <span v-else>{{ $t("notYetSetMessage") }}</span>
+                            </landing-detail-field>
+                            <landing-detail-field
+                                v-if="isIdentifierShown(ApplicableEntityType.FUNDING, 'grantAgreementId', funding?.grantAgreementId)"
+                                :label="$t('grantAgreementIdLabel')">
+                                <span>{{ funding?.grantAgreementId || $t("notYetSetMessage") }}</span>
                             </landing-detail-field>
                         </div>
                         <entity-identifiers-list

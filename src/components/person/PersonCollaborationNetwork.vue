@@ -26,7 +26,7 @@
                 }"
                 :category-resolver="getCategoryNamesFromDepth"
                 :height="(selectedCollaborationType.value === CollaborationType.COAUTHORSHIP || selectedCollaborationType.value === CollaborationType.MENTORSHIP) ? `${Math.min(600 * depth, 1200)}px` : '600px'"
-                @list-publications="showPublicationListModal"
+                @drill-down="showPublicationListModal"
             />
         </v-col>
     </v-row>

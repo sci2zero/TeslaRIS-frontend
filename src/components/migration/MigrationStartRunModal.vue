@@ -32,6 +32,9 @@
                     <ui-checkbox
                         v-model="backfillOnlyCreated"
                         :label="$t('migrationBackfillOnlyCreatedLabel')" />
+                    <ui-checkbox
+                        v-model="fixAfterMigration"
+                        :label="$t('migrationFixAfterMigrationLabel')" />
                     <ui-checkbox v-model="performIndex" :label="$t('migrationPerformIndexLabel')" />
                 </div>
             </v-card-text>
@@ -79,6 +82,7 @@ const performIndex = ref(false);
 const resume = ref(false);
 const backfillOnlyCreated = ref(false);
 const isUpdate = ref(false);
+const fixAfterMigration = ref(false);
 const starting = ref(false);
 
 const pipelineLabel = computed(() =>
@@ -95,6 +99,7 @@ watch(() => props.modelValue, (opened) => {
     resume.value = false;
     backfillOnlyCreated.value = false;
     isUpdate.value = false;
+    fixAfterMigration.value = false;
 });
 
 const close = () => {
@@ -117,7 +122,8 @@ const start = () => {
             ? toUtcTimestamp(`${modifiedAfter.value.split("T")[0]}T00:00:00`)
             : null,
         backfillOnlyCreated: backfillOnlyCreated.value,
-        isUpdate: isUpdate.value
+        isUpdate: isUpdate.value,
+        fixAfterMigration: fixAfterMigration.value
     }).then(response => {
         emit("notify", i18n.t("migrationRunStartedMessage", [response.data]));
         emit("started", response.data);

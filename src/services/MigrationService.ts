@@ -19,11 +19,11 @@ export class MigrationService extends BaseService {
     }
 
     async startRun(source: string, entityType: string, request: MigrationStartRequest): Promise<AxiosResponse<string>> {
-        return super.sendRequest(axios.post, `migrator/run?source=${encodeURIComponent(source)}&entityType=${entityType}&performIndex=${request.performIndex}&resume=${request.resume}&backfillOnlyCreated=${request.backfillOnlyCreated}&isUpdate=${request.isUpdate}${request.batchSize ? `&batchSize=${request.batchSize}` : ""}${request.modifiedAfter ? `&modifiedAfter=${encodeURIComponent(request.modifiedAfter)}` : ""}`);
+        return super.sendRequest(axios.post, `migrator/run?source=${encodeURIComponent(source)}&entityType=${entityType}&performIndex=${request.performIndex}&resume=${request.resume}&backfillOnlyCreated=${request.backfillOnlyCreated}&isUpdate=${request.isUpdate}&fixAfterMigration=${request.fixAfterMigration}${request.batchSize ? `&batchSize=${request.batchSize}` : ""}${request.modifiedAfter ? `&modifiedAfter=${encodeURIComponent(request.modifiedAfter)}` : ""}`);
     }
 
     async scheduleRun(source: string, entityType: string, request: MigrationScheduleRequest): Promise<AxiosResponse<void>> {
-        return super.sendRequest(axios.post, `migrator/schedule?source=${encodeURIComponent(source)}&entityType=${entityType}&performIndex=${request.performIndex}&modifiedAfterDays=${request.modifiedAfterDays}&backfillOnlyCreated=${request.backfillOnlyCreated}&isUpdate=${request.isUpdate}&timestamp=${toUtcTimestamp(request.timestamp)}&recurrence=${request.recurrence}${request.batchSize ? `&batchSize=${request.batchSize}` : ""}`);
+        return super.sendRequest(axios.post, `migrator/schedule?source=${encodeURIComponent(source)}&entityType=${entityType}&performIndex=${request.performIndex}&modifiedAfterDays=${request.modifiedAfterDays}&backfillOnlyCreated=${request.backfillOnlyCreated}&isUpdate=${request.isUpdate}&fixAfterMigration=${request.fixAfterMigration}&timestamp=${toUtcTimestamp(request.timestamp)}&recurrence=${request.recurrence}${request.batchSize ? `&batchSize=${request.batchSize}` : ""}`);
     }
 
     async listRuns(source: string | null, entityType: string | null, page: number, size: number): Promise<AxiosResponse<Page<MigrationRunResponse>>> {

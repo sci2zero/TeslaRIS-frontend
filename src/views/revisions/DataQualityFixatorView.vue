@@ -61,6 +61,15 @@
                                 </template>
                                 <v-card-title>
                                     {{ displayTextOrPlaceholder(card.form.pipelineName) }}
+                                    <v-chip
+                                        v-if="card.form.isMandatoryAfterMigration &&
+                                            migrationOrderOf(card) !== null"
+                                        size="x-small"
+                                        color="primary"
+                                        variant="tonal"
+                                        class="ml-2">
+                                        {{ $t("onMigrationLabel", [migrationOrderOf(card)]) }}
+                                    </v-chip>
                                 </v-card-title>
                                 <v-card-subtitle>
                                     {{ $t("versionLabel") }}:
@@ -195,6 +204,29 @@
                                         color="primary"
                                         density="compact"
                                         hide-details
+                                    />
+
+                                    <v-switch
+                                        v-model="card.form.isMandatoryAfterMigration"
+                                        :label="$t('isMandatoryAfterMigrationLabel')"
+                                        color="primary"
+                                        density="compact"
+                                        hide-details
+                                        @update:model-value="onMandatoryAfterMigrationChange(card)"
+                                    />
+
+                                    <v-text-field
+                                        v-if="card.form.isMandatoryAfterMigration"
+                                        v-model.number="card.form.migrationOrder"
+                                        :label="$t('migrationOrderLabel')"
+                                        :hint="$t('migrationOrderHint')"
+                                        :error-messages="migrationOrderError(card)"
+                                        type="number"
+                                        min="1"
+                                        density="compact"
+                                        class="mt-4"
+                                        clearable
+                                        persistent-hint
                                     />
                                 </v-form>
                             </v-card-text>
@@ -497,7 +529,9 @@ const toCard = (pipeline: FixatorPipeline): PipelineCard => ({
         matchedRemarkKeys: [...pipeline.matchedRemarkKeys],
         explicitlySkippedRemarkKeys: [...(pipeline.explicitlySkippedRemarkKeys ?? [])],
         appliedFixators: [...pipeline.appliedFixators],
-        createVersionOnEveryStep: pipeline.createVersionOnEveryStep
+        createVersionOnEveryStep: pipeline.createVersionOnEveryStep,
+        isMandatoryAfterMigration: pipeline.isMandatoryAfterMigration ?? false,
+        migrationOrder: pipeline.migrationOrder ?? null
     },
     filters: {},
     filtersShown: false,
@@ -590,7 +624,9 @@ const addPipeline = (profileName: string) => {
             matchedRemarkKeys: [],
             explicitlySkippedRemarkKeys: [],
             appliedFixators: [],
-            createVersionOnEveryStep: false
+            createVersionOnEveryStep: false,
+            isMandatoryAfterMigration: false,
+            migrationOrder: null
         },
         filters: {},
         filtersShown: false,
@@ -604,9 +640,43 @@ const overlappingRemarkKeys = (card: PipelineCard) =>
         key => (card.form.explicitlySkippedRemarkKeys ?? []).includes(key));
 
 // A pipeline that matches no remark key is never run, thus it cannot be saved either.
+const migrationOrderOf = (card: PipelineCard): number | null => {
+    const value = card.form.migrationOrder as number | string | null | undefined;
+    return value === null || value === undefined || value === "" ? null : Number(value);
+};
+
+const onMandatoryAfterMigrationChange = (card: PipelineCard) => {
+    if (!card.form.isMandatoryAfterMigration || migrationOrderOf(card) !== null) {
+        return;
+    }
+
+    const highestOrder = Math.max(0, ...cards.value
+        .map(candidate => migrationOrderOf(candidate))
+        .filter((order): order is number => order !== null && Number.isFinite(order)));
+
+    card.form.migrationOrder = highestOrder + 1;
+};
+
+const migrationOrderError = (card: PipelineCard): string => {
+    const order = migrationOrderOf(card);
+
+    if (!card.form.isMandatoryAfterMigration || order === null) {
+        return "";
+    }
+
+    if (!Number.isInteger(order) || order < 1) {
+        return i18n.t("invalidMigrationOrderMessage");
+    }
+
+    const taken = cards.value.some(candidate =>
+        candidate.key !== card.key && migrationOrderOf(candidate) === order);
+
+    return taken ? i18n.t("duplicateMigrationOrderMessage") : "";
+};
+
 const canSave = (card: PipelineCard) =>
     Boolean(card.form.pipelineName) && card.form.matchedRemarkKeys.length > 0 &&
-    overlappingRemarkKeys(card).length === 0;
+    overlappingRemarkKeys(card).length === 0 && !migrationOrderError(card);
 
 const canSchedule = (card: PipelineCard) =>
     Boolean(card.persistedName) && card.form.matchedRemarkKeys.length > 0 &&
@@ -615,9 +685,10 @@ const canSchedule = (card: PipelineCard) =>
 const save = (card: PipelineCard) => {
     card.saving = true;
 
+    const pipeline = { ...card.form, migrationOrder: migrationOrderOf(card) };
     const request = card.persistedName
-        ? DataQualityFixatorService.updatePipeline(card.persistedName, card.form)
-        : DataQualityFixatorService.createPipeline(card.form);
+        ? DataQualityFixatorService.updatePipeline(card.persistedName, pipeline)
+        : DataQualityFixatorService.createPipeline(pipeline);
 
     request.then(response => {
         Object.assign(card, toCard(response.data), {

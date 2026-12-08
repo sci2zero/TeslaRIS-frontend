@@ -66,6 +66,26 @@
         </v-row>
         <v-row>
             <v-col>
+                <v-checkbox
+                    v-model="valuePrefixedWithCode"
+                    :label="$t('valuePrefixedWithCodeLabel')"
+                    :hint="$t('valuePrefixedWithCodeHintLabel')"
+                    persistent-hint
+                />
+            </v-col>
+        </v-row>
+        <v-row>
+            <v-col>
+                <v-checkbox
+                    v-model="valueHidden"
+                    :label="$t('valueHiddenLabel')"
+                    :hint="$t('valueHiddenHintLabel')"
+                    persistent-hint
+                />
+            </v-col>
+        </v-row>
+        <v-row>
+            <v-col>
                 <v-select
                     v-model="selectedAccessLevel"
                     :items="accessLevels"
@@ -169,6 +189,8 @@ export default defineComponent({
         const regularExpression = ref<string>(props.presetIdentifier ? props.presetIdentifier.regularExpression as string : "");
         const urlTemplate = ref<string>(props.presetIdentifier ? props.presetIdentifier.urlTemplate as string : "");
         const featured = ref<boolean>(props.presetIdentifier?.featured ?? false);
+        const valuePrefixedWithCode = ref<boolean>(props.presetIdentifier?.valuePrefixedWithCode ?? false);
+        const valueHidden = ref<boolean>(props.presetIdentifier?.valueHidden ?? false);
 
         const {
             requiredFieldRules,
@@ -187,7 +209,9 @@ export default defineComponent({
                 applicableTypes: selectedApplicableTypes.value.map(applicableTypeObject => applicableTypeObject.value),
                 regularExpression: regularExpression.value,
                 urlTemplate: urlTemplate.value,
-                featured: featured.value
+                featured: featured.value,
+                valuePrefixedWithCode: valuePrefixedWithCode.value,
+                valueHidden: valueHidden.value
             };
 
             emit("create", identifier);
@@ -202,6 +226,7 @@ export default defineComponent({
             accessLevels, requiredSelectionRules,
             applicableTypes, selectedApplicableTypes,
             regularExpression, urlTemplate, featured,
+            valuePrefixedWithCode, valueHidden,
             requiredMultiSelectionRules,
             regexValidationRules,
             urlTemplateValidationRules

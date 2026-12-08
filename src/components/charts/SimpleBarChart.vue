@@ -75,7 +75,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(["listPublications"]);
+const emit = defineEmits(["drillDown"]);
 
 const categoryTotals = computed(() => {
     if (!props.data) return [];
@@ -237,7 +237,7 @@ const options = computed(() => {
 const onChartReady = (chart: ECharts) => {
     chartInstance.value = chart;
     chart.on("click", (params: any) => {
-        emit("listPublications", null, parseInt(params.name), props.thesesData);
+        emit("drillDown", null, parseInt(params.name), props.thesesData);
     });
 };
 

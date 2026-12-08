@@ -11,10 +11,10 @@
                     </v-col>
                 </v-row>
 
-                <!-- Project* -->
+                <!-- Project -->
                 <v-row v-if="!presetProject">
                     <v-col cols="12">
-                        <project-autocomplete-search v-model="selectedProject" required />
+                        <project-autocomplete-search v-model="selectedProject" />
                     </v-col>
                 </v-row>
 
@@ -63,7 +63,7 @@
                 </v-row>
 
                 <!-- Grant Agreement ID -->
-                <v-row>
+                <v-row v-if="canBeUpdated(ApplicableEntityType.FUNDING, 'grantAgreementId')">
                     <v-col cols="12">
                         <ui-input
                             v-model="grantAgreementId"
@@ -243,6 +243,8 @@ import type { AxiosError } from 'axios';
 import type { ErrorResponse } from '@/models/Common';
 import type {Funding, FundingLocationType, FundingType, PrepopulatedFundingMetadata} from "@/models/FundingModel";
 import MonetaryAmountInput from "@/components/core/MonetaryAmountInput.vue";
+import { useIdentifierConfiguration } from '@/composables/useCrisContextInformation';
+import { ApplicableEntityType } from '@/models/Common';
 import type { MonetaryAmount } from "@/models/Common";
 import IDFFundingMetadataPrepopulator from "@/components/project/IDFFundingMetadataPrepopulator.vue";
 import ProjectAutocompleteSearch from "@/components/project/ProjectAutocompleteSearch.vue";
@@ -318,6 +320,8 @@ const {
     requiredFieldRules,
     uriValidationRules
 } = useValidationUtils();
+
+const { canBeUpdated } = useIdentifierConfiguration();
 
 const requiredSelectionRules = [(v: any[]) => v.length > 0 || i18n.t("requiredFieldMessage")];
 
@@ -413,7 +417,7 @@ const submitFunding = (stayOnPage: boolean) => {
         internalInvestment: internalInvestment.value,
         oaMandated: oaMandated.value,
         oaMandateUrl: oaMandateUrl.value || undefined,
-        projectId: props.presetProject?.id ?? selectedProject.value.value,
+        projectId: props.presetProject?.id ?? (selectedProject.value.value > 0 ? selectedProject.value.value : undefined),
         fundingCallId: props.presetFundingCallId ?? (selectedFundingCall.value.value > 0 ? selectedFundingCall.value.value : undefined),
         funderId: selectedFunder.value.value > 0 ? selectedFunder.value.value : undefined,
         internalIdentifiers: [],

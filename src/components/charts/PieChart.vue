@@ -68,7 +68,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(["listPublications"]);
+const emit = defineEmits(["drillDown"]);
 
 const loading = ref(true);
 const chartInstance = ref<ECharts | null>(null);
@@ -177,11 +177,11 @@ const onChartReady = (chart: ECharts) => {
     chart.on("click", (params: any) => {
         const publicationType = getPublicationTypeValueFromTitleAutoLocale(params.data.name);
         if (publicationType) {
-            emit("listPublications", publicationType, false);
+            emit("drillDown", publicationType, false);
         } else {
             const thesisType = getThesisTypeValueFromTitleAutoLocale(params.data.name);
             if (thesisType) {
-                emit("listPublications", thesisType, true);
+                emit("drillDown", thesisType, true);
             }
         }
     });

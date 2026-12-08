@@ -77,3 +77,29 @@ export const buildIdentifierUrl = (
 
     return (urlTemplate as string).trim().split(ID_PLACEHOLDER).join(value.trim());
 };
+
+export const unprefixedIdentifierValue = (
+    code?: string | null,
+    valuePrefixedWithCode?: boolean | null,
+    value?: string | null
+): string | null | undefined => {
+    if (!valuePrefixedWithCode || !code || !value) {
+        return value;
+    }
+
+    const prefix = `${code}:`;
+
+    return value.startsWith(prefix) ? value.substring(prefix.length) : value;
+};
+
+export const buildEntityIdentifierUrl = (
+    identifier?: { code?: string, urlTemplate?: string, valuePrefixedWithCode?: boolean } | null,
+    value?: string | null
+): string | null => {
+    if (!identifier) {
+        return null;
+    }
+
+    return buildIdentifierUrl(identifier.urlTemplate, unprefixedIdentifierValue(
+        identifier.code, identifier.valuePrefixedWithCode, value));
+};

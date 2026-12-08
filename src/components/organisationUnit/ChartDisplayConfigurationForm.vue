@@ -166,6 +166,33 @@
                         </div>
                     </v-col>
                 </v-row>
+                <h3>{{ $t("projectsLabel") }}</h3>
+                <v-row>
+                    <v-col cols="6">
+                        <div class="d-flex flex-row justify-start">
+                            <v-checkbox
+                                v-model="personSettings.projectCountTotal.display"
+                                :label="$t('totalActiveProjectsLabel')"
+                            />
+                            <v-checkbox
+                                v-model="personSettings.projectCountTotal.spanWholeRow"
+                                :label="$t('spanWholeRowLabel')"
+                            />
+                        </div>
+                    </v-col>
+                    <v-col cols="6">
+                        <div class="d-flex flex-row justify-start">
+                            <v-checkbox
+                                v-model="personSettings.projectCountByYear.display"
+                                :label="$t('numberOfActiveProjectsYearlyLabel')"
+                            />
+                            <v-checkbox
+                                v-model="personSettings.projectCountByYear.spanWholeRow"
+                                :label="$t('spanWholeRowLabel')"
+                            />
+                        </div>
+                    </v-col>
+                </v-row>
             </v-tabs-window-item>
 
             <v-tabs-window-item v-if="ouSettings" value="organisationUnitConfig">
@@ -404,6 +431,33 @@
                             />
                             <v-checkbox
                                 v-model="ouSettings.downloadCountDocumentLeaderboard.spanWholeRow"
+                                :label="$t('spanWholeRowLabel')"
+                            />
+                        </div>
+                    </v-col>
+                </v-row>
+                <h3>{{ $t("projectsLabel") }}</h3>
+                <v-row>
+                    <v-col cols="6">
+                        <div class="d-flex flex-row justify-start">
+                            <v-checkbox
+                                v-model="ouSettings.projectCountTotal.display"
+                                :label="$t('totalActiveProjectsLabel')"
+                            />
+                            <v-checkbox
+                                v-model="ouSettings.projectCountTotal.spanWholeRow"
+                                :label="$t('spanWholeRowLabel')"
+                            />
+                        </div>
+                    </v-col>
+                    <v-col cols="6">
+                        <div class="d-flex flex-row justify-start">
+                            <v-checkbox
+                                v-model="ouSettings.projectCountByYear.display"
+                                :label="$t('numberOfActiveProjectsYearlyLabel')"
+                            />
+                            <v-checkbox
+                                v-model="ouSettings.projectCountByYear.spanWholeRow"
                                 :label="$t('spanWholeRowLabel')"
                             />
                         </div>
