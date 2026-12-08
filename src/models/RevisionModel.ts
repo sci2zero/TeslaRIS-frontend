@@ -440,6 +440,8 @@ export interface FixatorPipeline {
     explicitlySkippedRemarkKeys: string[];
     appliedFixators: string[];
     createVersionOnEveryStep: boolean;
+    isMandatoryAfterMigration: boolean;
+    migrationOrder: number | null;
 }
 
 export enum PolicyUploadMode {

@@ -58,6 +58,9 @@
                             v-model="backfillOnlyCreated"
                             :label="$t('migrationBackfillOnlyCreatedLabel')" />
                         <ui-checkbox
+                            v-model="fixAfterMigration"
+                            :label="$t('migrationFixAfterMigrationLabel')" />
+                        <ui-checkbox
                             v-model="performIndex"
                             :label="$t('migrationPerformIndexLabel')" />
                     </div>
@@ -114,6 +117,7 @@ const modifiedAfterDays = ref<string>("2");
 const performIndex = ref(false);
 const backfillOnlyCreated = ref(false);
 const isUpdate = ref(true);
+const fixAfterMigration = ref(false);
 const recurrence = ref<RecurrenceType>(RecurrenceType.DAILY);
 const recurrenceOptions = ref(getRecurrenceTypesForGivenLocale());
 
@@ -135,6 +139,7 @@ watch(() => props.modelValue, (opened) => {
     performIndex.value = false;
     backfillOnlyCreated.value = false;
     isUpdate.value = true;
+    fixAfterMigration.value = false;
     recurrence.value = RecurrenceType.DAILY;
     recurrenceOptions.value = getRecurrenceTypesForGivenLocale();
     scheduleDate.value = fiveMinutesLater.toISODate()!;
@@ -158,6 +163,7 @@ const schedule = () => {
         modifiedAfterDays: Number(modifiedAfterDays.value),
         backfillOnlyCreated: backfillOnlyCreated.value,
         isUpdate: isUpdate.value,
+        fixAfterMigration: fixAfterMigration.value,
         timestamp: `${scheduleDate.value.split("T")[0]}T${scheduleTime.value}:00`,
         recurrence: recurrence.value
     }).then(() => {
