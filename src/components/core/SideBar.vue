@@ -286,6 +286,7 @@ const manageMenu = ref<MenuItem[]>([
     { key: 'countries', label: computed(() => i18n.t('countryListLabel')), to: '/countries', icon: 'mdi-earth' },
     { key: 'currencies', label: computed(() => i18n.t('currencyListLabel')), to: '/currencies', icon: 'mdi-cash-multiple' },
     { key: 'research-areas', label: computed(() => i18n.t('researchAreaListLabel')), to: '/research-areas', icon: 'mdi-flask' },
+    { key: 'research-infrastructure-types', label: computed(() => i18n.t('researchInfrastructureTypeListLabel')), to: '/research-infrastructure-types', icon: 'mdi-microscope' },
     { key: 'employment-positions', label: computed(() => i18n.t('employmentPositionListLabel')), to: '/employment-positions', icon: 'mdi-account-hard-hat' },
     { key: 'identifiers', label: computed(() => i18n.t('identifierListLabel')), to: '/identifiers', icon: 'mdi-card-account-details-outline' },
     { key: 'deduplication', label: computed(() => i18n.t('routeLabel.deduplication')), to: '/deduplication', icon: 'mdi-content-duplicate', condition: computed(() => loginStore.userLoggedIn && isAdmin.value) },

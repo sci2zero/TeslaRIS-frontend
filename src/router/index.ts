@@ -83,6 +83,7 @@ import OrganisationUnitMetadataComparatorView from "@/views/comparators/organisa
 import CountryListView from "@/views/CountryListView.vue";
 import CurrencyListView from "@/views/CurrencyListView.vue";
 import ResearchAreaListView from "@/views/ResearchAreaListView.vue";
+import ResearchInfrastructureTypeListView from "@/views/ResearchInfrastructureTypeListView.vue";
 import DocumentClaimerView from "@/views/DocumentClaimerView.vue";
 import PublisherPublicationsComparator from "@/views/comparators/publisher/PublisherPublicationsComparator.vue";
 import PublisherMetadataComparator from "@/views/comparators/publisher/PublisherMetadataComparator.vue";
@@ -1327,6 +1328,15 @@ const router = createRouter({
                     path: "research-areas",
                     name: "researchAreas",
                     component: ResearchAreaListView,
+                    meta: {
+                        authenticated: true,
+                        authorities: [roles.admin],
+                    },
+                },
+                {
+                    path: "research-infrastructure-types",
+                    name: "researchInfrastructureTypes",
+                    component: ResearchInfrastructureTypeListView,
                     meta: {
                         authenticated: true,
                         authorities: [roles.admin],
