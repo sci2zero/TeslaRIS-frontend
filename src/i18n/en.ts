@@ -101,6 +101,7 @@ export default {
         currencies: "Currencies",
         languageTags: "Language tags",
         researchAreas: "Research Areas",
+        researchInfrastructureTypes: "Research Infrastructure Types",
         documentClaim: "Document Claim",
         scheduledTasks: "Scheduled Tasks",
         branding: "Branding",

@@ -101,6 +101,7 @@ export default {
         currencies: "Valute",
         languageTags: "Jezičke oznake",
         researchAreas: "Istraživačke oblasti",
+        researchInfrastructureTypes: "Tipovi istraživačke infrastrukture",
         documentClaim: "Preuzimanje dokumenata",
         scheduledTasks: "Zakazani zadaci",
         branding: "Brendiranje",
