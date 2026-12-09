@@ -713,6 +713,7 @@ export default {
     researchInfrastructureTypeSelfParentMessage: "A type cannot be its own parent.",
     researchInfrastructureTypeHasChildrenMessage: "A type with child types cannot be deleted.",
     researchInfrastructureTypeInUseMessage: "A type used by research infrastructure cannot be deleted.",
+    unauthorizedResearchInfrastructureEditAttemptMessage: "You can't edit research infrastructure you are not involved in.",
     searchInSystemLabel: "Search in system",
     enterExternalOULabel: "Enter affiliation that is not in list",
     enterExternalThesisOULabel: "Thesis in external institution",
