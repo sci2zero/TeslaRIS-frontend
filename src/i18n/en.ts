@@ -712,6 +712,7 @@ export default {
     researchInfrastructureTypeCycleMessage: "The selected parent is a descendant of this type.",
     researchInfrastructureTypeSelfParentMessage: "A type cannot be its own parent.",
     researchInfrastructureTypeHasChildrenMessage: "A type with child types cannot be deleted.",
+    researchInfrastructureTypeInUseMessage: "A type used by research infrastructure cannot be deleted.",
     searchInSystemLabel: "Search in system",
     enterExternalOULabel: "Enter affiliation that is not in list",
     enterExternalThesisOULabel: "Thesis in external institution",
