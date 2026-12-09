@@ -44,7 +44,8 @@
                 class="sdg-wheel"
                 data-wheel-height="70"
                 data-model="aurora-sdg-multi"
-                :data-text="description.substring(0, (description.length > 1000 ? 1000 : description.length))" />
+                :data-text="description.substring(0, (description.length > 1000 ? 1000 : description.length))"
+            />
             <div
                 v-if="preloadedDoi && oaStatus !== null"
                 :class="[

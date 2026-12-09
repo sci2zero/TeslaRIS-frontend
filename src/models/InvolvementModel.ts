@@ -141,6 +141,7 @@ export interface EmploymentPositionHierarchy {
     description?: MultilingualContent[];
     processedName: string;
     schemeName: string;
+    code?: string;
     superEmploymentPositionId?: number;
     superEmploymentPositionName?: MultilingualContent[];
     displayDescription?: string;
