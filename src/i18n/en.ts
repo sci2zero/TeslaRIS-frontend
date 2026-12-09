@@ -714,6 +714,8 @@ export default {
     researchInfrastructureTypeHasChildrenMessage: "A type with child types cannot be deleted.",
     researchInfrastructureTypeInUseMessage: "A type used by research infrastructure cannot be deleted.",
     unauthorizedResearchInfrastructureEditAttemptMessage: "You can't edit research infrastructure you are not involved in.",
+    researchInfrastructureDecommissionedBeforeCommissionedMessage: "Decommissioning date cannot be before commissioning date.",
+    researchInfrastructureTypeKindMismatchMessage: "All types must be of the same kind as the research infrastructure.",
     searchInSystemLabel: "Search in system",
     enterExternalOULabel: "Enter affiliation that is not in list",
     enterExternalThesisOULabel: "Thesis in external institution",

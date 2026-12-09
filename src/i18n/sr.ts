@@ -715,6 +715,8 @@ export default {
     researchInfrastructureTypeHasChildrenMessage: "Tip koji ima podtipove ne može da se obriše.",
     researchInfrastructureTypeInUseMessage: "Tip koji koristi istraživačka infrastruktura ne može da se obriše.",
     unauthorizedResearchInfrastructureEditAttemptMessage: "Ne možete izmeniti istraživačku infrastrukturu u kojoj niste angažovani.",
+    researchInfrastructureDecommissionedBeforeCommissionedMessage: "Datum povlačenja iz upotrebe ne može biti pre datuma puštanja u rad.",
+    researchInfrastructureTypeKindMismatchMessage: "Svi tipovi moraju biti iste vrste kao istraživačka infrastruktura.",
     searchInSystemLabel: "Pretraži u sistemu",
     enterExternalOULabel: "Unesi afilijaciju koja nije u listi",
     enterExternalThesisOULabel: "Završni rad u spoljnoj instituciji",
