@@ -40,7 +40,7 @@
                         <ui-button
                             variant="outline"
                             size="sm"
-                            :disabled="item.itemsFailed === 0 || item.status === MigrationRunStatus.RUNNING"
+                            :disabled="(item.itemsFailed === 0 && item.batchesFailed === 0) || item.status === MigrationRunStatus.RUNNING"
                             @click="emit('retry-failed', item)">
                             {{ $t("migrationRetryFailedLabel") }}
                         </ui-button>

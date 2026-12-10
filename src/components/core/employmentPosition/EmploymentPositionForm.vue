@@ -111,6 +111,7 @@ export default defineComponent({
                 description: description.value,
                 processedName: processedName.value,
                 schemeName: schemeName.value,
+                code: props.presetEmploymentPosition?.code,
                 superEmploymentPositionId: employmentPositionIds.value.length > 0 ? employmentPositionIds.value[0] : undefined
             };
 
