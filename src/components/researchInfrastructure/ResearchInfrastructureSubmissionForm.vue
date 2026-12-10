@@ -181,7 +181,7 @@ const kinds = computed(() => getResearchInfrastructureKindsForGivenLocale());
 
 const { requiredFieldRules } = useValidationUtils();
 
-const requiredSelectionValueRules = [(v: any) => (v !== undefined && v !== null) || i18n.t("requiredFieldMessage")];
+const requiredSelectionValueRules = [(v: any) => (v !== undefined && v !== null) || i18n.t("mandatoryFieldError")];
 
 // Types must be of the resource's kind, so a kind change drops the chosen ones.
 watch(kind, (newKind, oldKind) => {

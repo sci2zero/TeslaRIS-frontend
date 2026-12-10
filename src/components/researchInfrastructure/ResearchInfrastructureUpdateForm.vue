@@ -79,7 +79,7 @@ const emit = defineEmits<{
 const i18n = useI18n();
 const { languageTags } = useLanguageTags();
 const { requiredFieldRules } = useValidationUtils();
-const requiredSelectionValueRules = [(v: any) => (v !== undefined && v !== null) || i18n.t("requiredFieldMessage")];
+const requiredSelectionValueRules = [(v: any) => (v !== undefined && v !== null) || i18n.t("mandatoryFieldError")];
 
 const isFormValid = ref(false);
 
