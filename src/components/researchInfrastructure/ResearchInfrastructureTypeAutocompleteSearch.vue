@@ -1,64 +1,86 @@
 <template>
-    <v-row>
-        <v-col :cols="allowManualClearing && selectedType.value !== -1 ? 10 : 11">
-            <v-autocomplete
-                v-model="selectedType"
-                :label="label ? label : $t('researchInfrastructureTypeLabel')"
-                :items="readonly ? [] : types"
-                :custom-filter="((): boolean => true)"
-                :no-data-text="$t('noDataMessage')"
-                :readonly="readonly"
-                return-object
-                @update:search="searchTypes($event)"
-                @update:model-value="sendContentToParent"
-            />
-        </v-col>
-        <v-col cols="1">
-            <v-btn v-show="allowManualClearing && selectedType.value !== -1" icon @click="clearInput()">
-                <v-icon>mdi-delete</v-icon>
-            </v-btn>
-        </v-col>
-    </v-row>
+    <div class="flex w-full min-w-0 items-start gap-2">
+        <ui-input
+            v-model="selectedType"
+            v-model:search="searchInput"
+            class="min-w-0 flex-1"
+            control="autocomplete"
+            :label="label ? label : $t('researchInfrastructureTypeLabel')"
+            :items="readonly ? [] : types"
+            :custom-filter="((): boolean => true)"
+            :no-data-text="$t('noDataMessage')"
+            :readonly="readonly"
+            :multiple="multiple"
+            return-object
+            @update:search="searchTypes($event)"
+            @update:model-value="sendContentToParent"
+        />
+        <v-btn
+            v-if="allowManualClearing && hasSelection"
+            class="mt-[1.31rem] shrink-0"
+            icon
+            @click="clearInput"
+        >
+            <v-icon>mdi-delete</v-icon>
+        </v-btn>
+    </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue';
+import { ref, watch, onMounted, computed } from 'vue';
 import lodash from "lodash";
+import UiInput from '@/components/ui/input/Input.vue';
 import ResearchInfrastructureTypeService from '@/services/ResearchInfrastructureTypeService';
 import type { ResearchInfrastructureKind, ResearchInfrastructureTypeResponse } from '@/models/ResearchInfrastructureModel';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
 
+type TypeOption = { title: string, value: number };
+
 const props = withDefaults(defineProps<{
-    modelValue: { title: string, value: number } | undefined;
+    modelValue: TypeOption | TypeOption[] | undefined;
     allowManualClearing?: boolean;
     readonly?: boolean;
     label?: string;
     kind?: ResearchInfrastructureKind;
     excludedTypeId?: number;
+    multiple?: boolean;
 }>(), {
     allowManualClearing: false,
     readonly: false,
     label: undefined,
     kind: undefined,
-    excludedTypeId: undefined
+    excludedTypeId: undefined,
+    multiple: false
 });
 
 const emit = defineEmits<{
-    "update:modelValue": [value: { title: string, value: number }];
+    "update:modelValue": [value: TypeOption | TypeOption[]];
 }>();
 
 const searchPlaceholder = {title: "", value: -1};
 
-const types = ref<{ title: string; value: number; }[]>([]);
-const selectedType = ref<{ title: string, value: number }>(searchPlaceholder);
+const emptySelection = (): TypeOption | TypeOption[] => props.multiple ? [] : searchPlaceholder;
+
+const types = ref<TypeOption[]>([]);
+const selectedType = ref<TypeOption | TypeOption[]>(emptySelection());
+const searchInput = ref("");
+
+const isSet = (value: TypeOption | TypeOption[] | undefined): boolean =>
+    Array.isArray(value) ? value.length > 0 : !!value && value.value !== -1;
+
+const hasSelection = computed(() => isSet(selectedType.value));
 
 const sendContentToParent = () => {
+    if (props.multiple) {
+        searchInput.value = "";
+    }
+
     emit("update:modelValue", selectedType.value);
 };
 
 onMounted(() => {
-    if (props.modelValue && props.modelValue.value !== -1) {
-        selectedType.value = props.modelValue;
+    if (isSet(props.modelValue)) {
+        selectedType.value = props.modelValue as TypeOption | TypeOption[];
     }
     sendContentToParent();
 });
@@ -96,7 +118,7 @@ watch(() => props.kind, () => {
 });
 
 const clearInput = () => {
-    selectedType.value = searchPlaceholder;
+    selectedType.value = emptySelection();
     sendContentToParent();
 };
 </script>

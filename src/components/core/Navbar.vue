@@ -287,6 +287,7 @@ export default defineComponent(
             const currencyListLabel = computed(() => i18n.t("currencyListLabel"));
             const researchAreaListLabel = computed(() => i18n.t("researchAreaListLabel"));
             const researchInfrastructureTypeListLabel = computed(() => i18n.t("researchInfrastructureTypeListLabel"));
+            const addResearchInfrastructureLabel = computed(() => i18n.t("addResearchInfrastructureLabel"));
             const assessmentLabel = computed(() => i18n.t("assessmentLabel"));
             const indicatorPageLabel = computed(() => i18n.t("indicatorListLabel"));
             const assessmentRulebookPageLabel = computed(() => i18n.t("assessmentRulebookPageLabel"));
@@ -372,6 +373,7 @@ export default defineComponent(
                 { title: currencyListLabel, type:'icon-link', pathName: "currencies", condition: computed(() => (isAdmin.value))},
                 { title: researchAreaListLabel, type:'icon-link', pathName: "research-areas", condition: computed(() => (isAdmin.value))},
                 { title: researchInfrastructureTypeListLabel, type:'icon-link', pathName: "research-infrastructure-types", condition: computed(() => (isAdmin.value))},
+                { title: addResearchInfrastructureLabel, type:'icon-link', pathName: "submit-research-infrastructure", condition: computed(() => (isAdmin.value))},
                 { title: deduplicateLabel, type: 'icon-link', pathName: 'deduplication', condition: computed(() => loginStore.userLoggedIn && isAdmin.value) },
                 { title: brandingLabel, type:'icon-link', pathName: "branding", condition: computed(() => (isAdmin.value))},
                 { title: apiKeyManagementLabel, type:'icon-link', pathName: "api-key-management", condition: computed(() => (isAdmin.value))},
