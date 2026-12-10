@@ -1,236 +1,201 @@
 <template>
-    <v-form v-model="isFormValid" @submit.prevent>
-        <v-row>
-            <v-col cols="12">
-                <v-row>
-                    <v-file-input
-                        v-model="file"
-                        :label="$t('fileLabel') + '*'"
-                        accept=".pdf,image/*"
-                    />
-                </v-row>
-                <v-row>
-                    <v-col>
-                        <multilingual-text-input
-                            ref="descriptionRef" v-model="description"
-                            :initial-value="toMultilingualTextInput(presetDocumentFile?.description, languageTags)"
-                            is-area
-                            :label="$t('descriptionLabel')"
-                        />
-                    </v-col>
-                </v-row>
-                <v-row v-if="!isProof && !disableResourceTypeSelection">
-                    <v-col>
-                        <v-select
-                            v-model="selectedResourceType"
-                            :items="resourceTypes"
-                            :label="$t('resourceTypeLabel') + '*'"
-                            :rules="requiredSelectionRules"
-                            return-object />
-                    </v-col>
-                </v-row>
-                <v-row v-if="allowLicenceSelection">
-                    <v-col>
-                        <v-select
-                            v-model="selectedAccessRight"
-                            :items="accessRights"
-                            :label="$t('licenseLabel') + '*'"
-                            :rules="requiredSelectionRules"
-                            return-object />
-                    </v-col>
-                </v-row>
-                <v-row v-else-if="!alwaysOpenAccess">
-                    <v-checkbox
-                        v-model="isOpenAccess"
-                        :label="$t('isOpenAccessLabel')"
-                    />
-                </v-row>
-                <v-row v-if="isOpenAccess && !alwaysOpenAccess">
-                    <v-col>
-                        <v-select
-                            v-model="selectedCCLicense"
-                            :items="cclicenseTypes"
-                            :label="$t('ccLicenseLabel') + '*'"
-                            :rules="requiredSelectionRules"
-                            return-object />
-                    </v-col>
-                </v-row>
-                <v-row v-if="canBeArchived">
-                    <v-checkbox
-                        v-model="isArchived"
-                        :label="$t('isArchivedLabel')"
-                    />
-                </v-row>
-            </v-col>
-        </v-row>
-
-        <v-row>
-            <p class="required-fields-message">
-                {{ $t("requiredFieldsMessage") }}
-            </p>
-        </v-row>
+    <v-form v-model="isFieldsValid" class="flex flex-col gap-4" @submit.prevent>
+        <file-drop-input
+            v-model="file"
+            :label="$t('fileLabel') + '*'"
+            accept=".pdf,image/*"
+            required
+        />
+        <multilingual-text-input
+            ref="descriptionRef"
+            v-model="description"
+            :initial-value="toMultilingualTextInput(presetDocumentFile?.description, languageTags)"
+            is-area
+            :label="$t('descriptionLabel')"
+        />
+        <ui-input
+            v-if="!isProof && !disableResourceTypeSelection"
+            v-model="selectedResourceType"
+            control="select"
+            :items="resourceTypes"
+            item-title="title"
+            item-value="value"
+            :label="$t('resourceTypeLabel') + '*'"
+            :rules="requiredValueRules"
+        />
+        <ui-input
+            v-if="allowLicenceSelection"
+            v-model="selectedAccessRight"
+            control="select"
+            :items="accessRights"
+            item-title="title"
+            item-value="value"
+            :label="$t('licenseLabel') + '*'"
+            :rules="requiredValueRules"
+        />
+        <ui-checkbox
+            v-else-if="!alwaysOpenAccess"
+            v-model="isOpenAccess"
+            :label="$t('isOpenAccessLabel')"
+        />
+        <ui-input
+            v-if="isOpenAccess && !alwaysOpenAccess"
+            v-model="selectedCCLicense"
+            control="select"
+            :items="ccLicenseTypes"
+            item-title="title"
+            item-value="value"
+            :label="$t('ccLicenseLabel') + '*'"
+            :rules="requiredValueRules"
+        />
+        <ui-checkbox
+            v-if="canBeArchived"
+            v-model="isArchived"
+            :label="$t('isArchivedLabel')"
+        />
+        <p class="text-sm text-slate-500">
+            {{ $t("requiredFieldsMessage") }}
+        </p>
     </v-form>
 </template>
 
-<script lang="ts">
-import { defineComponent } from 'vue';
-import { ref } from 'vue';
-import MultilingualTextInput from '../core/MultilingualTextInput.vue';
-import { computed } from 'vue';
-import { useValidationUtils } from '@/utils/ValidationUtils';
-import type { DocumentFile, DocumentFileResponse } from '@/models/DocumentFileModel';
-import { AccessRights, License, ResourceType } from "@/models/DocumentFileModel";
-import type { PropType } from 'vue';
-import { onMounted } from 'vue';
-import { getNameFromOrdinal } from '@/utils/EnumUtil';
+<script setup lang="ts">
+import { computed, onMounted, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import UiInput from "@/components/ui/input/Input.vue";
+import UiCheckbox from "@/components/ui/checkbox/Checkbox.vue";
+import MultilingualTextInput from "@/components/core/MultilingualTextInput.vue";
+import FileDropInput from "@/components/core/FileDropInput.vue";
+import { useLanguageTags } from "@/composables/useLanguageTags";
 import { toMultilingualTextInput } from "@/i18n/MultilingualContentUtil";
-import LanguageService from '@/services/LanguageService';
-import type { LanguageTagResponse } from '@/models/Common';
-import { getLicenseTitleFromValueAutoLocale, getLisenseTypesForGivenLocale } from '@/i18n/license';
-import { getResourceTypeTitleFromValueAutoLocale, getResourceTypesForGivenLocale } from '@/i18n/resourceType';
+import { getLisenseTypesForGivenLocale } from "@/i18n/license";
+import { getResourceTypeTitleFromValueAutoLocale, getResourceTypesForGivenLocale } from "@/i18n/resourceType";
+import { AccessRights, License, ResourceType, type DocumentFile, type DocumentFileResponse } from "@/models/DocumentFileModel";
 
-export default defineComponent({
-    name: "DocumentFileSubmissionForm",
-    components: {MultilingualTextInput},
-    props: {
-        edit: {
-            type: Boolean,
-            default: false
-        },
-        presetDocumentFile: {
-            type: Object as PropType<DocumentFileResponse>,
-            default: undefined
-        },
-        isProof: {
-            type: Boolean,
-            default: false
-        },
-        allowLicenceSelection: {
-            type: Boolean,
-            default: false
-        },
-        disableResourceTypeSelection: {
-            type: Boolean,
-            default: false
-        },
-        alwaysOpenAccess: {
-            type: Boolean,
-            default: false
-        },
-        canBeArchived: {
-            type: Boolean,
-            default: false
-        },
-        allowedResourceTypes: {
-            type: Array as PropType<ResourceType[]>,
-            default: undefined
-        }
-    },
-    emits: ["create", "update"],
-    setup(props, { emit }) {
-        const isFormValid = ref(false);
+const props = withDefaults(defineProps<{
+    edit?: boolean;
+    presetDocumentFile?: DocumentFileResponse;
+    isProof?: boolean;
+    allowLicenceSelection?: boolean;
+    disableResourceTypeSelection?: boolean;
+    alwaysOpenAccess?: boolean;
+    canBeArchived?: boolean;
+    allowedResourceTypes?: ResourceType[];
+}>(), {
+    edit: false,
+    presetDocumentFile: undefined,
+    isProof: false,
+    allowLicenceSelection: false,
+    disableResourceTypeSelection: false,
+    alwaysOpenAccess: false,
+    canBeArchived: false,
+    allowedResourceTypes: undefined
+});
 
-        const languageTags = ref<LanguageTagResponse[]>([]);
+const emit = defineEmits<{
+    (e: "create", documentFile: DocumentFile): void;
+    (e: "update", documentFile: DocumentFile): void;
+}>();
 
-        const cclicenseTypes = getLisenseTypesForGivenLocale();
+const i18n = useI18n();
+const { languageTags } = useLanguageTags();
+const requiredValueRules = [(value: any) => (value !== undefined && value !== null) || i18n.t("mandatoryFieldError")];
 
-        onMounted(() => {
-            LanguageService.getAllLanguageTags().then(response => {
-                languageTags.value = response.data;
-            });
-            
-            if(props.edit && props.presetDocumentFile) {
-                file.value = new File([], props.presetDocumentFile.fileName);
-                selectedAccessRight.value = { title: accessRights.find(accessRights => getNameFromOrdinal(License, accessRights.value) === props.presetDocumentFile?.accessRights.toString())?.title as string, value: props.presetDocumentFile.accessRights };
+const accessRights = [
+    { title: "Creative Commons", value: AccessRights.CREATIVE_COMMONS },
+    { title: "Embargoed Access", value: AccessRights.EMBARGOED_ACCESS },
+    { title: "Public Domain", value: AccessRights.PUBLIC_DOMAIN },
+    { title: "Open Access", value: AccessRights.OPEN_ACCESS },
+    { title: "All Rights Reserved", value: AccessRights.ALL_RIGHTS_RESERVED },
+    { title: "Restricted Access", value: AccessRights.RESTRICTED_ACCESS },
+];
+const ccLicenseTypes = getLisenseTypesForGivenLocale();
 
-                if (props.presetDocumentFile.accessRights.toString() === "OPEN_ACCESS") {
-                    isOpenAccess.value = true;
-                    selectedCCLicense.value = { title: cclicenseTypes?.find(ccLicense => props.presetDocumentFile?.license == ccLicense.value)?.title as string, value: props.presetDocumentFile.license };
-                }
+const file = ref<File | null>(null);
+const description = ref([]);
+const descriptionRef = ref<typeof MultilingualTextInput>();
+const selectedResourceType = ref<ResourceType | null>(null);
+const selectedAccessRight = ref<AccessRights>(AccessRights.ALL_RIGHTS_RESERVED);
+const selectedCCLicense = ref<License>(License.BY);
+const isOpenAccess = ref(false);
+const isArchived = ref(false);
 
-                const presetResourceTypeTitle = resourceTypes.value?.find(resourceType => getNameFromOrdinal(ResourceType, resourceType.value) === props.presetDocumentFile?.resourceType.toString())?.title;
+// The file input has no validation rules of its own, so a chosen file is checked here.
+const isFieldsValid = ref(false);
+const isFormValid = computed(() => isFieldsValid.value && !!file.value);
 
-                selectedResourceType.value = {
-                    title: (presetResourceTypeTitle ?? getResourceTypeTitleFromValueAutoLocale(props.presetDocumentFile.resourceType)) as string,
-                    value: props.presetDocumentFile.resourceType
-                };
-                isArchived.value = props.presetDocumentFile.isArchived;
-            }
+// The backend sends enum names, the selects work with ordinals.
+const presetResourceType = computed(() =>
+    props.presetDocumentFile ? ResourceType[props.presetDocumentFile.resourceType as unknown as keyof typeof ResourceType] : undefined
+);
+const presetAccessRight = computed(() =>
+    props.presetDocumentFile ? AccessRights[props.presetDocumentFile.accessRights as unknown as keyof typeof AccessRights] : undefined
+);
 
-            if (props.alwaysOpenAccess) {
-                isOpenAccess.value = true;
-                selectedAccessRight.value = { title: "Open Access", value: AccessRights.OPEN_ACCESS };
-                selectedCCLicense.value = { title: getLicenseTitleFromValueAutoLocale(License.BY_NC_ND) as string, value: License.BY_NC_ND };
-            }
-        });
+const resourceTypes = computed(() => {
+    const allResourceTypes = getResourceTypesForGivenLocale() ?? [];
+    const allowed = props.allowedResourceTypes;
+    const options = allowed ? allResourceTypes.filter(resourceType => allowed.includes(resourceType.value)) : [...allResourceTypes];
 
-        const file = ref<File>();
-
-        const description = ref([]);
-        const descriptionRef = ref<typeof MultilingualTextInput>();
-        
-        const selectionPlaceholder: { title: string, value: any } = { title: "", value: null };
-        const resourceTypes = computed(() => {
-            const allResourceTypes = getResourceTypesForGivenLocale();
-            const allowed = props.allowedResourceTypes;
-
-            if (!allowed) {
-                return allResourceTypes;
-            }
-
-            return allResourceTypes?.filter(resourceType => allowed.includes(resourceType.value));
-        });
-        const selectedResourceType = ref(selectionPlaceholder);
-        const isArchived = ref(false);
-
-        const accessRights = [
-            { title: "Creative Commons", value: AccessRights.CREATIVE_COMMONS },
-            { title: "Embargoed Access", value: AccessRights.EMBARGOED_ACCESS },
-            { title: "Public Domain", value: AccessRights.PUBLIC_DOMAIN },
-            { title: "Open Access", value: AccessRights.OPEN_ACCESS },
-            { title: "All Rights Reserved", value: AccessRights.ALL_RIGHTS_RESERVED },
-            { title: "Restricted Access", value: AccessRights.RESTRICTED_ACCESS },
-        ];
-
-        const selectedAccessRight = ref({ title: "All Rights Reserved", value: AccessRights.ALL_RIGHTS_RESERVED });
-        const selectedCCLicense = ref({ title: getLicenseTitleFromValueAutoLocale(License.BY) as string, value: License.BY });
-        const isOpenAccess = ref<boolean>(false);
-
-        const { requiredFieldRules, requiredSelectionRules } = useValidationUtils();
-
-        const addDocumentFile = () => {
-            const newDocumentFile: DocumentFile = {
-                file: file.value as File,
-                description: description.value,
-                resourceType: selectedResourceType.value.value != null ? selectedResourceType.value.value : ResourceType.SUPPLEMENT,
-                accessRights: AccessRights.ALL_RIGHTS_RESERVED,
-                license: selectedCCLicense.value.value,
-                isArchived: isArchived.value
-            }
-
-            if (props.allowLicenceSelection) {
-                newDocumentFile.accessRights = selectedAccessRight.value.value;
-            } else {
-                newDocumentFile.accessRights = isOpenAccess.value ? AccessRights.OPEN_ACCESS : AccessRights.RESTRICTED_ACCESS;
-            }
-
-            if(props.edit) {
-                emit("update", newDocumentFile);
-            } else {
-                emit("create", newDocumentFile);
-            }
-            
-        };
-
-        return {
-            isFormValid, file, ResourceType, cclicenseTypes,
-            description, descriptionRef, isOpenAccess,
-            requiredFieldRules, accessRights, resourceTypes,
-            selectedAccessRight, selectedResourceType,
-            addDocumentFile, requiredSelectionRules, 
-            languageTags, toMultilingualTextInput,
-            selectedCCLicense, isArchived
-        };
+    // A file can carry a type that is no longer offered; it stays selectable so editing does not drop it.
+    if (presetResourceType.value !== undefined && !options.some(option => option.value === presetResourceType.value)) {
+        options.push({ title: getResourceTypeTitleFromValueAutoLocale(presetResourceType.value) as string, value: presetResourceType.value });
     }
+
+    return options;
+});
+
+onMounted(() => {
+    if (props.edit && props.presetDocumentFile) {
+        file.value = new File([], props.presetDocumentFile.fileName);
+        selectedResourceType.value = presetResourceType.value ?? null;
+        selectedAccessRight.value = presetAccessRight.value ?? AccessRights.ALL_RIGHTS_RESERVED;
+
+        if (props.presetDocumentFile.accessRights.toString() === "OPEN_ACCESS") {
+            isOpenAccess.value = true;
+            selectedCCLicense.value = props.presetDocumentFile.license;
+        }
+
+        isArchived.value = props.presetDocumentFile.isArchived;
+    }
+
+    if (props.alwaysOpenAccess) {
+        isOpenAccess.value = true;
+        selectedAccessRight.value = AccessRights.OPEN_ACCESS;
+        selectedCCLicense.value = License.BY_NC_ND;
+    }
+});
+
+// An unchanged preset value goes back as the backend's enum name, as before the rewrite.
+function keepPresetName<T>(value: T, presetValue: T | undefined, presetName: unknown) {
+    return props.edit && presetValue !== undefined && value === presetValue ? presetName : value;
+}
+
+const addDocumentFile = () => {
+    const resourceType = selectedResourceType.value ?? ResourceType.SUPPLEMENT;
+    const accessRight = props.allowLicenceSelection ?
+        selectedAccessRight.value :
+        (isOpenAccess.value ? AccessRights.OPEN_ACCESS : AccessRights.RESTRICTED_ACCESS);
+
+    const newDocumentFile = {
+        file: file.value as File,
+        description: description.value,
+        resourceType: keepPresetName(resourceType, presetResourceType.value, props.presetDocumentFile?.resourceType),
+        accessRights: props.allowLicenceSelection ?
+            keepPresetName(accessRight, presetAccessRight.value, props.presetDocumentFile?.accessRights) : accessRight,
+        license: selectedCCLicense.value,
+        isArchived: isArchived.value
+    } as DocumentFile;
+
+    if (props.edit) {
+        emit("update", newDocumentFile);
+    } else {
+        emit("create", newDocumentFile);
+    }
+};
+
+defineExpose({
+    isFormValid,
+    addDocumentFile
 });
 </script>
