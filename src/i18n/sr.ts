@@ -724,6 +724,8 @@ export default {
     measuredVariablesLabel: "Merene veličine",
     dateCommissionedLabel: "Datum puštanja u rad",
     updateResearchInfrastructureLabel: "Ažuriraj istraživačku infrastrukturu",
+    updateResearchInfrastructureEquipmentLabel: "Ažuriraj podatke o opremi",
+    updateResearchInfrastructureAccessLabel: "Ažuriraj informacije o pristupu",
     infrastructureTabLabel: "Infrastruktura",
     personsLabel: "Osobe",
     operationalHistoryLabel: "Istorija rada",

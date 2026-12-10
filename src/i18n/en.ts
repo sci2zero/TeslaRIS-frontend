@@ -723,6 +723,8 @@ export default {
     measuredVariablesLabel: "Measured variables",
     dateCommissionedLabel: "Date commissioned",
     updateResearchInfrastructureLabel: "Update research infrastructure",
+    updateResearchInfrastructureEquipmentLabel: "Update equipment details",
+    updateResearchInfrastructureAccessLabel: "Update access information",
     infrastructureTabLabel: "Infrastructure",
     personsLabel: "Persons",
     operationalHistoryLabel: "Operational history",

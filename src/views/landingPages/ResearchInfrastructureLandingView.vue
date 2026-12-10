@@ -27,7 +27,7 @@
                         is-update
                         is-section-update
                         :read-only="!canEdit"
-                        @update="updateBasicInfo"
+                        @update="applyUpdate"
                     />
                 </template>
                 <template #title>
@@ -103,6 +103,27 @@
                         icon-class="bg-indigo-50 text-indigo-600"
                         padded
                     >
+                        <template v-if="canEdit" #action>
+                            <generic-crud-modal
+                                :form-component="ResearchInfrastructureEquipmentForm"
+                                :form-props="{ presetResearchInfrastructure: researchInfrastructure }"
+                                entity-name="ResearchInfrastructureEquipment"
+                                is-update
+                                @update="applyUpdate"
+                            >
+                                <template #activator="{ props: activatorProps }">
+                                    <v-btn
+                                        v-bind="activatorProps"
+                                        variant="outlined"
+                                        size="small"
+                                        class="text-none"
+                                        prepend-icon="mdi-pencil-outline"
+                                    >
+                                        {{ $t("editActionLabel") }}
+                                    </v-btn>
+                                </template>
+                            </generic-crud-modal>
+                        </template>
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <landing-detail-field :label="$t('manufacturerNamesLabel')">
                                 {{ researchInfrastructure?.manufacturerNames?.length ? researchInfrastructure.manufacturerNames.join(", ") : $t("notYetSetMessage") }}
@@ -142,6 +163,27 @@
                         icon-class="bg-amber-50 text-amber-600"
                         padded
                     >
+                        <template v-if="canEdit" #action>
+                            <generic-crud-modal
+                                :form-component="ResearchInfrastructureAccessForm"
+                                :form-props="{ presetResearchInfrastructure: researchInfrastructure }"
+                                entity-name="ResearchInfrastructureAccess"
+                                is-update
+                                @update="applyUpdate"
+                            >
+                                <template #activator="{ props: activatorProps }">
+                                    <v-btn
+                                        v-bind="activatorProps"
+                                        variant="outlined"
+                                        size="small"
+                                        class="text-none"
+                                        prepend-icon="mdi-pencil-outline"
+                                    >
+                                        {{ $t("editActionLabel") }}
+                                    </v-btn>
+                                </template>
+                            </generic-crud-modal>
+                        </template>
                         <p class="whitespace-pre-line text-sm text-slate-700">
                             {{ returnCurrentLocaleContent(researchInfrastructure?.accessInformation) || $t("notYetSetMessage") }}
                         </p>
@@ -225,6 +267,8 @@ import OpenLayersMap from "@/components/core/OpenLayersMap.vue";
 import Toast from "@/components/core/Toast.vue";
 import GenericCrudModal from "@/components/core/GenericCrudModal.vue";
 import ResearchInfrastructureUpdateForm from "@/components/researchInfrastructure/ResearchInfrastructureUpdateForm.vue";
+import ResearchInfrastructureEquipmentForm from "@/components/researchInfrastructure/ResearchInfrastructureEquipmentForm.vue";
+import ResearchInfrastructureAccessForm from "@/components/researchInfrastructure/ResearchInfrastructureAccessForm.vue";
 import LandingPageLayout from "@/components/landing/LandingPageLayout.vue";
 import EntityLandingHeader from "@/components/landing/EntityLandingHeader.vue";
 import LandingMetaItem from "@/components/landing/LandingMetaItem.vue";
@@ -360,7 +404,7 @@ const updateResearchAreas = (researchAreaIds: number[]) => {
     performUpdate();
 };
 
-const updateBasicInfo = (basicInfo: Partial<ResearchInfrastructureResponse>) => {
+const applyUpdate = (basicInfo: Partial<ResearchInfrastructureResponse>) => {
     researchInfrastructure.value = { ...researchInfrastructure.value!, ...basicInfo };
     performUpdate();
 };
