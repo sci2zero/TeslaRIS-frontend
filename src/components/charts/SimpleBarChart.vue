@@ -72,6 +72,10 @@ const props = defineProps({
     thesesData: {
         type: Boolean,
         default: false
+    },
+    valueStep: {
+        type: Number,
+        default: 0
     }
 });
 
@@ -223,7 +227,7 @@ const options = computed(() => {
                 rotate: isHorizontal ? 0 : undefined
             },
             ...(!isHorizontal && {
-                interval: 50,
+                interval: valueAxisInterval(),
                 minInterval: 1,
                 axisTick: {
                     interval: 1
@@ -233,6 +237,15 @@ const options = computed(() => {
         series: allSeries
     };
 });
+
+const valueAxisInterval = () => {
+    if (props.valueStep <= 0 || !props.data) {
+        return 50;
+    }
+
+    const maxValue = Math.max(0, ...props.data.series.flatMap(series => series.data));
+    return Math.max(props.valueStep, Math.ceil(maxValue / 6 / props.valueStep) * props.valueStep);
+};
 
 const onChartReady = (chart: ECharts) => {
     chartInstance.value = chart;

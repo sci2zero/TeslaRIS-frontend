@@ -80,6 +80,9 @@
         <v-tab v-show="displayProjectsTab" value="projects">
             {{ $t("projectsLabel") }}
         </v-tab>
+        <v-tab v-show="displayFundingTab" value="funding">
+            {{ $t("fundingLabel") }}
+        </v-tab>
         <v-tab value="collaborationNetwork">
             {{ $t("collaborationNetworkLabel") }}
         </v-tab>
@@ -212,6 +215,36 @@
                 </v-col>
             </v-row>
         </v-tabs-window-item>
+        <v-tabs-window-item value="funding">
+            <v-row class="mt-10">
+                <v-col
+                    v-if="displaySettings?.fundingTotal?.display"
+                    cols="12" :md="displaySettings?.fundingTotal.spanWholeRow ? 12 : 6"
+                    class="d-flex flex-column justify-center items-center ga-4">
+                    <display-card
+                        v-for="total in fundingTotals"
+                        :key="total.currency"
+                        :display-value="total.amount"
+                        :label="total.currency ? `${$t('totalAttributedFundingLabel')} (${total.currency})` : $t('totalAttributedFundingLabel')"
+                        format-value
+                    />
+                </v-col>
+                <v-col
+                    v-if="displaySettings?.fundingByYear?.display"
+                    cols="12" :md="displaySettings?.fundingByYear.spanWholeRow ? 12 : 6">
+                    <simple-bar-chart
+                        :data="fundingYearData"
+                        :title="$t('attributedFundingYearlyLabel')"
+                        :y-label="$t('amountLabel')"
+                        :value-step="10000"
+                        @drill-down="showFundingListModal"
+                    />
+                </v-col>
+            </v-row>
+            <p class="text-caption mt-4">
+                {{ $t("attributedFundingNote") }}
+            </p>
+        </v-tabs-window-item>
         <v-tabs-window-item value="collaborationNetwork">
             <div ref="collaborationNetworkRef">
                 <person-collaboration-network
@@ -276,6 +309,12 @@
         :person-id="personId"
         :year="selectedProjectYear"
     />
+
+    <visualization-funding-dialog
+        ref="fundingViewRef"
+        :person-id="personId"
+        :year="selectedFundingYear"
+    />
 </template>
 
 <script setup lang="ts">
@@ -301,6 +340,7 @@ import PersonCollaborationNetwork from '@/components/person/PersonCollaborationN
 import { useRoute } from 'vue-router';
 import PersonVisualizationPublications from './PersonVisualizationPublications.vue';
 import VisualizationProjectsDialog from '@/components/project/VisualizationProjectsDialog.vue';
+import VisualizationFundingDialog from '@/components/project/VisualizationFundingDialog.vue';
 import { useCrisContextInformation } from '@/composables/useCrisContextInformation';
 import { getTitleFromValueAutoLocale } from '@/i18n/documentContributionType';
 
@@ -333,6 +373,10 @@ const props = defineProps({
     displayProjectsTab: {
         type: Boolean,
         default: false
+    },
+    displayFundingTab: {
+        type: Boolean,
+        default: false
     }
 });
 
@@ -349,6 +393,12 @@ const projectActivityLoaded = ref(false);
 const selectedProjectYear = ref<number>(0);
 const projectsViewRef = ref<typeof VisualizationProjectsDialog>();
 
+const fundingYearData = ref<{ categories: string[]; series: BarSeries[]; }>();
+const fundingTotals = ref<{ currency: string, amount: number }[]>([{ currency: "", amount: -1 }]);
+const fundingLoaded = ref(false);
+const selectedFundingYear = ref<number>(0);
+const fundingViewRef = ref<typeof VisualizationFundingDialog>();
+
 const viewsMonthly = ref<{ categories: string[]; series: BarSeries[]; }>();
 const viewsByCountry = ref<CountryStatisticsData[]>([]);
 
@@ -361,7 +411,6 @@ const currentTab = ref("publicationCount");
 const { isAssessmentModuleEnabled } = useCrisContextInformation();
 
 const initialDatesSet = ref(false);
-const watchDates = ref(false);
 const fromYear = ref<number>(0);
 const toYear = ref<number>(0);
 const minYear = ref(0);
@@ -384,7 +433,7 @@ const publicationsViewRef = ref<typeof PersonVisualizationPublications>();
 const selectedContributionTypes = ref<{ title: string, value: DocumentContributionType }[]>([]);
 
 const handleYearChange = lodash.debounce(() => {
-    if (watchDates.value) {
+    if (initialDatesSet.value) {
         if (fromYear.value < minYear.value) {
             fromYear.value = minYear.value;
         } else if (fromYear.value > maxYear.value) {
@@ -411,8 +460,11 @@ const handleYearChange = lodash.debounce(() => {
         if (currentTab.value === "projects") {
             getPersonProjectActivity(props.personId);
         }
-    } else if(initialDatesSet.value) {
-        watchDates.value = true;
+
+        fundingLoaded.value = false;
+        if (currentTab.value === "funding") {
+            getPersonFunding(props.personId);
+        }
     }
 }, 1500);
 
@@ -525,6 +577,10 @@ const fetchVisualizationsData = () => {
         if (!projectActivityLoaded.value) {
             getPersonProjectActivity(props.personId);
         }
+    } else if (currentTab.value === "funding") {
+        if (!fundingLoaded.value) {
+            getPersonFunding(props.personId);
+        }
     } else if (currentTab.value !== "statistics" && totalPublicationCount.value === 0) {
         getPersonPublicationCounts(props.personId);
     } else if (currentTab.value === "statistics" && viewsByCountry.value.length === 0) {
@@ -624,18 +680,7 @@ const getPersonProjectActivity = (personId: number) => {
         const activity = response.data;
         projectActivityLoaded.value = true;
 
-        if (activity.minYear !== null && activity.maxYear !== null) {
-            if (hasYearRange) {
-                minYear.value = Math.min(minYear.value, activity.minYear);
-                maxYear.value = Math.max(maxYear.value, activity.maxYear);
-            } else {
-                minYear.value = activity.minYear;
-                maxYear.value = activity.maxYear;
-                fromYear.value = activity.minYear;
-                toYear.value = activity.maxYear;
-                initialDatesSet.value = true;
-            }
-        }
+        extendYearRange(activity.minYear, activity.maxYear, hasYearRange);
 
         totalProjectCount.value = activity.total;
         projectsYearData.value = {
@@ -646,6 +691,58 @@ const getPersonProjectActivity = (personId: number) => {
             }]
         };
     });
+};
+
+const extendYearRange = (dataMinYear: number | null, dataMaxYear: number | null, hasYearRange: boolean) => {
+    if (dataMinYear === null || dataMaxYear === null) {
+        return;
+    }
+
+    if (hasYearRange) {
+        minYear.value = Math.min(minYear.value, dataMinYear);
+        maxYear.value = Math.max(maxYear.value, dataMaxYear);
+    } else {
+        minYear.value = dataMinYear;
+        maxYear.value = dataMaxYear;
+        fromYear.value = dataMinYear;
+        toYear.value = dataMaxYear;
+        initialDatesSet.value = true;
+    }
+};
+
+const getPersonFunding = (personId: number) => {
+    const hasYearRange = Boolean(minYear.value || maxYear.value);
+
+    PersonVisualizationService.getFundingAttribution(
+        personId,
+        hasYearRange ? fromYear.value : null,
+        hasYearRange ? toYear.value : null
+    ).then(response => {
+        const attribution = response.data;
+        fundingLoaded.value = true;
+
+        extendYearRange(attribution.minYear, attribution.maxYear, hasYearRange);
+
+        const currencies = Object.keys(attribution.totalByCurrency).sort();
+        fundingTotals.value = currencies.length > 0 ?
+            currencies.map(currency => ({ currency, amount: attribution.totalByCurrency[currency] })) :
+            [{ currency: "", amount: 0 }];
+
+        fundingYearData.value = {
+            categories: attribution.yearly.map(yearly => String(yearly.year)),
+            series: currencies.map(currency => ({
+                name: currency,
+                data: attribution.yearly.map(yearly => yearly.amountByCurrency[currency] ?? 0)
+            }))
+        };
+    });
+};
+
+const showFundingListModal = (_: unknown, year: number) => {
+    if (fundingViewRef.value && year) {
+        selectedFundingYear.value = year;
+        nextTick(() => fundingViewRef.value?.open());
+    }
 };
 
 const showProjectListModal = (_: unknown, year: number) => {
@@ -738,6 +835,8 @@ const deduceStartTab = () => {
         currentTab.value = "statistics";
     } else if (props.displayProjectsTab) {
         currentTab.value = "projects";
+    } else if (props.displayFundingTab) {
+        currentTab.value = "funding";
     }
 };
 

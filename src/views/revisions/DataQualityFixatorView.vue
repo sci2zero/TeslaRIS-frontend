@@ -69,6 +69,9 @@
                                         variant="tonal"
                                         class="ml-2">
                                         {{ $t("onMigrationLabel", [migrationOrderOf(card)]) }}
+                                        <template v-if="card.form.migratedTypeFilter.length > 0">
+                                            · {{ card.form.migratedTypeFilter.join(", ") }}
+                                        </template>
                                     </v-chip>
                                 </v-card-title>
                                 <v-card-subtitle>
@@ -228,6 +231,21 @@
                                         clearable
                                         persistent-hint
                                     />
+
+                                    <v-select
+                                        v-if="card.form.isMandatoryAfterMigration"
+                                        v-model="card.form.migratedTypeFilter"
+                                        :items="MIGRATION_ENTITY_TYPES"
+                                        :label="$t('migratedTypeFilterLabel')"
+                                        :hint="$t('migratedTypeFilterHint')"
+                                        density="compact"
+                                        class="mt-4"
+                                        multiple
+                                        chips
+                                        closable-chips
+                                        clearable
+                                        persistent-hint
+                                    />
                                 </v-form>
                             </v-card-text>
 
@@ -384,6 +402,7 @@ import {
     type MetricSummary
 } from "@/models/RevisionModel";
 import { type ScheduledTaskResponse } from "@/models/Common";
+import { MIGRATION_ENTITY_TYPES } from "@/models/MigrationModel";
 import { returnCurrentLocaleContent } from "@/i18n/MultilingualContentUtil";
 import { getQualityDimensionTitleFromValueAutoLocale } from "@/i18n/qualityDimension";
 import { getIssueTargetTitleFromValueAutoLocale } from "@/i18n/issueTarget";
@@ -531,7 +550,8 @@ const toCard = (pipeline: FixatorPipeline): PipelineCard => ({
         appliedFixators: [...pipeline.appliedFixators],
         createVersionOnEveryStep: pipeline.createVersionOnEveryStep,
         isMandatoryAfterMigration: pipeline.isMandatoryAfterMigration ?? false,
-        migrationOrder: pipeline.migrationOrder ?? null
+        migrationOrder: pipeline.migrationOrder ?? null,
+        migratedTypeFilter: [...(pipeline.migratedTypeFilter ?? [])]
     },
     filters: {},
     filtersShown: false,
@@ -626,7 +646,8 @@ const addPipeline = (profileName: string) => {
             appliedFixators: [],
             createVersionOnEveryStep: false,
             isMandatoryAfterMigration: false,
-            migrationOrder: null
+            migrationOrder: null,
+            migratedTypeFilter: []
         },
         filters: {},
         filtersShown: false,
@@ -685,7 +706,11 @@ const canSchedule = (card: PipelineCard) =>
 const save = (card: PipelineCard) => {
     card.saving = true;
 
-    const pipeline = { ...card.form, migrationOrder: migrationOrderOf(card) };
+    const pipeline = {
+        ...card.form,
+        migrationOrder: migrationOrderOf(card),
+        migratedTypeFilter: card.form.migratedTypeFilter ?? []
+    };
     const request = card.persistedName
         ? DataQualityFixatorService.updatePipeline(card.persistedName, pipeline)
         : DataQualityFixatorService.createPipeline(pipeline);

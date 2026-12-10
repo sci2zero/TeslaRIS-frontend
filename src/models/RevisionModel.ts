@@ -442,6 +442,7 @@ export interface FixatorPipeline {
     createVersionOnEveryStep: boolean;
     isMandatoryAfterMigration: boolean;
     migrationOrder: number | null;
+    migratedTypeFilter: string[];
 }
 
 export enum PolicyUploadMode {

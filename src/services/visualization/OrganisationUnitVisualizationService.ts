@@ -1,6 +1,6 @@
 import type { AxiosResponse } from "axios";
 import axios from "axios";
-import type { CommissionYearlyCounts, MCategoryCounts, ProjectActivity, StatisticsByCountry, YearlyCounts } from "@/models/Common";
+import type { CommissionYearlyCounts, MCategoryCounts, FundingAttribution, FundingDrillDownRow, ProjectActivity, StatisticsByCountry, YearlyCounts } from "@/models/Common";
 import { BaseService } from "../BaseService";
 
 
@@ -32,6 +32,14 @@ export class OrganisationUnitVisualizationService extends BaseService {
 
     async getProjectActivity(organisationUnitId: number, from: number | null = null, to: number | null = null): Promise<AxiosResponse<ProjectActivity>> {
         return super.sendRequest(axios.get, `visualization-data/organisation-unit/project-count/${organisationUnitId}?from=${from ?? ''}&to=${to ?? ''}`);
+    }
+
+    async getFundingAttribution(organisationUnitId: number, from: number | null = null, to: number | null = null): Promise<AxiosResponse<FundingAttribution>> {
+        return super.sendRequest(axios.get, `visualization-data/organisation-unit/funding/${organisationUnitId}?from=${from ?? ''}&to=${to ?? ''}`);
+    }
+
+    async getFundingParts(organisationUnitId: number, year: number): Promise<AxiosResponse<FundingDrillDownRow[]>> {
+        return super.sendRequest(axios.get, `visualization-data/organisation-unit/funding-parts/${organisationUnitId}?year=${year}`);
     }
 }
 

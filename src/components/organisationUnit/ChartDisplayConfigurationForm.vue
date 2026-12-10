@@ -193,6 +193,33 @@
                         </div>
                     </v-col>
                 </v-row>
+                <h3>{{ $t("fundingLabel") }}</h3>
+                <v-row>
+                    <v-col cols="6">
+                        <div class="d-flex flex-row justify-start">
+                            <v-checkbox
+                                v-model="personSettings.fundingTotal.display"
+                                :label="$t('totalAttributedFundingLabel')"
+                            />
+                            <v-checkbox
+                                v-model="personSettings.fundingTotal.spanWholeRow"
+                                :label="$t('spanWholeRowLabel')"
+                            />
+                        </div>
+                    </v-col>
+                    <v-col cols="6">
+                        <div class="d-flex flex-row justify-start">
+                            <v-checkbox
+                                v-model="personSettings.fundingByYear.display"
+                                :label="$t('attributedFundingYearlyLabel')"
+                            />
+                            <v-checkbox
+                                v-model="personSettings.fundingByYear.spanWholeRow"
+                                :label="$t('spanWholeRowLabel')"
+                            />
+                        </div>
+                    </v-col>
+                </v-row>
             </v-tabs-window-item>
 
             <v-tabs-window-item v-if="ouSettings" value="organisationUnitConfig">
@@ -458,6 +485,33 @@
                             />
                             <v-checkbox
                                 v-model="ouSettings.projectCountByYear.spanWholeRow"
+                                :label="$t('spanWholeRowLabel')"
+                            />
+                        </div>
+                    </v-col>
+                </v-row>
+                <h3>{{ $t("fundingLabel") }}</h3>
+                <v-row>
+                    <v-col cols="6">
+                        <div class="d-flex flex-row justify-start">
+                            <v-checkbox
+                                v-model="ouSettings.fundingTotal.display"
+                                :label="$t('totalAttributedFundingLabel')"
+                            />
+                            <v-checkbox
+                                v-model="ouSettings.fundingTotal.spanWholeRow"
+                                :label="$t('spanWholeRowLabel')"
+                            />
+                        </div>
+                    </v-col>
+                    <v-col cols="6">
+                        <div class="d-flex flex-row justify-start">
+                            <v-checkbox
+                                v-model="ouSettings.fundingByYear.display"
+                                :label="$t('attributedFundingYearlyLabel')"
+                            />
+                            <v-checkbox
+                                v-model="ouSettings.fundingByYear.spanWholeRow"
                                 :label="$t('spanWholeRowLabel')"
                             />
                         </div>

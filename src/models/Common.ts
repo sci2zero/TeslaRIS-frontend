@@ -328,6 +328,24 @@ export interface ProjectActivity {
     maxYear: number | null;
 }
 
+export interface FundingAttribution {
+    totalByCurrency: Record<string, number>;
+    yearly: { year: number, amountByCurrency: Record<string, number> }[];
+    minYear: number | null;
+    maxYear: number | null;
+}
+
+export interface FundingDrillDownRow {
+    fundingPartId: number;
+    fundingId: number;
+    fundingName: MultilingualContent[];
+    projectId: number;
+    projectName: MultilingualContent[];
+    partDescription: MultilingualContent[];
+    amount: number;
+    currencyCode: string;
+}
+
 export interface StatisticsByCountry {
     countryCode: string;
     countryName: string;

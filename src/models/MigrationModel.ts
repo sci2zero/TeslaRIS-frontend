@@ -58,3 +58,31 @@ export interface MigrationScheduleRequest {
     timestamp: string;
     recurrence: RecurrenceType;
 }
+
+export const MIGRATION_ENTITY_TYPES: string[] = [
+    "ORGANISATION_UNIT",
+    "PERSON",
+    "PERSON_EMPLOYMENT",
+    "PERSON_PRIZE",
+    "PERSON_EDUCATION",
+    "THESIS_SUPERVISION",
+    "THESIS_EXAMINATION",
+    "PROJECT",
+    "PROJECT_FUNDING",
+    "PROJECT_ORGANISATION",
+    "CV_FUNDING",
+    "DOCUMENT",
+    "JOURNAL_PUBLICATION",
+    "PROCEEDINGS_PUBLICATION",
+    "CONFERENCE_ABSTRACT",
+    "CONFERENCE_POSTER",
+    "THESIS",
+    "MONOGRAPH",
+    "MONOGRAPH_PUBLICATION",
+    "PERFORMANCE_RELATED_OUTPUT",
+    "CONFERENCE_PRESENTATION",
+    "PROJECT_DOCUMENT",
+    "CONFERENCE",
+    "PROCEEDINGS",
+    "PUBLISHER"
+];

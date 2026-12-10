@@ -71,13 +71,22 @@ export function usePersonChartDisplay(personId: Ref<number> | number) {
             settings.projectCountByYear?.display);
     };
 
+    const shouldDisplayFundingTab = () => {
+        if (!displaySettings.value) return false;
+
+        const settings = displaySettings.value
+        return Boolean(settings.fundingTotal?.display ||
+            settings.fundingByYear?.display);
+    };
+
     const shouldDisplayVisualisations = () => {
         if (!displaySettings.value) return false;
         
         return shouldDisplayPublicationTab() ||
             shouldDisplayTypeTab() ||
             shouldDisplayStatisticsTab() ||
-            shouldDisplayProjectsTab();
+            shouldDisplayProjectsTab() ||
+            shouldDisplayFundingTab();
     };
 
     return {
@@ -85,6 +94,6 @@ export function usePersonChartDisplay(personId: Ref<number> | number) {
         loadDisplaySettings, shouldDisplayStatisticsTab,
         shouldDisplayPublicationTab, shouldDisplayTypeTab,
         shouldDisplayCitationsTab, shouldDisplayVisualisations,
-        shouldDisplayProjectsTab
+        shouldDisplayProjectsTab, shouldDisplayFundingTab
     };
 }

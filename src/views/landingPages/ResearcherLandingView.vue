@@ -409,6 +409,7 @@
                                 :display-citations-tab="displaySettings.shouldDisplayCitationsTab()"
                                 :display-statistics-tab="displaySettings.shouldDisplayStatisticsTab()"
                                 :display-projects-tab="displaySettings.shouldDisplayProjectsTab()"
+                                :display-funding-tab="displaySettings.shouldDisplayFundingTab()"
                             />
                         </div>
                     </landing-section-card>
