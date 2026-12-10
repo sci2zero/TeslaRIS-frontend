@@ -703,6 +703,7 @@ export default {
     createNewResearchAreaLabel: "Create New Research Area",
     researchInfrastructureTypeListLabel: "Research Infrastructure Types",
     createNewResearchInfrastructureTypeLabel: "Create New Research Infrastructure Type",
+    addResearchInfrastructureTypeLabel: "Add type",
     updateResearchInfrastructureTypeLabel: "Update Research Infrastructure Type",
     researchInfrastructureTypeLabel: "Research infrastructure type",
     superResearchInfrastructureTypeLabel: "Parent type",

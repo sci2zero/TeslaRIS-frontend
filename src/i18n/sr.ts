@@ -704,6 +704,7 @@ export default {
     createNewResearchAreaLabel: "Kreiraj novu oblast istraživanja",
     researchInfrastructureTypeListLabel: "Tipovi istraživačke infrastrukture",
     createNewResearchInfrastructureTypeLabel: "Kreiraj novi tip istraživačke infrastrukture",
+    addResearchInfrastructureTypeLabel: "Dodaj tip",
     updateResearchInfrastructureTypeLabel: "Ažuriraj tip istraživačke infrastrukture",
     researchInfrastructureTypeLabel: "Tip istraživačke infrastrukture",
     superResearchInfrastructureTypeLabel: "Nadređeni tip",

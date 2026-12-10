@@ -1,12 +1,5 @@
 <template>
-    <v-container>
-        <h1>{{ $t("researchInfrastructureTypeListLabel") }}</h1>
-        <br>
-        <br>
-        <search-bar-component @search="clearSortAndPerformSearch" />
-        <br>
-        <br>
-        <br>
+    <entity-list-layout :title="$t('researchInfrastructureTypeListLabel')" icon="mdi-microscope">
         <tab-content-loader
             v-if="loading"
             button-header
@@ -19,13 +12,22 @@
             :types="types"
             :total-types="totalTypes"
             @switch-page="switchPage"
-        />
-    </v-container>
+        >
+            <template #top-left>
+                <search-bar-component
+                    :transparent="false"
+                    size="small"
+                    @search="clearSortAndPerformSearch"
+                />
+            </template>
+        </research-infrastructure-type-table-component>
+    </entity-list-layout>
 </template>
 
 <script setup lang="ts">
 import { ref, watch, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
+import EntityListLayout from '@/components/landing/EntityListLayout.vue';
 import SearchBarComponent from '@/components/core/SearchBarComponent.vue';
 import TabContentLoader from '@/components/core/TabContentLoader.vue';
 import ResearchInfrastructureTypeTableComponent from '@/components/researchInfrastructure/ResearchInfrastructureTypeTableComponent.vue';
@@ -63,6 +65,7 @@ const search = (tokenParams: string) => {
 onMounted(() => {
     document.title = i18n.t("researchInfrastructureTypeListLabel");
     loading.value = true;
+    search(searchParams.value);
 });
 
 watch(i18n.locale, () => {

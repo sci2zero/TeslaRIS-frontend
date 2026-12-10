@@ -1,68 +1,112 @@
 <template>
-    <v-row class="align-center">
-        <v-col cols="auto">
-            <v-btn
-                density="compact"
-                class="bottom-spacer"
-                :disabled="selectedTypes.length === 0"
-                @click="startDeletionProcess">
-                {{ $t("deleteLabel") }}
-            </v-btn>
-        </v-col>
-
-        <v-col cols="auto">
-            <generic-crud-modal
-                :form-component="ResearchInfrastructureTypeForm"
-                :form-props="{ presetType: undefined }"
-                entity-name="ResearchInfrastructureType"
-                @create="createNewType"
-            />
-        </v-col>
-    </v-row>
-
-    <v-data-table-server
+    <responsive-data-table
         v-model="selectedTypes"
         :sort-by="tableOptions.sortBy"
         :items="types"
         :headers="headers"
         :items-length="totalTypes"
-        :items-per-page-text="$t('itemsPerPageLabel')"
-        :items-per-page-options="[5, 25, 50]"
-        :items-per-page="25"
-        show-select
-        return-object
-        :no-data-text="$t('noDataInTableMessage')"
         :page="tableOptions.page"
-        @update:options="refreshTable">
-        <template #item="row">
+        :items-per-page="tableOptions.itemsPerPage"
+        :items-per-page-options="[5, 25, 50]"
+        show-select
+        @update:options="refreshTable"
+    >
+        <template v-if="$slots['top-left']" #top-left>
+            <div class="w-full min-w-0">
+                <slot name="top-left" />
+            </div>
+        </template>
+        <template #selection-menu>
+            <v-list-item v-if="selectedTypes.length === 1" class="action-menu-item" @click="startUpdate">
+                <template #prepend>
+                    <v-icon size="18">
+                        mdi-pencil-outline
+                    </v-icon>
+                </template>
+                <v-list-item-title class="text-body-2">
+                    {{ $t("updateLabel") }}
+                </v-list-item-title>
+            </v-list-item>
+            <v-list-item class="action-menu-item" @click="startDeletionProcess">
+                <template #prepend>
+                    <v-icon color="error" size="18">
+                        mdi-delete
+                    </v-icon>
+                </template>
+                <v-list-item-title class="text-body-2">
+                    {{ $t("deleteLabel") }}
+                </v-list-item-title>
+            </v-list-item>
+        </template>
+        <template #actions>
+            <generic-crud-modal
+                :form-component="ResearchInfrastructureTypeForm"
+                :form-props="{ presetType: undefined }"
+                entity-name="ResearchInfrastructureType"
+                @create="createNewType"
+            >
+                <template #activator="{ props: activatorProps }">
+                    <v-btn v-bind="activatorProps" prepend-icon="mdi-plus" color="primary">
+                        {{ $t("addResearchInfrastructureTypeLabel") }}
+                    </v-btn>
+                </template>
+            </generic-crud-modal>
+        </template>
+        <template #compact-item="{ item }">
+            <div class="flex w-full items-start gap-2 px-3 py-3">
+                <div class="shrink-0">
+                    <v-checkbox
+                        :model-value="isSelected(item)"
+                        hide-details
+                        density="compact"
+                        :aria-label="returnCurrentLocaleContent(item.name)"
+                        @update:model-value="toggleSelection(item, $event as boolean)"
+                    />
+                </div>
+                <entity-row-identity :title="returnCurrentLocaleContent(item.name) as string" icon="mdi-shape-outline">
+                    <p class="mt-1 text-xs text-slate-500">
+                        {{ item.code }} · {{ getResearchInfrastructureKindTitleFromValueAutoLocale(item.kind) }}
+                    </p>
+                </entity-row-identity>
+            </div>
+        </template>
+        <template #row="{ item }">
             <tr>
                 <td>
                     <v-checkbox
-                        :model-value="isSelected(row.item)"
+                        :model-value="isSelected(item)"
                         class="table-checkbox"
                         hide-details
-                        @update:model-value="toggleSelection(row.item, $event as boolean)"
+                        @update:model-value="toggleSelection(item, $event as boolean)"
                     />
                 </td>
-                <td>{{ returnCurrentLocaleContent(row.item.name) }}</td>
-                <td>{{ row.item.code }}</td>
-                <td>{{ getResearchInfrastructureKindTitleFromValueAutoLocale(row.item.kind) }}</td>
-                <td>{{ displayTextOrPlaceholder(row.item.schemeName) }}</td>
-                <td>{{ displayTextOrPlaceholder(returnCurrentLocaleContent(row.item.superResearchInfrastructureTypeName) as string) }}</td>
                 <td>
-                    <generic-crud-modal
-                        class="mt-2"
-                        :form-component="ResearchInfrastructureTypeForm"
-                        :form-props="{ presetType: row.item }"
-                        entity-name="ResearchInfrastructureType"
-                        is-update
-                        @update="updateType(row.item.id as number, $event)"
+                    <entity-row-identity
+                        :title="returnCurrentLocaleContent(item.name) as string"
+                        icon="mdi-shape-outline"
+                        class="py-2"
                     />
                 </td>
+                <td>{{ item.code }}</td>
+                <td>{{ getResearchInfrastructureKindTitleFromValueAutoLocale(item.kind) }}</td>
+                <td>{{ displayTextOrPlaceholder(item.schemeName) }}</td>
+                <td>{{ displayTextOrPlaceholder(returnCurrentLocaleContent(item.superResearchInfrastructureTypeName) as string) }}</td>
             </tr>
         </template>
-    </v-data-table-server>
-    
+    </responsive-data-table>
+
+    <generic-crud-modal
+        v-if="editedType"
+        :key="editedType.id"
+        ref="updateModalRef"
+        hide-activator
+        :form-component="ResearchInfrastructureTypeForm"
+        :form-props="{ presetType: editedType }"
+        entity-name="ResearchInfrastructureType"
+        is-update
+        @update="updateType(editedType.id as number, $event)"
+    />
+
     <div class="notificationContainer">
         <v-slide-y-transition group>
             <v-alert
@@ -84,7 +128,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { isEqual } from 'lodash';
 import { displayTextOrPlaceholder } from '@/utils/StringUtil';
@@ -94,6 +138,8 @@ import { getResearchInfrastructureKindTitleFromValueAutoLocale } from '@/i18n/re
 import { getErrorMessageForErrorKey } from '@/i18n';
 import ResearchInfrastructureTypeService from '@/services/ResearchInfrastructureTypeService';
 import GenericCrudModal from '../core/GenericCrudModal.vue';
+import ResponsiveDataTable from '@/components/core/ResponsiveDataTable.vue';
+import EntityRowIdentity from '@/components/core/EntityRowIdentity.vue';
 import PersistentQuestionDialog from '../core/comparators/PersistentQuestionDialog.vue';
 import ResearchInfrastructureTypeForm from './ResearchInfrastructureTypeForm.vue';
 
@@ -116,7 +162,6 @@ const codeLabel = computed(() => i18n.t("codeLabel"));
 const kindLabel = computed(() => i18n.t("researchInfrastructureKindLabel"));
 const schemeNameLabel = computed(() => i18n.t("schemeNameLabel"));
 const superTypeLabel = computed(() => i18n.t("superResearchInfrastructureTypeLabel"));
-const actionLabel = computed(() => i18n.t("actionLabel"));
 
 const tableOptions = ref<any>({initialCustomConfiguration: true, page: 1, itemsPerPage: 25, sortBy:[{key: "name", order: "asc"}]});
 
@@ -125,8 +170,7 @@ const headers = [
     { title: codeLabel, align: "start", sortable: true, key: "code"},
     { title: kindLabel, align: "start", sortable: true, key: "kind"},
     { title: schemeNameLabel, align: "start", sortable: true, key: "schemeName"},
-    { title: superTypeLabel, align: "start", sortable: false, key: "superResearchInfrastructureTypeName"},
-    { title: actionLabel}
+    { title: superTypeLabel, align: "start", sortable: false, key: "superResearchInfrastructureTypeName"}
 ];
 
 const refreshTable = (event: any) => {
@@ -328,6 +372,17 @@ const setSortAndPageOption = (sortBy: {key: string,  order: string}[], page: num
         tableOptions.value.sortBy = sortBy;
     }
     tableOptions.value.page = page;
+};
+
+// Keyed by the type, so the form is built afresh with that type's values on every open.
+const editedType = ref<ResearchInfrastructureTypeResponse>();
+const updateModalRef = ref<InstanceType<typeof GenericCrudModal>>();
+const startUpdate = async () => {
+    editedType.value = selectedTypes.value[0];
+    await nextTick();
+    if (updateModalRef.value) {
+        updateModalRef.value.dialog = true;
+    }
 };
 
 const displayPersistentDialog = ref(false);
