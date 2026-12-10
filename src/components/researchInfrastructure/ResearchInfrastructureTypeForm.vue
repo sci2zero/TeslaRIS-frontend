@@ -1,70 +1,66 @@
 <template>
-    <v-form v-model="isFormValid" @submit.prevent>
-        <v-row>
-            <v-col>
-                <v-text-field
-                    v-model="code" :rules="requiredFieldRules" :label="$t('codeLabel') + '*'"
-                    :placeholder="$t('codeLabel') + '*'" />
-            </v-col>
-            <v-col>
-                <v-select
-                    v-model="kind" :items="kinds" :rules="requiredStringSelectionRules"
-                    :label="$t('researchInfrastructureKindLabel') + '*'" return-object />
-            </v-col>
-        </v-row>
-        <v-row>
-            <v-col>
-                <multilingual-text-input
-                    ref="nameRef" v-model="name" :rules="requiredFieldRules" :label="$t('nameLabel') + '*'"
-                    :initial-value="toMultilingualTextInput(presetType?.name, languageTags)" />
-            </v-col>
-        </v-row>
-        <v-row>
-            <v-col>
-                <multilingual-text-input
-                    ref="descriptionRef"
-                    v-model="description"
-                    :label="$t('descriptionLabel')"
-                    placeholder-label="descriptionLabel"
-                    :initial-value="toMultilingualTextInput(presetType?.description, languageTags)"
-                    is-rich is-area />
-            </v-col>
-        </v-row>
-        <v-row>
-            <v-col>
-                <v-text-field
-                    v-model="schemeName" :label="$t('schemeNameLabel')"
-                    :placeholder="$t('schemeNameLabel')" />
-            </v-col>
-            <v-col>
-                <v-text-field
-                    v-model="uri" :rules="uriValidationRules" label="URI" placeholder="URI" />
-            </v-col>
-        </v-row>
-        <v-row>
-            <v-col>
-                <research-infrastructure-type-autocomplete-search
-                    v-model="selectedSuperType"
-                    :label="$t('superResearchInfrastructureTypeLabel')"
-                    :kind="kind?.value"
-                    :excluded-type-id="presetType?.id"
-                    :readonly="!kind"
-                    allow-manual-clearing
-                />
-            </v-col>
-        </v-row>
-
-        <v-row>
-            <p class="required-fields-message">
-                {{ $t("requiredFieldsMessage") }}
-            </p>
-        </v-row>
+    <v-form v-model="isFormValid" class="flex flex-col gap-4" @submit.prevent>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <ui-input
+                v-model="code"
+                :rules="requiredFieldRules"
+                :label="$t('codeLabel') + '*'"
+                :placeholder="$t('codeLabel')"
+            />
+            <ui-input
+                v-model="kind"
+                control="select"
+                :items="kinds"
+                :rules="requiredStringSelectionRules"
+                :label="$t('researchInfrastructureKindLabel') + '*'"
+                return-object
+            />
+        </div>
+        <multilingual-text-input
+            ref="nameRef"
+            v-model="name"
+            :rules="requiredFieldRules"
+            :label="$t('nameLabel') + '*'"
+            :initial-value="toMultilingualTextInput(presetType?.name, languageTags)"
+        />
+        <multilingual-text-input
+            ref="descriptionRef"
+            v-model="description"
+            :label="$t('descriptionLabel')"
+            :initial-value="toMultilingualTextInput(presetType?.description, languageTags)"
+            is-area
+        />
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <ui-input
+                v-model="schemeName"
+                :label="$t('schemeNameLabel')"
+                :placeholder="$t('schemeNameLabel')"
+            />
+            <ui-input
+                v-model="uri"
+                :rules="uriValidationRules"
+                label="URI"
+                placeholder="URI"
+            />
+        </div>
+        <research-infrastructure-type-autocomplete-search
+            v-model="selectedSuperType"
+            :label="$t('superResearchInfrastructureTypeLabel')"
+            :kind="kind?.value"
+            :excluded-type-id="presetType?.id"
+            :readonly="!kind"
+            allow-manual-clearing
+        />
+        <p class="text-sm text-slate-500">
+            {{ $t("requiredFieldsMessage") }}
+        </p>
     </v-form>
 </template>
 
 <script setup lang="ts">
 import { ref, watch, onMounted, computed } from 'vue';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
+import UiInput from '@/components/ui/input/Input.vue';
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import { returnCurrentLocaleContent, toMultilingualTextInput } from '@/i18n/MultilingualContentUtil';
 import { useLanguageTags } from '@/composables/useLanguageTags';
