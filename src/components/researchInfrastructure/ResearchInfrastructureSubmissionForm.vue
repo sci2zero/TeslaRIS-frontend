@@ -118,6 +118,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 import UiInput from '@/components/ui/input/Input.vue';
 import FormSection from '@/components/ui/form-section/FormSection.vue';
 import { UiButton } from '@/components/ui/button';
@@ -141,6 +142,7 @@ const emit = defineEmits<{
     create: [researchInfrastructure: ResearchInfrastructureResponse];
 }>();
 
+const router = useRouter();
 const i18n = useI18n();
 
 const isFormValid = ref(false);
@@ -248,12 +250,13 @@ const submit = (stayOnPage: boolean) => {
     ResearchInfrastructureService.createResearchInfrastructure(newResearchInfrastructure).then((response) => {
         emit("create", response.data);
 
-        // Until the landing page exists (#237), saving stays on the form.
         if (stayOnPage) {
             clearForm();
+            error.value = false;
+            snackbar.value = true;
+        } else {
+            router.push({ name: "researchInfrastructureLandingPage", params: { id: response.data.id } });
         }
-        error.value = false;
-        snackbar.value = true;
     }).catch((axiosError: AxiosError<ErrorResponse>) => {
         const message = i18n.t(axiosError.response?.data.message as string);
         errorMessage.value = message !== axiosError.response?.data.message ? message : i18n.t("genericErrorMessage");
