@@ -723,6 +723,7 @@ export default {
     modelDescriptionLabel: "Opis modela",
     measuredVariablesLabel: "Merene veličine",
     dateCommissionedLabel: "Datum puštanja u rad",
+    updateResearchInfrastructureLabel: "Ažuriraj istraživačku infrastrukturu",
     infrastructureTabLabel: "Infrastruktura",
     personsLabel: "Osobe",
     operationalHistoryLabel: "Istorija rada",

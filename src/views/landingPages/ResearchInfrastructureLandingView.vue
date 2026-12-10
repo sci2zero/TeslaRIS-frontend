@@ -12,7 +12,24 @@
                 :badge="researchInfrastructure ? getResearchInfrastructureKindTitleFromValueAutoLocale(researchInfrastructure.kind) : ''"
                 :year="researchInfrastructure?.dateCommissioned?.year ? String(researchInfrastructure.dateCommissioned.year) : ''"
                 :icon="icon"
+                :can-edit="canEdit"
+                :edit-label="$t('updateResearchInfrastructureLabel')"
+                @edit="openModal(updateModalRef)"
             >
+                <template #modals>
+                    <generic-crud-modal
+                        v-if="canEdit"
+                        ref="updateModalRef"
+                        hide-activator
+                        :form-component="ResearchInfrastructureUpdateForm"
+                        :form-props="{ presetResearchInfrastructure: researchInfrastructure }"
+                        entity-name="ResearchInfrastructure"
+                        is-update
+                        is-section-update
+                        :read-only="!canEdit"
+                        @update="updateBasicInfo"
+                    />
+                </template>
                 <template #title>
                     <rich-title-renderer :title="title" />
                 </template>
@@ -206,6 +223,8 @@ import { useI18n } from "vue-i18n";
 import RichTitleRenderer from "@/components/core/RichTitleRenderer.vue";
 import OpenLayersMap from "@/components/core/OpenLayersMap.vue";
 import Toast from "@/components/core/Toast.vue";
+import GenericCrudModal from "@/components/core/GenericCrudModal.vue";
+import ResearchInfrastructureUpdateForm from "@/components/researchInfrastructure/ResearchInfrastructureUpdateForm.vue";
 import LandingPageLayout from "@/components/landing/LandingPageLayout.vue";
 import EntityLandingHeader from "@/components/landing/EntityLandingHeader.vue";
 import LandingMetaItem from "@/components/landing/LandingMetaItem.vue";
@@ -235,6 +254,14 @@ const canEdit = ref(false);
 
 const snackbar = ref(false);
 const snackbarMessage = ref("");
+
+const updateModalRef = ref<{ dialog: boolean } | null>(null);
+
+const openModal = (modal: { dialog: boolean } | null) => {
+    if (modal) {
+        modal.dialog = true;
+    }
+};
 
 const kindIcons: Record<ResearchInfrastructureKind, string> = {
     [ResearchInfrastructureKind.EQUIPMENT]: "mdi-microscope",
@@ -330,6 +357,11 @@ const updateDescription = (description: MultilingualContent[]) => {
 
 const updateResearchAreas = (researchAreaIds: number[]) => {
     researchInfrastructure.value!.researchAreasId = researchAreaIds;
+    performUpdate();
+};
+
+const updateBasicInfo = (basicInfo: Partial<ResearchInfrastructureResponse>) => {
+    researchInfrastructure.value = { ...researchInfrastructure.value!, ...basicInfo };
     performUpdate();
 };
 

@@ -722,6 +722,7 @@ export default {
     modelDescriptionLabel: "Model description",
     measuredVariablesLabel: "Measured variables",
     dateCommissionedLabel: "Date commissioned",
+    updateResearchInfrastructureLabel: "Update research infrastructure",
     infrastructureTabLabel: "Infrastructure",
     personsLabel: "Persons",
     operationalHistoryLabel: "Operational history",
