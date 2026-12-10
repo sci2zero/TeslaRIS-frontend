@@ -39,6 +39,7 @@
                 v-model="dateDecommissioned"
                 :label="$t('dateDecommissionedLabel')"
             />
+            <open-layers-map ref="mapRef" :read-only="false" />
         </form-section>
 
         <form-section
@@ -122,6 +123,7 @@ import FormSection from '@/components/ui/form-section/FormSection.vue';
 import { UiButton } from '@/components/ui/button';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
 import UriInput from '@/components/core/UriInput.vue';
+import OpenLayersMap from '@/components/core/OpenLayersMap.vue';
 import StringListInput from '@/components/core/StringListInput.vue';
 import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import ResearchAreasSelection from '@/components/core/ResearchAreasSelection.vue';
@@ -133,6 +135,7 @@ import ResearchInfrastructureService from '@/services/ResearchInfrastructureServ
 import { ResearchInfrastructureKind, type ResearchInfrastructureRequest, type ResearchInfrastructureResponse } from '@/models/ResearchInfrastructureModel';
 import type { AxiosError } from 'axios';
 import type { ErrorResponse, FlexibleDate, MultilingualContent } from '@/models/Common';
+import type { GeoLocation } from '@/models/OrganisationUnitModel';
 
 const emit = defineEmits<{
     create: [researchInfrastructure: ResearchInfrastructureResponse];
@@ -154,6 +157,7 @@ const accessInformationRef = ref<InstanceType<typeof MultilingualTextInput>>();
 const modelDescriptionRef = ref<InstanceType<typeof MultilingualTextInput>>();
 const measuredVariablesRef = ref<InstanceType<typeof MultilingualTextInput>>();
 const urisRef = ref<InstanceType<typeof UriInput>>();
+const mapRef = ref<InstanceType<typeof OpenLayersMap>>();
 
 const name = ref<MultilingualContent[]>([]);
 const nameAbbreviation = ref<MultilingualContent[]>([]);
@@ -193,6 +197,7 @@ const clearForm = () => {
     modelDescriptionRef.value?.clearInput();
     measuredVariablesRef.value?.clearInput();
     urisRef.value?.clearInput();
+    mapRef.value?.clearInput();
     researchAreasId.value = [];
     kind.value = undefined;
     selectedTypes.value = [];
@@ -200,6 +205,19 @@ const clearForm = () => {
     dateDecommissioned.value = undefined;
     manufacturerNames.value = [];
     modelName.value = "";
+};
+
+// The map keeps its last coordinates after clearing, so only a filled address marks a location.
+const getLocations = (): GeoLocation[] => {
+    if (!mapRef.value?.address) {
+        return [];
+    }
+
+    return [{
+        latitude: mapRef.value.currentPosition.lat,
+        longitude: mapRef.value.currentPosition.lon,
+        address: mapRef.value.address
+    }];
 };
 
 const submit = (stayOnPage: boolean) => {
@@ -217,7 +235,7 @@ const submit = (stayOnPage: boolean) => {
         uris: uris.value,
         kind: kind.value as ResearchInfrastructureKind,
         typeIds: selectedTypes.value.map(type => type.value),
-        locations: [],
+        locations: getLocations(),
         accessInformation: accessInformation.value,
         manufacturerNames: isEquipment ? manufacturerNames.value : [],
         modelName: isEquipment && modelName.value ? modelName.value : undefined,
