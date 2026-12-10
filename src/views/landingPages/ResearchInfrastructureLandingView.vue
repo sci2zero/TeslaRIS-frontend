@@ -188,6 +188,40 @@
                             {{ returnCurrentLocaleContent(researchInfrastructure?.accessInformation) || $t("notYetSetMessage") }}
                         </p>
                     </landing-section-card>
+                    <landing-section-card
+                        :title="$t('fileItemsLabel')"
+                        :count="researchInfrastructure?.files?.length ?? 0"
+                        icon="mdi-paperclip"
+                        icon-class="bg-sky-50 text-sky-600"
+                    >
+                        <template v-if="canEdit" #action>
+                            <document-file-submission-modal
+                                :allowed-resource-types="allowedResourceTypes"
+                                @create="addFile"
+                            >
+                                <template #activator="{ props: activatorProps }">
+                                    <v-btn
+                                        v-bind="activatorProps"
+                                        variant="outlined"
+                                        size="small"
+                                        class="text-none"
+                                        prepend-icon="mdi-upload"
+                                    >
+                                        {{ $t("addDocumentFileLabel") }}
+                                    </v-btn>
+                                </template>
+                            </document-file-submission-modal>
+                        </template>
+                        <attachment-list
+                            embedded
+                            :attachments="researchInfrastructure?.files ?? []"
+                            :can-edit="canEdit"
+                            :allowed-resource-types="allowedResourceTypes"
+                            @create="addFile"
+                            @delete="deleteFile"
+                            @update="updateFile"
+                        />
+                    </landing-section-card>
                 </div>
             </v-tabs-window-item>
 
@@ -269,6 +303,10 @@ import GenericCrudModal from "@/components/core/GenericCrudModal.vue";
 import ResearchInfrastructureUpdateForm from "@/components/researchInfrastructure/ResearchInfrastructureUpdateForm.vue";
 import ResearchInfrastructureEquipmentForm from "@/components/researchInfrastructure/ResearchInfrastructureEquipmentForm.vue";
 import ResearchInfrastructureAccessForm from "@/components/researchInfrastructure/ResearchInfrastructureAccessForm.vue";
+import AttachmentList from "@/components/core/AttachmentList.vue";
+import DocumentFileSubmissionModal from "@/components/documentFile/DocumentFileSubmissionModal.vue";
+import { useUploadStore } from "@/stores/uploadStore";
+import { ResourceType, type DocumentFile } from "@/models/DocumentFileModel";
 import LandingPageLayout from "@/components/landing/LandingPageLayout.vue";
 import EntityLandingHeader from "@/components/landing/EntityLandingHeader.vue";
 import LandingMetaItem from "@/components/landing/LandingMetaItem.vue";
@@ -290,6 +328,10 @@ const route = useRoute();
 const router = useRouter();
 const i18n = useI18n();
 const loginStore = useLoginStore();
+const uploadStore = useUploadStore();
+
+// Manuals, datasheets and access policies fit these; publication types do not.
+const allowedResourceTypes = [ResourceType.SUPPLEMENT, ResourceType.CONTRACT, ResourceType.OTHER];
 
 const researchInfrastructure = ref<ResearchInfrastructureResponse>();
 const researchAreas = ref<ResearchArea[]>([]);
@@ -420,6 +462,48 @@ const performUpdate = () => {
         snackbarMessage.value = i18n.t("genericErrorMessage");
         snackbar.value = true;
         fetchResearchInfrastructure();
+    });
+};
+
+const addFile = (attachment: DocumentFile) => {
+    if (uploadStore.isUploading) {
+        return;
+    }
+    uploadStore.uploadProgressRef?.startUpload(attachment.file.name);
+
+    ResearchInfrastructureService.addFile(researchInfrastructure.value?.id as number, attachment).then((response) => {
+        researchInfrastructure.value?.files.push(response.data);
+        uploadStore.uploadProgressRef?.updateProgress(100);
+    }).catch(() => {
+        uploadStore.uploadProgressRef?.cancelUpload(true);
+    });
+};
+
+const deleteFile = (fileId: number) => {
+    ResearchInfrastructureService.deleteFile(researchInfrastructure.value?.id as number, fileId).then(() => {
+        researchInfrastructure.value!.files = researchInfrastructure.value!.files.filter(file => file.id !== fileId);
+    });
+};
+
+const updateFile = (attachment: DocumentFile) => {
+    if (uploadStore.isUploading) {
+        return;
+    }
+
+    const hasNewFile = (attachment.file?.size ?? 0) > 0;
+    if (hasNewFile) {
+        uploadStore.uploadProgressRef?.startUpload(attachment.file.name);
+    }
+
+    ResearchInfrastructureService.updateFile(researchInfrastructure.value?.id as number, attachment).then((response) => {
+        researchInfrastructure.value!.files = researchInfrastructure.value!.files.filter(file => file.id !== attachment.id);
+        researchInfrastructure.value!.files.push(response.data);
+
+        if (hasNewFile) {
+            uploadStore.uploadProgressRef?.updateProgress(100);
+        }
+    }).catch(() => {
+        uploadStore.uploadProgressRef?.cancelUpload(true);
     });
 };
 </script>
