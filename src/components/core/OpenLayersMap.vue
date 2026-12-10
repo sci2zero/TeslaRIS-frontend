@@ -9,7 +9,7 @@
             @update:model-value="onAddressChange"
         />
         <div
-            v-show="address"
+            v-show="address || hasPoint"
             ref="mapElement"
             :style="'height: ' + height"
             class="openlayers-map"
@@ -51,30 +51,36 @@ const props = withDefaults(defineProps<{
 const mapElement = ref<HTMLElement>();
 const currentPosition = ref({lat: 0.0, lon: 0.0});
 const address = ref("");
+const hasPoint = ref(false);
 
 const vectorSource = new VectorSource({});
 const vectorLayer = new VectorLayer({source: vectorSource});
 const view = new View({center: fromLonLat([19.8335, 45.2671]), zoom: 4});
 
+const isValidPosition = (position?: number[]) =>
+    !!position && position[0] != null && position[1] != null && !isNaN(position[0]) && !isNaN(position[1]);
+
+// Stored coordinates win over geocoding the address, so no request is needed when both are known.
 onMounted(() => {
     initializeMap();
-    if (props.initAddress) {
-        drawBasedOnAddress();
+    if (isValidPosition(props.initCoordinates)) {
+        drawMap(props.initCoordinates);
     } else {
+        drawBasedOnAddress();
+    }
+});
+
+// Compared by value, since parents pass a new array literal on every render.
+watch(() => props.initCoordinates?.join(","), () => {
+    if (isValidPosition(props.initCoordinates)) {
         drawMap(props.initCoordinates);
     }
 });
 
-watch(() => props.initCoordinates, (position) => {
-    if (props.initAddress) {
-        return;
-    }
-
-    drawMap(position);
-});
-
 watch(() => props.initAddress, () => {
-    drawBasedOnAddress();
+    if (!isValidPosition(props.initCoordinates)) {
+        drawBasedOnAddress();
+    }
 });
 
 const drawBasedOnAddress = () => {
@@ -87,7 +93,7 @@ const drawBasedOnAddress = () => {
 };
 
 const drawMap = (position?: number[]) => {
-    if (!position || position[0] === null || position[1] === null) {
+    if (!position || !isValidPosition(position)) {
         return;
     }
 
@@ -97,7 +103,12 @@ const drawMap = (position?: number[]) => {
 
     currentPosition.value.lat = parseFloat(position.toString().split(",")[1]);
     currentPosition.value.lon = parseFloat(position.toString().split(",")[0]);
-    reverseGeolocation(position);
+
+    if (props.initAddress) {
+        address.value = props.initAddress;
+    } else {
+        reverseGeolocation(position);
+    }
 };
 
 const initializeMap = () => {
@@ -142,6 +153,7 @@ const setMarker = (position: number[]) => {
 
     vectorSource.clear();
     vectorSource.addFeature(marker);
+    hasPoint.value = true;
 };
 
 const reverseGeolocation = (coords: number[]) => {
@@ -207,6 +219,7 @@ const onAddressChange = lodash.debounce(() => {
 
 const clearInput = () => {
     address.value = "";
+    hasPoint.value = false;
     vectorSource.clear();
     view.setCenter(fromLonLat([19.8335, 45.2671]));
     view.setZoom(4);
