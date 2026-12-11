@@ -45,7 +45,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-    update: [showOutputs: boolean];
+    update: [configuration: OrganisationUnitAssociationConfiguration];
 }>();
 
 const isFormValid = ref(false);
@@ -98,7 +98,7 @@ const submit = () => {
         props.institutionId, configuration
     ).then(response => {
         setValues(response.data);
-        emit("update", showOutputs.value);
+        emit("update", response.data);
     });
 };
 

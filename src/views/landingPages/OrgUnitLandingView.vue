@@ -135,7 +135,7 @@
                         entity-name="OrganisationUnitAssociationConfiguration"
                         is-update
                         :read-only="!canEdit"
-                        @update="outputConfigurationUpdated"
+                        @update="associationConfigurationUpdated"
                     />
                     <generic-crud-modal
                         v-if="canEdit && (isAdmin || isInstitutionalEditor)"
@@ -262,7 +262,7 @@
             <v-tab value="employees">
                 {{ $t("employeesLabel") }}
             </v-tab>
-            <v-tab value="projects">
+            <v-tab v-show="showProjects" value="projects">
                 {{ $t("projectsLabel") }}
             </v-tab>
             <v-tab value="relations">
@@ -774,7 +774,7 @@ import AddSubUnitModal from '@/components/organisationUnit/AddSubUnitModal.vue';
 import AddEmploymentModal from '@/components/person/involvement/AddEmploymentModal.vue';
 import LandingResearchAreasSection from '@/components/landing/LandingResearchAreasSection.vue';
 import LandingSectionCard from '@/components/landing/LandingSectionCard.vue';
-import type { OrganisationUnitIndex, OrganisationUnitRelationRequest, OrganisationUnitRelationResponse, OrganisationUnitRequest, OrganisationUnitResponse } from '@/models/OrganisationUnitModel';
+import type { OrganisationUnitAssociationConfiguration, OrganisationUnitIndex, OrganisationUnitRelationRequest, OrganisationUnitRelationResponse, OrganisationUnitRequest, OrganisationUnitResponse } from '@/models/OrganisationUnitModel';
 import OrganisationUnitService from '@/services/OrganisationUnitService';
 import DataQualityService from '@/services/revision/DataQualityService';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
@@ -976,6 +976,7 @@ export default defineComponent({
         const publicationsRef = ref<typeof PublicationTableComponent>();
 
         const showOutputs = ref(false);
+        const showProjects = ref(false);
 
         const displaySettings = useOUChartDisplay(parseInt(currentRoute.params.id as string));
         const displaySettingsDL = useDLChartDisplay(parseInt(currentRoute.params.id as string));
@@ -1029,6 +1030,7 @@ export default defineComponent({
                 parseInt(currentRoute.params.id as string)
             ).then((response) => {
                 showOutputs.value = response.data.showOutputs;
+                showProjects.value = response.data.showProjects;
 
                 injectFairSignposting(response.headers as AxiosResponseHeaders);
 
@@ -1041,7 +1043,10 @@ export default defineComponent({
 
                     if(uponStartup) {
                         const operations =
-                            [fetchEmployees(false), fetchEmployees(true), fetchProjects()];
+                            [fetchEmployees(false), fetchEmployees(true)];
+                        if (showProjects.value) {
+                            operations.push(fetchProjects());
+                        }
                         if (showOutputs.value) {
                             operations.push(fetchPublications());
                         }
@@ -1403,11 +1408,16 @@ export default defineComponent({
             snackbar.value = true;
         };
 
-        const outputConfigurationUpdated = (shouldShowOutputs: boolean) => {
-            showOutputs.value = shouldShowOutputs;
+        const associationConfigurationUpdated = (configuration: OrganisationUnitAssociationConfiguration) => {
+            showOutputs.value = configuration.showOutputs;
+            showProjects.value = configuration.showProjects;
 
-            if (shouldShowOutputs) {
+            if (configuration.showOutputs) {
                 clearSortAndPerformPublicationSearch(publicationSearchParams.value);
+            }
+
+            if (configuration.showProjects) {
+                fetchProjects();
             }
 
             updateSuccess();
@@ -1484,10 +1494,10 @@ export default defineComponent({
             PublicReviewContentForm, publicReviewPageContent,
             fetchPublicReviewPageContent, isInstitutionalLibrarian,
             OrganisationUnitTrustConfigurationForm, displaySettings,
-            OrganisationUnitImportSourceForm, showOutputs,
+            OrganisationUnitImportSourceForm, showOutputs, showProjects,
             OrganisationUnitAssociationConfigurationForm,
             InstitutionDefaultSubmissionContentForm,
-            outputConfigurationUpdated, loggedInUser,
+            associationConfigurationUpdated, loggedInUser,
             navigateToBackupPage, ChartDisplayConfigurationForm,
             displaySettingsDL, DLDisplayConfigurationForm,
             returnOnlyNonArchived, canEditDefaultSubmissionContent,
