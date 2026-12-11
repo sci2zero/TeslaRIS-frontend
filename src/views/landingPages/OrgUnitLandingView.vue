@@ -130,9 +130,9 @@
                         v-if="canEdit && (isAdmin || isInstitutionalEditor)"
                         ref="outputConfigModalRef"
                         hide-activator
-                        :form-component="OrganisationUnitOutputConfigurationForm"
+                        :form-component="OrganisationUnitAssociationConfigurationForm"
                         :form-props="{ institutionId: organisationUnit?.id }"
-                        entity-name="OrganisationUnitOutputConfiguration"
+                        entity-name="OrganisationUnitAssociationConfiguration"
                         is-update
                         :read-only="!canEdit"
                         @update="outputConfigurationUpdated"
@@ -213,7 +213,7 @@
                             <v-list-item
                                 v-if="canEdit && (isAdmin || isInstitutionalEditor)"
                                 prepend-icon="mdi-cog-outline"
-                                :title="$t('updateOrganisationUnitOutputConfigurationLabel')"
+                                :title="$t('updateOrganisationUnitAssociationConfigurationLabel')"
                                 @click="openModal(outputConfigModalRef)"
                             />
                             <v-list-item
@@ -813,8 +813,8 @@ import PublicReviewPageConfigurationService from '@/services/thesisLibrary/Publi
 import OrganisationUnitTrustConfigurationForm from '@/components/organisationUnit/OrganisationUnitTrustConfigurationForm.vue';
 import OrganisationUnitImportSourceForm from '@/components/organisationUnit/OrganisationUnitImportSourceForm.vue';
 import InstitutionDefaultSubmissionContentForm from '@/components/organisationUnit/InstitutionDefaultSubmissionContentForm.vue';
-import OrganisationUnitOutputConfigurationForm from '@/components/organisationUnit/OrganisationUnitOutputConfigurationForm.vue';
-import OrganisationUnitOutputConfigurationService from '@/services/OrganisationUnitOutputConfigurationService';
+import OrganisationUnitAssociationConfigurationForm from '@/components/organisationUnit/OrganisationUnitAssociationConfigurationForm.vue';
+import OrganisationUnitAssociationConfigurationService from '@/services/OrganisationUnitAssociationConfigurationService';
 import { type AxiosResponseHeaders } from 'axios';
 import { injectFairSignposting } from '@/utils/FairSignpostingHeadUtil';
 import OrganisationUnitVisualizations from '@/components/organisationUnit/OrganisationUnitVisualizations.vue';
@@ -1025,7 +1025,7 @@ export default defineComponent({
         });
 
         const fetchOU = (uponStartup: boolean) => {
-            OrganisationUnitOutputConfigurationService.fetchConfigurationForOrganisationUnit(
+            OrganisationUnitAssociationConfigurationService.fetchConfigurationForOrganisationUnit(
                 parseInt(currentRoute.params.id as string)
             ).then((response) => {
                 showOutputs.value = response.data.showOutputs;
@@ -1485,7 +1485,7 @@ export default defineComponent({
             fetchPublicReviewPageContent, isInstitutionalLibrarian,
             OrganisationUnitTrustConfigurationForm, displaySettings,
             OrganisationUnitImportSourceForm, showOutputs,
-            OrganisationUnitOutputConfigurationForm,
+            OrganisationUnitAssociationConfigurationForm,
             InstitutionDefaultSubmissionContentForm,
             outputConfigurationUpdated, loggedInUser,
             navigateToBackupPage, ChartDisplayConfigurationForm,

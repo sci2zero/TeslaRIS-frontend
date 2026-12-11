@@ -187,11 +187,13 @@ export interface OrganisationUnitTrustConfiguration {
     trustNewDocumentFiles: boolean;
 }
 
-export interface OrganisationUnitOutputConfiguration {
+export interface OrganisationUnitAssociationConfiguration {
     showOutputs: boolean;
-    showBySpecifiedAffiliation: boolean;
-    showByPublicationYearEmployments: boolean;
-    showByCurrentEmployments: boolean;
+    showProjects: boolean;
+    showResearchInfrastructure: boolean;
+    includeBySpecifiedAffiliation: boolean;
+    includeByEmploymentDuringContribution: boolean;
+    includeByCurrentEmployment: boolean;
 }
 
 export interface OrganisationUnitImportSource {

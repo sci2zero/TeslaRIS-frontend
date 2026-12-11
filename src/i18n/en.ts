@@ -1345,7 +1345,7 @@ export default {
     showAllLabel: "Show all",
     showForInstitutionLabel: "Show for institution",
     updateInstitutionDefaultSubmissionContentLabel: "Default submission content",
-    updateOrganisationUnitOutputConfigurationLabel: "Output configuration",
+    updateOrganisationUnitAssociationConfigurationLabel: "Output configuration",
     creatingExportLabel: "Data export in progress...",
     thesisTypeNotAllowedMessage: "This thesis type is not allowed for this institution.",
     visualizationsLabel: "Visual analytics",
