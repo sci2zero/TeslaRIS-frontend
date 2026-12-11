@@ -66,6 +66,7 @@ import FundingProgramLandingView from "@/views/landingPages/FundingProgramLandin
 import SubmitFundingProgramView from "@/views/SubmitFundingProgramView.vue";
 import FundingCallListView from "@/views/FundingCallListView.vue";
 import ProjectLandingView from "@/views/landingPages/ProjectLandingView.vue";
+import ResearchInfrastructureLandingView from "@/views/landingPages/ResearchInfrastructureLandingView.vue";
 import ProjectListView from "@/views/ProjectListView.vue";
 import NotificationsView from "@/views/NotificationsView.vue";
 import DeduplicationView from "@/views/DeduplicationView.vue";
@@ -83,6 +84,8 @@ import OrganisationUnitMetadataComparatorView from "@/views/comparators/organisa
 import CountryListView from "@/views/CountryListView.vue";
 import CurrencyListView from "@/views/CurrencyListView.vue";
 import ResearchAreaListView from "@/views/ResearchAreaListView.vue";
+import ResearchInfrastructureTypeListView from "@/views/ResearchInfrastructureTypeListView.vue";
+import SubmitResearchInfrastructureView from "@/views/SubmitResearchInfrastructureView.vue";
 import DocumentClaimerView from "@/views/DocumentClaimerView.vue";
 import PublisherPublicationsComparator from "@/views/comparators/publisher/PublisherPublicationsComparator.vue";
 import PublisherMetadataComparator from "@/views/comparators/publisher/PublisherMetadataComparator.vue";
@@ -358,6 +361,21 @@ const router = createRouter({
                             meta: {
                                 authenticated: true,
                                 authorities: [roles.admin],
+                            },
+                        },
+                    ]
+                },
+                {
+                    path: "research-infrastructure",
+                    name: "researchInfrastructuresParent",
+                    children: [
+                        {
+                            path: ":id",
+                            name: "researchInfrastructureLandingPage",
+                            component: ResearchInfrastructureLandingView,
+                            meta: {
+                                authenticated: false,
+                                authorities: [],
                             },
                         },
                     ]
@@ -1327,6 +1345,24 @@ const router = createRouter({
                     path: "research-areas",
                     name: "researchAreas",
                     component: ResearchAreaListView,
+                    meta: {
+                        authenticated: true,
+                        authorities: [roles.admin],
+                    },
+                },
+                {
+                    path: "research-infrastructure-types",
+                    name: "researchInfrastructureTypes",
+                    component: ResearchInfrastructureTypeListView,
+                    meta: {
+                        authenticated: true,
+                        authorities: [roles.admin],
+                    },
+                },
+                {
+                    path: "submit-research-infrastructure",
+                    name: "submitResearchInfrastructure",
+                    component: SubmitResearchInfrastructureView,
                     meta: {
                         authenticated: true,
                         authorities: [roles.admin],

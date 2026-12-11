@@ -641,10 +641,14 @@
                             icon-class="bg-rose-50 text-rose-600"
                             padded
                         >
+                            <p v-if="organisationUnit?.location?.address" class="mb-3 text-sm text-slate-700">
+                                {{ organisationUnit.location.address }}
+                            </p>
                             <open-layers-map
                                 ref="mapRef"
                                 height="250px"
                                 :init-coordinates="[organisationUnit?.location?.longitude as number, organisationUnit?.location?.latitude as number]"
+                                :init-address="organisationUnit?.location?.address"
                                 :read-only="true"
                                 :show-input="false"
                             />

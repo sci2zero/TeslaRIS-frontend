@@ -1,0 +1,54 @@
+import type { AxiosResponse } from "axios";
+import { BaseService } from "./BaseService";
+import axios from "axios";
+import type { ResearchInfrastructureRequest, ResearchInfrastructureResponse } from "@/models/ResearchInfrastructureModel";
+import { AccessRights, type DocumentFileResponse, ResourceType } from "@/models/DocumentFileModel";
+import { getNameFromOrdinal } from "@/utils/EnumUtil";
+
+
+export class ResearchInfrastructureService extends BaseService {
+
+  private static idempotencyKey: string = super.generateIdempotencyKey();
+
+  async readResearchInfrastructure(researchInfrastructureId: number): Promise<AxiosResponse<ResearchInfrastructureResponse>> {
+    return super.sendRequest(axios.get, `research-infrastructure/${researchInfrastructureId}`);
+  }
+
+  async canEdit(researchInfrastructureId: number): Promise<AxiosResponse<boolean>> {
+    return super.sendRequest(axios.get, `research-infrastructure/${researchInfrastructureId}/can-edit`);
+  }
+
+  async createResearchInfrastructure(body: ResearchInfrastructureRequest): Promise<AxiosResponse<ResearchInfrastructureResponse>> {
+    return super.sendRequest(axios.post, "research-infrastructure", body, ResearchInfrastructureService.idempotencyKey);
+  }
+
+  async updateResearchInfrastructure(researchInfrastructureId: number, body: ResearchInfrastructureRequest): Promise<AxiosResponse<void>> {
+    return super.sendRequest(axios.put, `research-infrastructure/${researchInfrastructureId}`, body);
+  }
+
+  async deleteResearchInfrastructure(researchInfrastructureId: number): Promise<AxiosResponse<void>> {
+    return super.sendRequest(axios.delete, `research-infrastructure/${researchInfrastructureId}`);
+  }
+
+  async addFile(researchInfrastructureId: number, attachment: any): Promise<AxiosResponse<DocumentFileResponse>> {
+    attachment.accessRights = getNameFromOrdinal(AccessRights, attachment.accessRights);
+    attachment.resourceType = getNameFromOrdinal(ResourceType, attachment.resourceType);
+    return super.sendMultipartFormDataRequest(axios.patch, `research-infrastructure/${researchInfrastructureId}`, attachment, ResearchInfrastructureService.idempotencyKey);
+  }
+
+  async updateFile(researchInfrastructureId: number, attachment: any): Promise<AxiosResponse<DocumentFileResponse>> {
+    if (typeof attachment.accessRights === "number") {
+      attachment.accessRights = getNameFromOrdinal(AccessRights, attachment.accessRights);
+    }
+    if (typeof attachment.resourceType === "number") {
+      attachment.resourceType = getNameFromOrdinal(ResourceType, attachment.resourceType);
+    }
+    return super.sendMultipartFormDataRequest(axios.patch, `research-infrastructure/${researchInfrastructureId}/update-file`, attachment, ResearchInfrastructureService.idempotencyKey);
+  }
+
+  async deleteFile(researchInfrastructureId: number, documentFileId: number): Promise<AxiosResponse<void>> {
+    return super.sendRequest(axios.delete, `research-infrastructure/${researchInfrastructureId}/${documentFileId}`);
+  }
+}
+
+export default new ResearchInfrastructureService();
