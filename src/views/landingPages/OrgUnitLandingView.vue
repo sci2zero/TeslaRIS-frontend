@@ -707,6 +707,8 @@
                         :display-publications-tab="displaySettings.shouldDisplayPublicationLeaderboards()"
                         :display-citations-tab="displaySettings.shouldDisplayCitationLeaderboards()"
                         :display-points-tab="displaySettings.shouldDisplayAssessmentPointsLeaderboards()"
+                        :display-projects-tab="displaySettings.shouldDisplayProjectLeaderboards()"
+                        :display-funding-tab="displaySettings.shouldDisplayFundingLeaderboards()"
                         :is-digital-library-client="organisationUnit?.clientInstitutionDl"
                     />
                 </landing-section-card>

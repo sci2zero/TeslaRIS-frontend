@@ -1,10 +1,18 @@
 import type { AxiosResponse } from "axios";
 import axios from "axios";
-import type { CommissionAssessmentPointsPersonLeaderboard, LeaderboardEntry } from "@/models/Common";
+import type { CommissionAssessmentPointsPersonLeaderboard, CurrencyLeaderboard, LeaderboardEntry } from "@/models/Common";
 import { BaseService } from "../BaseService";
 
 
 export class PersonLeaderboardService extends BaseService {
+
+    async getPersonFundingLeaderboard(institutionId: number, from: number | null = null, to: number | null = null): Promise<AxiosResponse<CurrencyLeaderboard[]>> {
+        return super.sendRequest(axios.get, `leaderboard-data/person/funding?institutionId=${institutionId}&yearFrom=${from ?? ''}&yearTo=${to ?? ''}`);
+    }
+
+    async getPersonProjectCountLeaderboard(institutionId: number, from: number | null = null, to: number | null = null): Promise<AxiosResponse<LeaderboardEntry[]>> {
+        return super.sendRequest(axios.get, `leaderboard-data/person/projects?institutionId=${institutionId}&yearFrom=${from ?? ''}&yearTo=${to ?? ''}`);
+    }
 
     async getPersonPublicationCountLeaderboard(institutionId: number, from: number | null = null, to: number | null = null): Promise<AxiosResponse<LeaderboardEntry[]>> {
         return super.sendRequest(axios.get, `leaderboard-data/person/publications?institutionId=${institutionId}&yearFrom=${from ?? ''}&yearTo=${to ?? ''}`);

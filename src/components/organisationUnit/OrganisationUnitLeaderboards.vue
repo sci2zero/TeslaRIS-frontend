@@ -69,6 +69,12 @@
         <v-tab v-show="isAssessmentModuleEnabled && displayPointsTab" value="assessmentPoints">
             {{ $t("assessmentPointsLeaderboardLabel") }}
         </v-tab>
+        <v-tab v-show="displayProjectsTab" value="projects">
+            {{ $t("projectsLabel") }}
+        </v-tab>
+        <v-tab v-show="displayFundingTab" value="funding">
+            {{ $t("fundingLabel") }}
+        </v-tab>
         <v-tab v-show="displayCitationsTab" value="statistics">
             {{ $t("viewsLabel") }}
         </v-tab>
@@ -155,6 +161,56 @@
                 </v-col>
             </v-row>
         </v-tabs-window-item>
+        <v-tabs-window-item value="projects">
+            <v-row class="d-flex justify-center">
+                <v-col
+                    v-if="displaySettings?.projectCountPersonLeaderboard?.display"
+                    cols="12" :md="displaySettings?.projectCountPersonLeaderboard.spanWholeRow ? 8 : 6">
+                    <leaderboard-table
+                        :leaderboard-data="personProjectCountsLeaderboard"
+                        :title="$t('personProjectCountLeaderboardLabel')"
+                    />
+                </v-col>
+                <v-col
+                    v-if="displaySettings?.projectCountSubUnitLeaderboard?.display && subUnitProjectCountsLeaderboard.length > 0"
+                    cols="12" :md="displaySettings?.projectCountSubUnitLeaderboard.spanWholeRow ? 8 : 6">
+                    <leaderboard-table
+                        :leaderboard-data="subUnitProjectCountsLeaderboard"
+                        :title="$t('subUnitProjectCountLeaderboardLabel')"
+                    />
+                </v-col>
+            </v-row>
+        </v-tabs-window-item>
+        <v-tabs-window-item value="funding">
+            <v-row class="d-flex justify-center">
+                <v-col
+                    v-if="displaySettings?.fundingPersonLeaderboard?.display"
+                    cols="12" :md="displaySettings?.fundingPersonLeaderboard.spanWholeRow ? 12 : 6">
+                    <div>
+                        <leaderboard-table
+                            v-for="leaderboard in personFundingLeaderboards" :key="leaderboard.currencyCode"
+                            :leaderboard-data="leaderboard.leaderboardData"
+                            :title="$t('personFundingLeaderboardLabel')"
+                            :subtitle="leaderboard.currencyCode"
+                            :value-suffix="leaderboard.currencyCode"
+                        />
+                    </div>
+                </v-col>
+                <v-col
+                    v-if="displaySettings?.fundingSubUnitLeaderboard?.display && subUnitFundingLeaderboards.length > 0"
+                    cols="12" :md="displaySettings?.fundingSubUnitLeaderboard.spanWholeRow ? 12 : 6">
+                    <div>
+                        <leaderboard-table
+                            v-for="leaderboard in subUnitFundingLeaderboards" :key="leaderboard.currencyCode"
+                            :leaderboard-data="leaderboard.leaderboardData"
+                            :title="$t('subUnitFundingLeaderboardLabel')"
+                            :subtitle="leaderboard.currencyCode"
+                            :value-suffix="leaderboard.currencyCode"
+                        />
+                    </div>
+                </v-col>
+            </v-row>
+        </v-tabs-window-item>
         <v-tabs-window-item value="statistics">
             <div v-if="canSeeDigitalLibraryAnalytics">
                 <v-checkbox
@@ -232,7 +288,7 @@
 </template>
 
 <script setup lang="ts">
-import type { CommissionAssessmentPointsPersonLeaderboard, LeaderboardEntry } from '@/models/Common';
+import type { CommissionAssessmentPointsPersonLeaderboard, CurrencyLeaderboard, LeaderboardEntry } from '@/models/Common';
 import PersonLeaderboardService from '@/services/visualization/PersonLeaderboardService';
 import { max, min } from 'lodash';
 import { computed, onMounted, type PropType, ref, watch } from 'vue';
@@ -275,6 +331,14 @@ const props = defineProps({
         type: Boolean,
         required: true
     },
+    displayProjectsTab: {
+        type: Boolean,
+        default: false
+    },
+    displayFundingTab: {
+        type: Boolean,
+        default: false
+    },
     isDigitalLibraryClient: {
         type: Boolean,
         default: false
@@ -313,6 +377,11 @@ const subUnitPublicationCountsLeaderboard = ref<LeaderboardEntry[]>([]);
 const subUnitCitationCountsLeaderboard = ref<LeaderboardEntry[]>([]);
 const subUnitAssessmentPointsLeaderboard = ref<CommissionAssessmentPointsPersonLeaderboard[]>([]);
 
+const personFundingLeaderboards = ref<CurrencyLeaderboard[]>([]);
+const subUnitFundingLeaderboards = ref<CurrencyLeaderboard[]>([]);
+const fundingLeaderboardsLoaded = ref(false);
+const personProjectCountsLeaderboard = ref<LeaderboardEntry[]>([]);
+const subUnitProjectCountsLeaderboard = ref<LeaderboardEntry[]>([]);
 const documentCitationCountsLeaderboard = ref<LeaderboardEntry[]>([]);
 const documentViewCountsLeaderboard = ref<LeaderboardEntry[]>([]);
 const documentDownloadCountsLeaderboard = ref<LeaderboardEntry[]>([]);
@@ -347,6 +416,12 @@ const fetchLeaderboardData = () => {
     fetchPersonLeaderboards();
     fetchOrganisationSubUnitsLeaderboards();
     fetchDocumentLeaderboards();
+    fetchProjectLeaderboards();
+
+    fundingLeaderboardsLoaded.value = false;
+    if (currentTab.value === "funding") {
+        fetchFundingLeaderboards();
+    }
 
     if (displayThesesLibraryAnalytics.value) {
         fetchDigitalLibraryLeaderboards();
@@ -410,6 +485,46 @@ const fetchOrganisationSubUnitsLeaderboards = () => {
             subUnitAssessmentPointsLeaderboard.value = response.data;
         });
     }
+};
+
+const fetchFundingLeaderboards = () => {
+    fundingLeaderboardsLoaded.value = true;
+
+    personFundingLeaderboards.value.splice(0);
+    PersonLeaderboardService.getPersonFundingLeaderboard(
+        props.organisationUnitId, fromYear.value, toYear.value
+    ).then((response) => {
+        personFundingLeaderboards.value = response.data;
+    });
+
+    subUnitFundingLeaderboards.value.splice(0);
+    OrganisationUnitLeaderboardService.getOrganisationUnitFundingLeaderboard(
+        props.organisationUnitId, fromYear.value, toYear.value
+    ).then((response) => {
+        subUnitFundingLeaderboards.value = response.data;
+    });
+};
+
+watch(currentTab, () => {
+    if (currentTab.value === "funding" && !fundingLeaderboardsLoaded.value) {
+        fetchFundingLeaderboards();
+    }
+});
+
+const fetchProjectLeaderboards = () => {
+    personProjectCountsLeaderboard.value.splice(0);
+    PersonLeaderboardService.getPersonProjectCountLeaderboard(
+        props.organisationUnitId, fromYear.value, toYear.value
+    ).then((response) => {
+        personProjectCountsLeaderboard.value = response.data;
+    });
+
+    subUnitProjectCountsLeaderboard.value.splice(0);
+    OrganisationUnitLeaderboardService.getOrganisationUnitProjectCountLeaderboard(
+        props.organisationUnitId, fromYear.value, toYear.value
+    ).then((response) => {
+        subUnitProjectCountsLeaderboard.value = response.data;
+    });
 };
 
 const fetchDocumentLeaderboards = () => {
@@ -504,6 +619,10 @@ const deduceStartTab = () => {
         currentTab.value = "citationCount";
     } else if (props.displayPointsTab) {
         currentTab.value = "assessmentPoints";
+    } else if (props.displayProjectsTab) {
+        currentTab.value = "projects";
+    } else if (props.displayFundingTab) {
+        currentTab.value = "funding";
     }
 };
 

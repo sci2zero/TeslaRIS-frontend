@@ -41,6 +41,10 @@ export interface OUChartDisplaySettings extends BaseChartDisplaySettings {
     projectCountByYear: ChartDisplaySettings;
     fundingTotal: ChartDisplaySettings;
     fundingByYear: ChartDisplaySettings;
+    projectCountPersonLeaderboard: ChartDisplaySettings;
+    projectCountSubUnitLeaderboard: ChartDisplaySettings;
+    fundingPersonLeaderboard: ChartDisplaySettings;
+    fundingSubUnitLeaderboard: ChartDisplaySettings;
 }
 
 export interface PersonChartDisplaySettings extends BaseChartDisplaySettings {

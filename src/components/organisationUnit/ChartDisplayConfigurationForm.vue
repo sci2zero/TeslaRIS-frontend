@@ -517,6 +517,60 @@
                         </div>
                     </v-col>
                 </v-row>
+                <h3>{{ $t("projectLeaderboardsLabel") }}</h3>
+                <v-row>
+                    <v-col cols="6">
+                        <div class="d-flex flex-row justify-start">
+                            <v-checkbox
+                                v-model="ouSettings.projectCountPersonLeaderboard.display"
+                                :label="$t('personProjectCountLeaderboardLabel')"
+                            />
+                            <v-checkbox
+                                v-model="ouSettings.projectCountPersonLeaderboard.spanWholeRow"
+                                :label="$t('spanWholeRowLabel')"
+                            />
+                        </div>
+                    </v-col>
+                    <v-col cols="6">
+                        <div class="d-flex flex-row justify-start">
+                            <v-checkbox
+                                v-model="ouSettings.projectCountSubUnitLeaderboard.display"
+                                :label="$t('subUnitProjectCountLeaderboardLabel')"
+                            />
+                            <v-checkbox
+                                v-model="ouSettings.projectCountSubUnitLeaderboard.spanWholeRow"
+                                :label="$t('spanWholeRowLabel')"
+                            />
+                        </div>
+                    </v-col>
+                </v-row>
+                <h3>{{ $t("fundingLeaderboardsLabel") }}</h3>
+                <v-row>
+                    <v-col cols="6">
+                        <div class="d-flex flex-row justify-start">
+                            <v-checkbox
+                                v-model="ouSettings.fundingPersonLeaderboard.display"
+                                :label="$t('personFundingLeaderboardLabel')"
+                            />
+                            <v-checkbox
+                                v-model="ouSettings.fundingPersonLeaderboard.spanWholeRow"
+                                :label="$t('spanWholeRowLabel')"
+                            />
+                        </div>
+                    </v-col>
+                    <v-col cols="6">
+                        <div class="d-flex flex-row justify-start">
+                            <v-checkbox
+                                v-model="ouSettings.fundingSubUnitLeaderboard.display"
+                                :label="$t('subUnitFundingLeaderboardLabel')"
+                            />
+                            <v-checkbox
+                                v-model="ouSettings.fundingSubUnitLeaderboard.spanWholeRow"
+                                :label="$t('spanWholeRowLabel')"
+                            />
+                        </div>
+                    </v-col>
+                </v-row>
             </v-tabs-window-item>
 
             <v-tabs-window-item v-if="documentSettings" value="documentConfig">

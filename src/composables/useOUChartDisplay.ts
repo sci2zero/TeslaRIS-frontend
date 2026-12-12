@@ -79,12 +79,34 @@ export function useOUChartDisplay(organisationUnitId: Ref<number> | number) {
             settings.assessmentPointSubUnitLeaderboard.display;
     };
 
+    const shouldDisplayProjectLeaderboards = () => {
+        if (!displaySettings.value) return false;
+
+        const settings = displaySettings.value
+        return Boolean(settings.projectCountPersonLeaderboard?.display ||
+            settings.projectCountSubUnitLeaderboard?.display);
+    };
+
+    const shouldDisplayFundingLeaderboards = () => {
+        if (!displaySettings.value) return false;
+
+        const settings = displaySettings.value
+        return Boolean(settings.fundingPersonLeaderboard?.display ||
+            settings.fundingSubUnitLeaderboard?.display);
+    };
+
     const shouldDisplayLeaderboards = () => {
         if (!displaySettings.value) return false;
         
         return shouldDisplayPublicationLeaderboards() ||
             shouldDisplayCitationLeaderboards() ||
-            shouldDisplayAssessmentPointsLeaderboards;
+            shouldDisplayProjectLeaderboards() ||
+            shouldDisplayFundingLeaderboards() ||
+            shouldDisplayAssessmentPointsLeaderboards() ||
+            Boolean(displaySettings.value.citationCountDocumentLeaderboard?.display ||
+                displaySettings.value.viewCountPersonLeaderboard?.display ||
+                displaySettings.value.viewCountDocumentLeaderboard?.display ||
+                displaySettings.value.downloadCountDocumentLeaderboard?.display);
     };
 
     const shouldDisplayProjectsTab = () => {
@@ -121,6 +143,7 @@ export function useOUChartDisplay(organisationUnitId: Ref<number> | number) {
         shouldDisplayCitationLeaderboards,
         shouldDisplayAssessmentPointsLeaderboards,
         shouldDisplayLeaderboards, shouldDisplayVisualisations,
-        shouldDisplayProjectsTab, shouldDisplayFundingTab
+        shouldDisplayProjectsTab, shouldDisplayFundingTab,
+        shouldDisplayProjectLeaderboards, shouldDisplayFundingLeaderboards
     };
 }

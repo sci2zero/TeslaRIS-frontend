@@ -387,6 +387,11 @@ export interface LeaderboardEntry {
     b: number;
 }
 
+export interface CurrencyLeaderboard {
+    currencyCode: string;
+    leaderboardData: LeaderboardEntry[];
+}
+
 export interface CommissionAssessmentPointsPersonLeaderboard {
     commissionId: number;
     commissionDescription: MultilingualContent[];
