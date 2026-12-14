@@ -1,5 +1,6 @@
 <template>
     <responsive-data-table
+        :sort-by="tableOptions.sortBy"
         :items="researchInfrastructures"
         :headers="headers"
         :items-length="totalResearchInfrastructures"
@@ -50,6 +51,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { isEqual } from 'lodash';
 import { useI18n } from 'vue-i18n';
 import type { ResearchInfrastructureIndex } from '@/models/ResearchInfrastructureModel';
 import { getResearchInfrastructureKindTitleFromValueAutoLocale } from '@/i18n/researchInfrastructureKind';
@@ -64,7 +66,7 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{
-    switchPage: [page: number, size: number];
+    switchPage: [page: number, size: number, sortField: string | undefined, sortDir: string];
 }>();
 
 const i18n = useI18n();
@@ -73,23 +75,58 @@ const isSerbian = computed(() => i18n.locale.value.startsWith("sr"));
 const name = (item: ResearchInfrastructureIndex) => isSerbian.value ? item.nameSr : item.nameOther;
 const typeNames = (item: ResearchInfrastructureIndex) => isSerbian.value ? item.typeNamesSr : item.typeNamesOther;
 
+const nameColumn = computed(() => i18n.t("nameColumn"));
+
 const headers = [
-    { title: computed(() => i18n.t("nameLabel")), align: "start", sortable: false, key: "name" },
-    { title: computed(() => i18n.t("researchInfrastructureKindLabel")), align: "start", sortable: false, key: "kind" },
+    { title: computed(() => i18n.t("nameLabel")), align: "start", sortable: true, key: nameColumn },
+    { title: computed(() => i18n.t("researchInfrastructureKindLabel")), align: "start", sortable: true, key: "kind" },
     { title: computed(() => i18n.t("researchInfrastructureTypesLabel")), align: "start", sortable: false, key: "types" },
     { title: computed(() => i18n.t("locationLabel")), align: "start", sortable: false, key: "location" }
 ];
 
-const tableOptions = ref<any>({page: 1, itemsPerPage: 10});
+const headersSortableMappings: Map<string, string> = new Map([
+    ["nameSr", "name_sr_sortable"],
+    ["nameOther", "name_other_sortable"],
+    ["kind", "kind"]
+]);
+
+const tableOptions = ref<any>({initialCustomConfiguration: true, page: 1, itemsPerPage: 10, sortBy: [{key: nameColumn, order: "asc"}]});
 
 const refreshTable = (event: any) => {
+    if (tableOptions.value.initialCustomConfiguration) {
+        tableOptions.value.initialCustomConfiguration = false;
+        event = tableOptions.value;
+    }
     tableOptions.value = event;
-    emit("switchPage", event.page - 1, event.itemsPerPage);
+    let sortField: string | undefined = "";
+    let sortDir = "";
+    if (event.sortBy.length > 0) {
+        sortField = headersSortableMappings.get(event.sortBy[0].key);
+        sortDir = event.sortBy[0].order.toUpperCase();
+    }
+    emit("switchPage", event.page - 1, event.itemsPerPage, sortField, sortDir);
 };
 
-const resetPage = () => {
-    tableOptions.value.page = 1;
+const setSortAndPageOption = (sortBy: {key: string, order: string}[], page: number) => {
+    if (
+        (
+            isEqual([{key: nameColumn.value, order: "asc"}], tableOptions.value.sortBy) ||
+            tableOptions.value.sortBy.length === 0
+        ) &&
+        page == tableOptions.value.page
+    ) {
+        tableOptions.value.sortBy.splice(0);
+        return;
+    }
+
+    tableOptions.value.initialCustomConfiguration = true;
+    if (sortBy.length === 0) {
+        tableOptions.value.sortBy.splice(0);
+    } else {
+        tableOptions.value.sortBy = sortBy;
+    }
+    tableOptions.value.page = page;
 };
 
-defineExpose({ resetPage });
+defineExpose({ setSortAndPageOption });
 </script>

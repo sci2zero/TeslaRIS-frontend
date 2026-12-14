@@ -17,7 +17,7 @@
                 <search-bar-component
                     :transparent="false"
                     size="small"
-                    @search="resetPageAndPerformSearch"
+                    @search="clearSortAndPerformSearch"
                 />
             </template>
             <template v-if="isAdmin" #actions>
@@ -49,6 +49,8 @@ const researchInfrastructures = ref<ResearchInfrastructureIndex[]>([]);
 const totalResearchInfrastructures = ref(0);
 const page = ref(0);
 const size = ref(10);
+const sort = ref("");
+const direction = ref("");
 
 const i18n = useI18n();
 const router = useRouter();
@@ -56,7 +58,7 @@ const tableRef = ref<InstanceType<typeof ResearchInfrastructureTableComponent>>(
 
 const search = (tokenParams: string) => {
     searchParams.value = tokenParams;
-    ResearchInfrastructureService.searchResearchInfrastructures(`${tokenParams}&page=${page.value}&size=${size.value}`)
+    ResearchInfrastructureService.searchResearchInfrastructures(`${tokenParams}&page=${page.value}&size=${size.value}&sort=${sort.value},${direction.value}`)
     .then((response) => {
         researchInfrastructures.value = response.data.content;
         totalResearchInfrastructures.value = response.data.totalElements;
@@ -75,15 +77,19 @@ onMounted(() => {
     search(searchParams.value);
 });
 
-const resetPageAndPerformSearch = (tokenParams: string) => {
-    tableRef.value?.resetPage();
+const clearSortAndPerformSearch = (tokenParams: string) => {
+    tableRef.value?.setSortAndPageOption([], 1);
     page.value = 0;
+    sort.value = "";
+    direction.value = "";
     search(tokenParams);
 };
 
-const switchPage = (nextPage: number, pageSize: number) => {
+const switchPage = (nextPage: number, pageSize: number, sortField: string | undefined, sortDir: string) => {
     page.value = nextPage;
     size.value = pageSize;
+    sort.value = sortField ?? "";
+    direction.value = sortDir;
     search(searchParams.value);
 };
 
