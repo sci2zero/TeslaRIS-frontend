@@ -59,6 +59,18 @@ export interface ResearchInfrastructureResponse extends ResearchInfrastructureRe
     files: DocumentFileResponse[];
 }
 
+export interface ResearchInfrastructureIndex {
+    id: string;
+    databaseId: number;
+    nameSr: string;
+    nameOther: string;
+    kind: ResearchInfrastructureKind;
+    typeIds: number[];
+    typeNamesSr: string;
+    typeNamesOther: string;
+    location?: string;
+}
+
 export enum ResearchInfrastructureOperationalStatus {
     OPERATIONAL = "OPERATIONAL",
     UNDER_MAINTENANCE = "UNDER_MAINTENANCE",

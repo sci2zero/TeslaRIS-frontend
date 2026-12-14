@@ -1,7 +1,8 @@
 import type { AxiosResponse } from "axios";
 import { BaseService } from "./BaseService";
 import axios from "axios";
-import type { ResearchInfrastructureOperationalPeriod, ResearchInfrastructureRequest, ResearchInfrastructureResponse } from "@/models/ResearchInfrastructureModel";
+import type { ResearchInfrastructureIndex, ResearchInfrastructureOperationalPeriod, ResearchInfrastructureRequest, ResearchInfrastructureResponse } from "@/models/ResearchInfrastructureModel";
+import type { Page } from "@/models/Common";
 import { AccessRights, type DocumentFileResponse, ResourceType } from "@/models/DocumentFileModel";
 import { getNameFromOrdinal } from "@/utils/EnumUtil";
 
@@ -9,6 +10,10 @@ import { getNameFromOrdinal } from "@/utils/EnumUtil";
 export class ResearchInfrastructureService extends BaseService {
 
   private static idempotencyKey: string = super.generateIdempotencyKey();
+
+  async searchResearchInfrastructures(tokens: string): Promise<AxiosResponse<Page<ResearchInfrastructureIndex>>> {
+    return super.sendRequest(axios.get, `research-infrastructure/simple-search?${tokens}`);
+  }
 
   async readResearchInfrastructure(researchInfrastructureId: number): Promise<AxiosResponse<ResearchInfrastructureResponse>> {
     return super.sendRequest(axios.get, `research-infrastructure/${researchInfrastructureId}`);

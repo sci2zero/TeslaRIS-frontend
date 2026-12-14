@@ -704,6 +704,7 @@ export default {
     updateResearchAreaLabel: "Update Research Area",
     createNewResearchAreaLabel: "Create New Research Area",
     researchInfrastructureTypeListLabel: "Research Infrastructure Types",
+    researchInfrastructureListLabel: "Research Infrastructures",
     createNewResearchInfrastructureTypeLabel: "Create New Research Infrastructure Type",
     addResearchInfrastructureTypeLabel: "Add type",
     updateResearchInfrastructureTypeLabel: "Update Research Infrastructure Type",
