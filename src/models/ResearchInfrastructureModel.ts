@@ -64,6 +64,8 @@ export interface ResearchInfrastructureIndex {
     databaseId: number;
     nameSr: string;
     nameOther: string;
+    nameAbbreviationSr?: string;
+    nameAbbreviationOther?: string;
     kind: ResearchInfrastructureKind;
     typeIds: number[];
     typeNamesSr: string;

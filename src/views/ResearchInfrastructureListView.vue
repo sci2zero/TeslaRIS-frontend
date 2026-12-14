@@ -11,6 +11,7 @@
             ref="tableRef"
             :research-infrastructures="researchInfrastructures"
             :total-research-infrastructures="totalResearchInfrastructures"
+            :has-active-kind-filters="selectedKinds.length > 0"
             @switch-page="switchPage"
         >
             <template #top-left>
@@ -25,12 +26,15 @@
                     {{ $t("addResearchInfrastructureLabel") }}
                 </v-btn>
             </template>
+            <template #kind-filter-menu>
+                <research-infrastructure-kind-filter v-model="selectedKinds" />
+            </template>
         </research-infrastructure-table-component>
     </entity-list-layout>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import EntityListLayout from '@/components/landing/EntityListLayout.vue';
@@ -38,7 +42,8 @@ import SearchBarComponent from '@/components/core/SearchBarComponent.vue';
 import TabContentLoader from '@/components/core/TabContentLoader.vue';
 import ResearchInfrastructureTableComponent from '@/components/researchInfrastructure/ResearchInfrastructureTableComponent.vue';
 import ResearchInfrastructureService from '@/services/ResearchInfrastructureService';
-import type { ResearchInfrastructureIndex } from '@/models/ResearchInfrastructureModel';
+import ResearchInfrastructureKindFilter from '@/components/researchInfrastructure/ResearchInfrastructureKindFilter.vue';
+import type { ResearchInfrastructureIndex, ResearchInfrastructureKind } from '@/models/ResearchInfrastructureModel';
 import { useUserRole } from '@/composables/useUserRole';
 
 const { isAdmin } = useUserRole();
@@ -52,13 +57,17 @@ const size = ref(10);
 const sort = ref("");
 const direction = ref("");
 
+const selectedKinds = ref<ResearchInfrastructureKind[]>([]);
+
 const i18n = useI18n();
 const router = useRouter();
 const tableRef = ref<InstanceType<typeof ResearchInfrastructureTableComponent>>();
 
 const search = (tokenParams: string) => {
     searchParams.value = tokenParams;
-    ResearchInfrastructureService.searchResearchInfrastructures(`${tokenParams}&page=${page.value}&size=${size.value}&sort=${sort.value},${direction.value}`)
+    ResearchInfrastructureService.searchResearchInfrastructures(
+        `${tokenParams}&page=${page.value}&size=${size.value}&sort=${sort.value},${direction.value}`,
+        selectedKinds.value)
     .then((response) => {
         researchInfrastructures.value = response.data.content;
         totalResearchInfrastructures.value = response.data.totalElements;
@@ -92,6 +101,10 @@ const switchPage = (nextPage: number, pageSize: number, sortField: string | unde
     direction.value = sortDir;
     search(searchParams.value);
 };
+
+watch(selectedKinds, () => {
+    clearSortAndPerformSearch(searchParams.value);
+});
 
 const addResearchInfrastructure = () => {
     router.push({ name: "submitResearchInfrastructure" });

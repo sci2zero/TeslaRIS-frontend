@@ -6,6 +6,8 @@
         :items-length="totalResearchInfrastructures"
         :page="tableOptions.page"
         :items-per-page="tableOptions.itemsPerPage"
+        :has-active-filters="hasActiveKindFilters"
+        filter-header-key="kind"
         @update:options="refreshTable"
     >
         <template v-if="$slots['top-left']" #top-left>
@@ -13,6 +15,9 @@
         </template>
         <template #actions>
             <slot name="actions" />
+        </template>
+        <template v-if="$slots['kind-filter-menu']" #filter="scope">
+            <slot name="kind-filter-menu" v-bind="scope" />
         </template>
         <template #compact-item="{ item }">
             <entity-list-card :to="'research-infrastructure/' + item.databaseId">
@@ -56,14 +61,18 @@ import { useI18n } from 'vue-i18n';
 import type { ResearchInfrastructureIndex } from '@/models/ResearchInfrastructureModel';
 import { getResearchInfrastructureKindTitleFromValueAutoLocale } from '@/i18n/researchInfrastructureKind';
 import { displayTextOrPlaceholder } from '@/utils/StringUtil';
+import { toCyrillic, toLatin } from '@/i18n/serbianTransliteration';
 import ResponsiveDataTable from '@/components/core/ResponsiveDataTable.vue';
 import EntityListCard from '@/components/core/EntityListCard.vue';
 import EntityRowIdentity from '@/components/core/EntityRowIdentity.vue';
 
-defineProps<{
+withDefaults(defineProps<{
     researchInfrastructures: ResearchInfrastructureIndex[];
     totalResearchInfrastructures: number;
-}>();
+    hasActiveKindFilters?: boolean;
+}>(), {
+    hasActiveKindFilters: false
+});
 
 const emit = defineEmits<{
     switchPage: [page: number, size: number, sortField: string | undefined, sortDir: string];
@@ -71,9 +80,20 @@ const emit = defineEmits<{
 
 const i18n = useI18n();
 
-const isSerbian = computed(() => i18n.locale.value.startsWith("sr"));
-const name = (item: ResearchInfrastructureIndex) => isSerbian.value ? item.nameSr : item.nameOther;
-const typeNames = (item: ResearchInfrastructureIndex) => isSerbian.value ? item.typeNamesSr : item.typeNamesOther;
+// Index Serbian fields hold both SR and SR-CYR joined by " | " (core buildLanguageStrings); keep one script on the front.
+const localise = (sr = "", other = "") => {
+    if (!i18n.locale.value.startsWith("sr")) {
+        return other;
+    }
+    const toScript = i18n.locale.value.endsWith("cyr") ? toCyrillic : toLatin;
+    return [...new Set(sr.split(" | ").map(part => toScript(part)))].join(" | ");
+};
+const name = (item: ResearchInfrastructureIndex) => {
+    const abbreviation = localise(item.nameAbbreviationSr, item.nameAbbreviationOther);
+    const fullName = localise(item.nameSr, item.nameOther);
+    return abbreviation ? `${fullName} (${abbreviation})` : fullName;
+};
+const typeNames = (item: ResearchInfrastructureIndex) => localise(item.typeNamesSr, item.typeNamesOther);
 
 const nameColumn = computed(() => i18n.t("nameColumn"));
 
