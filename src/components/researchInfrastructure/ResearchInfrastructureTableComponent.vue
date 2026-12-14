@@ -1,17 +1,35 @@
 <template>
     <responsive-data-table
+        v-model="selectedResearchInfrastructures"
         :sort-by="tableOptions.sortBy"
         :items="researchInfrastructures"
         :headers="headers"
         :items-length="totalResearchInfrastructures"
         :page="tableOptions.page"
         :items-per-page="tableOptions.itemsPerPage"
+        :show-select="isAdmin"
         :has-active-filters="hasActiveKindFilters"
         filter-header-key="kind"
         @update:options="refreshTable"
     >
         <template v-if="$slots['top-left']" #top-left>
             <slot name="top-left" />
+        </template>
+        <template #selection-menu>
+            <v-list-item
+                v-if="isAdmin"
+                class="action-menu-item"
+                @click="displayPersistentDialog = true"
+            >
+                <template #prepend>
+                    <v-icon color="error" size="18">
+                        mdi-delete
+                    </v-icon>
+                </template>
+                <v-list-item-title class="text-body-2">
+                    {{ $t("deleteLabel") }}
+                </v-list-item-title>
+            </v-list-item>
         </template>
         <template #actions>
             <slot name="actions" />
@@ -21,23 +39,39 @@
         </template>
         <template #compact-item="{ item }">
             <entity-list-card :to="'research-infrastructure/' + item.databaseId">
-                <entity-row-identity
-                    :title="name(item)"
-                    :to="'research-infrastructure/' + item.databaseId"
-                    icon="mdi-microscope"
-                >
-                    <p class="mt-1 text-xs text-slate-500">
-                        {{ getResearchInfrastructureKindTitleFromValueAutoLocale(item.kind) }}
-                        <span v-if="typeNames(item)"> · {{ typeNames(item) }}</span>
-                    </p>
-                    <p v-if="item.location" class="mt-1 text-xs text-slate-500">
-                        {{ item.location }}
-                    </p>
-                </entity-row-identity>
+                <div class="flex items-start gap-2">
+                    <div v-if="isAdmin" class="shrink-0" @click.stop>
+                        <v-checkbox
+                            v-model="selectedResearchInfrastructures" :value="item" hide-details density="compact"
+                            :aria-label="name(item)" />
+                    </div>
+                    <entity-row-identity
+                        :title="name(item)"
+                        :to="'research-infrastructure/' + item.databaseId"
+                        icon="mdi-microscope"
+                        class="min-w-0 flex-1"
+                    >
+                        <p class="mt-1 text-xs text-slate-500">
+                            {{ getResearchInfrastructureKindTitleFromValueAutoLocale(item.kind) }}
+                            <span v-if="typeNames(item)"> · {{ typeNames(item) }}</span>
+                        </p>
+                        <p v-if="item.location" class="mt-1 text-xs text-slate-500">
+                            {{ item.location }}
+                        </p>
+                    </entity-row-identity>
+                </div>
             </entity-list-card>
         </template>
         <template #row="{ item }">
             <tr>
+                <td v-if="isAdmin">
+                    <v-checkbox
+                        v-model="selectedResearchInfrastructures"
+                        :value="item"
+                        class="table-checkbox"
+                        hide-details
+                    />
+                </td>
                 <td>
                     <entity-row-identity
                         :title="name(item)"
@@ -52,6 +86,25 @@
             </tr>
         </template>
     </responsive-data-table>
+
+    <div class="notificationContainer">
+        <v-slide-y-transition group>
+            <v-alert
+                v-for="notification in notifications"
+                :key="notification[0]"
+                theme="dark"
+            >
+                {{ notification[1] }}
+            </v-alert>
+        </v-slide-y-transition>
+    </div>
+
+    <persistent-question-dialog
+        v-model="displayPersistentDialog"
+        :title="$t('areYouSureLabel')"
+        :message="$t('confirmDeletionMessage')"
+        :entity-names="selectedResearchInfrastructures.map(entity => name(entity))"
+        @continue="deleteSelection" />
 </template>
 
 <script setup lang="ts">
@@ -65,6 +118,9 @@ import { toCyrillic, toLatin } from '@/i18n/serbianTransliteration';
 import ResponsiveDataTable from '@/components/core/ResponsiveDataTable.vue';
 import EntityListCard from '@/components/core/EntityListCard.vue';
 import EntityRowIdentity from '@/components/core/EntityRowIdentity.vue';
+import PersistentQuestionDialog from '@/components/core/comparators/PersistentQuestionDialog.vue';
+import ResearchInfrastructureService from '@/services/ResearchInfrastructureService';
+import { useUserRole } from '@/composables/useUserRole';
 
 withDefaults(defineProps<{
     researchInfrastructures: ResearchInfrastructureIndex[];
@@ -79,6 +135,12 @@ const emit = defineEmits<{
 }>();
 
 const i18n = useI18n();
+
+const { isAdmin } = useUserRole();
+
+const selectedResearchInfrastructures = ref<ResearchInfrastructureIndex[]>([]);
+const notifications = ref<Map<string, string>>(new Map());
+const displayPersistentDialog = ref(false);
 
 // Index Serbian fields hold both SR and SR-CYR joined by " | " (core buildLanguageStrings); keep one script on the front.
 const localise = (sr = "", other = "") => {
@@ -125,6 +187,34 @@ const refreshTable = (event: any) => {
         sortDir = event.sortBy[0].order.toUpperCase();
     }
     emit("switchPage", event.page - 1, event.itemsPerPage, sortField, sortDir);
+};
+
+const addNotification = (message: string) => {
+    const notificationId = self.crypto.randomUUID();
+
+    notifications.value.set(notificationId, message);
+    setTimeout(() => removeNotification(notificationId), 2000);
+};
+
+const removeNotification = (notificationId: string) => {
+    notifications.value.delete(notificationId);
+};
+
+const deleteSelection = () => {
+    Promise.all(selectedResearchInfrastructures.value.map((researchInfrastructure) => {
+        return ResearchInfrastructureService.deleteResearchInfrastructure(researchInfrastructure.databaseId)
+            .then(() => {
+                addNotification(i18n.t("deleteSuccessNotification", { name: name(researchInfrastructure) }));
+            })
+            .catch(() => {
+                addNotification(i18n.t("deleteFailedNotification", { name: name(researchInfrastructure) }));
+                return researchInfrastructure;
+            });
+    })).then((failedDeletions) => {
+        selectedResearchInfrastructures.value = selectedResearchInfrastructures.value
+            .filter((researchInfrastructure) => failedDeletions.includes(researchInfrastructure));
+        refreshTable(tableOptions.value);
+    });
 };
 
 const setSortAndPageOption = (sortBy: {key: string, order: string}[], page: number) => {
