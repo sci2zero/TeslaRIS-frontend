@@ -13,6 +13,19 @@
                 @click="addJournal">
                 {{ $t("createNewJournalLabel") }}
             </v-btn>
+            <v-menu v-if="showVisibilityOptions" :close-on-content-click="false" location="bottom end">
+                <template #activator="{ props }">
+                    <v-btn v-bind="props" variant="outlined" prepend-icon="mdi-tune" class="text-none mb-5 ml-2">
+                        {{ $t('optionsLabel') }}
+                    </v-btn>
+                </template>
+                <div class="entity-filter-panel">
+                    <visibility-filter-options
+                        v-model:show-public="showPublic"
+                        v-model:show-hidden="showHidden"
+                    />
+                </div>
+            </v-menu>
         </span>
         <span class="d-flex align-center">
             <v-checkbox
@@ -68,11 +81,13 @@ import { useUserRole } from '@/composables/useUserRole';
 import TabContentLoader from '@/components/core/TabContentLoader.vue';
 import CommissionService from '@/services/assessment/CommissionService';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
+import VisibilityFilterOptions from '@/components/core/VisibilityFilterOptions.vue';
+import { useVisibilityFilter } from '@/composables/useVisibilityFilter';
 
 
 export default defineComponent({
     name: "JournalListView",
-    components: { SearchBarComponent, JournalTableComponent, TabContentLoader },
+    components: { SearchBarComponent, JournalTableComponent, TabContentLoader, VisibilityFilterOptions },
     setup() {
         const loading = ref(false);
 
@@ -90,6 +105,7 @@ export default defineComponent({
         const tableRef = ref<typeof JournalTableComponent>();
 
         const { isAdmin, isUserBoundToOU, hasInstitution, returnOnlyInstitutionRelatedEntities, isCommission, loggedInUser } = useUserRole();
+        const { showPublic, showHidden, visibilityParams, showVisibilityOptions } = useVisibilityFilter();
 
         const commissions = ref<{title: string, value: number}[]>([]);
         const selectedCommission = ref({ title: '', value: -1 });
@@ -118,7 +134,8 @@ export default defineComponent({
                 loggedInUser,
                 returnOnlyInstitutionRelatedEntities,
                 returnOnlyUnclassifiedEntities,
-                selectedCommission
+                selectedCommission,
+                visibilityParams
             ], () => {
             search(searchParams.value);
             loading.value = true;
@@ -141,7 +158,7 @@ export default defineComponent({
             }
 
             JournalService.searchJournals(
-                `${tokenParams}&page=${page.value}&size=${size.value}&sort=${sort.value},${direction.value}`,
+                `${tokenParams}&page=${page.value}&size=${size.value}&sort=${sort.value},${direction.value}${visibilityParams.value}`,
                 returnOnlyInstitutionRelatedEntities.value ? loggedInUser.value?.organisationUnitId as number : null,
                 (isCommission.value || isAdmin && selectedCommission.value.value > 0) && returnOnlyUnclassifiedEntities.value,
                 selectedCommission.value.value > 0 ? selectedCommission.value.value : null
@@ -177,7 +194,8 @@ export default defineComponent({
             returnOnlyInstitutionRelatedEntities,
             loading, isCommission, commissions,
             returnOnlyUnclassifiedEntities,
-            selectedCommission, onClearCommission
+            selectedCommission, onClearCommission,
+            showPublic, showHidden, showVisibilityOptions
         };
     }
 });

@@ -41,6 +41,7 @@
                     commissionId: isCommission && returnOnlyUnassessedEntities ? loggedInUser?.commissionId as number : null,
                     onlyUnmanaged: returnOnlyUnmanagedPublications
                 }"
+            :visibility-filter="{ showPublic, showHidden }"
             @switch-page="switchPage">
             <template #top-left>
                 <div v-if="currentTab === 'simpleSearch'" class="flex items-center gap-2 w-full">
@@ -63,7 +64,7 @@
             <template #actions>
                 <div class="flex flex-wrap items-center gap-2">
                     <v-menu
-                        v-if="isUserBoundToOU || isAdmin || isInstitutionalEditor || isCommission || isInstitutionalLibrarian || isHeadOfLibrary"
+                        v-if="isUserBoundToOU || isAdmin || isInstitutionalEditor || isCommission || isInstitutionalLibrarian || isHeadOfLibrary || showVisibilityOptions"
                         :close-on-content-click="false"
                         location="bottom end"
                     >
@@ -121,6 +122,13 @@
                                 :label="$t('noContributionsProceedingsOnlyLabel')"
                                 density="compact" hide-details color="primary"
                             />
+                            <template v-if="showVisibilityOptions">
+                                <v-divider v-if="hasInstitution || isCommission || isAdmin || isInstitutionalLibrarian || isHeadOfLibrary" class="my-2" />
+                                <visibility-filter-options
+                                    v-model:show-public="showPublic"
+                                    v-model:show-hidden="showHidden"
+                                />
+                            </template>
                             <template v-if="isAdmin || isInstitutionalEditor">
                                 <v-divider class="my-2" />
                                 <div class="flex flex-col gap-2">
@@ -177,11 +185,13 @@ import AddPublicationMenu from '@/components/publication/AddPublicationMenu.vue'
 import TabContentLoader from '@/components/core/TabContentLoader.vue';
 import { useRoute, useRouter } from 'vue-router';
 import { decodeSearchTokens, toTokenQuery } from '@/utils/SearchTokenUtil';
+import VisibilityFilterOptions from '@/components/core/VisibilityFilterOptions.vue';
+import { useVisibilityFilter } from '@/composables/useVisibilityFilter';
 
 
 export default defineComponent({
     name: "ScientificResultsListView",
-    components: { EntityListLayout, PublicationTypeFilter, SearchBarComponent, PublicationTableComponent, QueryInputComponent, AddPublicationMenu, TabContentLoader },
+    components: { EntityListLayout, PublicationTypeFilter, SearchBarComponent, PublicationTableComponent, QueryInputComponent, AddPublicationMenu, TabContentLoader, VisibilityFilterOptions },
     setup() {
         const currentTab = ref("simpleSearch");
         const loading = ref(false);
@@ -218,6 +228,8 @@ export default defineComponent({
             returnOnlyInstitutionRelatedEntities, loggedInUser,
             isInstitutionalLibrarian, isHeadOfLibrary
         } = useUserRole();
+
+        const { showPublic, showHidden, visibilityParams, showVisibilityOptions } = useVisibilityFilter();
 
         const searchFields = ref<SearchFieldsResponse[]>([]);
 
@@ -264,7 +276,7 @@ export default defineComponent({
             returnOnlyUnassessedEntities, selectedPublicationTypes,
             returnOnlyUnmanagedPublications, returnOnlyNonArchived,
             showProceedingsOnly, emptyProceedingsOnly,
-            noContributionsProceedingsOnly
+            noContributionsProceedingsOnly, visibilityParams
         ], () => {
             if (!initialLoad.value) {
                 search(searchParams.value);
@@ -296,7 +308,7 @@ export default defineComponent({
                 : null;
 
             serviceMethod(
-                `${tokenParams}&page=${page.value}&size=${size.value}&sort=${sort.value},${direction.value}`,
+                `${tokenParams}&page=${page.value}&size=${size.value}&sort=${sort.value},${direction.value}${visibilityParams.value}`,
                 organisationUnitId,
                 !!selectOnlyUnassessed,
                 publicationTypes
@@ -360,7 +372,8 @@ export default defineComponent({
             toggleAdvancedSearch,
             isInstitutionalLibrarian, isHeadOfLibrary,
             returnOnlyNonArchived, showProceedingsOnly,
-            emptyProceedingsOnly, noContributionsProceedingsOnly
+            emptyProceedingsOnly, noContributionsProceedingsOnly,
+            showPublic, showHidden, showVisibilityOptions
         };
     }
 });

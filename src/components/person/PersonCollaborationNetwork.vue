@@ -26,7 +26,7 @@
                 }"
                 :category-resolver="getCategoryNamesFromDepth"
                 :height="(selectedCollaborationType.value === CollaborationType.COAUTHORSHIP || selectedCollaborationType.value === CollaborationType.MENTORSHIP) ? `${Math.min(600 * depth, 1200)}px` : '600px'"
-                @drill-down="showPublicationListModal"
+                @drill-down="showCollaborationDetails"
             />
         </v-col>
     </v-row>
@@ -36,6 +36,15 @@
         :source-person-id="sourcePersonId"
         :target-person-id="targetPersonId"
         :collaboration-type="collaborationType"
+        :collaboration-name="collaborationName"
+        :year-from="yearFrom"
+        :year-to="yearTo"
+    />
+
+    <person-collaboration-projects
+        ref="projectsViewRef"
+        :source-person-id="sourcePersonId"
+        :target-person-id="targetPersonId"
         :collaboration-name="collaborationName"
         :year-from="yearFrom"
         :year-to="yearTo"
@@ -51,6 +60,7 @@ import { getCollaborationTypesForGivenLocale, getCollaborationTypeTitleFromValue
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import { useI18n } from 'vue-i18n';
 import PersonCollaborationPublications from './PersonCollaborationPublications.vue';
+import PersonCollaborationProjects from './PersonCollaborationProjects.vue';
 import { DocumentContributionType } from '@/models/PublicationModel';
 
 
@@ -93,6 +103,7 @@ const i18n = useI18n();
 const { requiredSelectionRules } = useValidationUtils();
 
 const publicationsViewRef = ref<typeof PersonCollaborationPublications>();
+const projectsViewRef = ref<typeof PersonCollaborationProjects>();
 
 const getCategoryNamesFromDepth = (depth: number) => {
     switch (depth) {
@@ -129,6 +140,9 @@ watch(selectedCollaborationType, () => {
             return;
         case CollaborationType.MENTORSHIP:
             emit("collaborationTypeUpdated", [DocumentContributionType.AUTHOR, DocumentContributionType.ADVISOR]);
+            return;
+        case CollaborationType.PROJECT_COLLABORATION:
+            emit("collaborationTypeUpdated", []);
             return;
     }
 });
@@ -167,14 +181,17 @@ const fetchCollaborationNetwork = () => {
     });
 };
 
-const showPublicationListModal = (edge: CollaborationLink, collabName: string) => {
-    if (publicationsViewRef.value) {
+const showCollaborationDetails = (edge: CollaborationLink, collabName: string) => {
+    const detailsView = selectedCollaborationType.value.value === CollaborationType.PROJECT_COLLABORATION ?
+        projectsViewRef.value : publicationsViewRef.value;
+
+    if (detailsView) {
         sourcePersonId.value = parseInt(edge.source);
         targetPersonId.value = parseInt(edge.target);
         collaborationType.value = selectedCollaborationType.value.value;
         collaborationName.value = collabName;
 
-        publicationsViewRef.value.toggle();
+        detailsView.toggle();
     }
 };
 

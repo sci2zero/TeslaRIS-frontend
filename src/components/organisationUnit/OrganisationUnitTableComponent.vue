@@ -10,6 +10,7 @@
         :total-results="totalOUs"
         :endpoint-type="endpointType"
         :endpoint-token-parameters="endpointTokenParameters"
+        :visibility-filter="visibilityFilter"
         :hide-activation-button="true" />
 
     <responsive-data-table
@@ -253,7 +254,7 @@ import LocalizedLink from '../localization/LocalizedLink.vue';
 import { displayTextOrPlaceholder } from '@/utils/StringUtil';
 import { useRouter } from 'vue-router';
 import { useUserRole } from '@/composables/useUserRole';
-import { ExportableEndpointType, ExportEntity } from '@/models/Common';
+import { ExportableEndpointType, ExportEntity, type VisibilityFilter } from '@/models/Common';
 import TableExportModal from '../core/TableExportModal.vue';
 import { isEqual } from 'lodash';
 import PersistentQuestionDialog from '../core/comparators/PersistentQuestionDialog.vue';
@@ -284,6 +285,10 @@ export default defineComponent({
         endpointTokenParameters: {
             type: Array<string>,
             default: []
+        },
+        visibilityFilter: {
+            type: Object as PropType<VisibilityFilter | undefined>,
+            default: undefined
         },
         topLevelInstitutionId: {
             type: Number,

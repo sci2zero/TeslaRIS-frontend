@@ -9,6 +9,19 @@
         <br>
         <span class="d-flex align-center mb-5 mt-5">
             <add-event-menu compact />
+            <v-menu v-if="showVisibilityOptions" :close-on-content-click="false" location="bottom end">
+                <template #activator="{ props }">
+                    <v-btn v-bind="props" variant="outlined" prepend-icon="mdi-tune" class="text-none ml-2">
+                        {{ $t('optionsLabel') }}
+                    </v-btn>
+                </template>
+                <div class="entity-filter-panel">
+                    <visibility-filter-options
+                        v-model:show-public="showPublic"
+                        v-model:show-hidden="showHidden"
+                    />
+                </div>
+            </v-menu>
         </span>
         <span class="d-flex align-center">
             <v-checkbox
@@ -111,11 +124,13 @@ import AddEventMenu from '@/components/event/AddEventMenu.vue';
 import { computed } from 'vue';
 import { getEventTypesForGivenLocale } from '@/i18n/eventType';
 import { EventType } from '@/models/EventModel';
+import VisibilityFilterOptions from '@/components/core/VisibilityFilterOptions.vue';
+import { useVisibilityFilter } from '@/composables/useVisibilityFilter';
 
 
 export default defineComponent({
     name: "EventListView",
-    components: { SearchBarComponent, EventTableComponent, TabContentLoader, AddEventMenu },
+    components: { SearchBarComponent, EventTableComponent, TabContentLoader, AddEventMenu, VisibilityFilterOptions },
     setup() {
         const loading = ref(false);
         const i18n = useI18n();
@@ -140,6 +155,7 @@ export default defineComponent({
         const selectedCommission = ref({ title: '', value: -1 });
 
         const { isAdmin, isCommission, isUserBoundToOU, hasInstitution, returnOnlyInstitutionRelatedEntities } = useUserRole();
+        const { showPublic, showHidden, visibilityParams, showVisibilityOptions } = useVisibilityFilter();
 
         const eventTypes = computed(() => getEventTypesForGivenLocale());
         const selectedEventTypes = ref<{ title: string, value: EventType }[]>([]);
@@ -169,7 +185,8 @@ export default defineComponent({
             returnOnlyUnclassifiedEntities,
             selectedCommission,
             returnEventsWithoutProceedings,
-            returnEventsWithoutContributions
+            returnEventsWithoutContributions,
+            visibilityParams
         ], () => {
             search(searchParams.value);
             loading.value = true;
@@ -192,7 +209,7 @@ export default defineComponent({
             }
 
             EventService.searchEvents(
-                `${tokenParams}&page=${page.value}&size=${size.value}&sort=${sort.value},${direction.value}`,
+                `${tokenParams}&page=${page.value}&size=${size.value}&sort=${sort.value},${direction.value}${visibilityParams.value}`,
                 !returnSerialEvents.value,
                 false,
                 returnOnlyInstitutionRelatedEntities.value as boolean,
@@ -240,7 +257,8 @@ export default defineComponent({
             returnOnlyUnclassifiedEntities, loading, commissions,
             selectedCommission, onClearCommission, toggleEventType,
             returnEventsWithoutProceedings, selectedEventTypes,
-            returnEventsWithoutContributions
+            returnEventsWithoutContributions,
+            showPublic, showHidden, showVisibilityOptions
         };
     }
 });

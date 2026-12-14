@@ -52,6 +52,11 @@
                                 :label="isResearcher ? $t('showOnlyMyProjectsLabel') : $t('showEntitiesForMyInstitutionLabel')"
                                 hide-details
                             />
+                            <visibility-filter-options
+                                v-if="showVisibilityOptions && !returnOnlyMyProjects"
+                                v-model:show-public="showPublic"
+                                v-model:show-hidden="showHidden"
+                            />
                         </div>
                     </v-menu>
                     <v-btn v-if="canUserAddProjects" prepend-icon="mdi-plus" color="primary" @click="addProject">
@@ -79,9 +84,12 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import TabContentLoader from '@/components/core/TabContentLoader.vue';
 import { useUserRole } from '@/composables/useUserRole';
+import VisibilityFilterOptions from '@/components/core/VisibilityFilterOptions.vue';
+import { useVisibilityFilter } from '@/composables/useVisibilityFilter';
 
 const { canUserAddProjects, isResearcher, isInstitutionalEditor, loggedResearcherId, userInstitutionid } = useUserRole();
 const canFilterOwnProjects = computed(() => isResearcher.value || isInstitutionalEditor.value);
+const { showPublic, showHidden, visibilityParams, showVisibilityOptions } = useVisibilityFilter();
 const loading = ref(false);
 const searchParams = ref("tokens=");
 const projects = ref<ProjectIndex[]>([]);
@@ -109,6 +117,12 @@ onMounted(() => {
 });
 
 watch(returnOnlyActiveProjects, () => {
+    if (!initialLoad.value) {
+        search(searchParams.value);
+    }
+});
+
+watch(visibilityParams, () => {
     if (!initialLoad.value) {
         search(searchParams.value);
     }
@@ -159,7 +173,8 @@ const search = (tokenParams: string) => {
             userInstitutionid.value, pageable, returnOnlyActiveProjects.value, statuses);
     } else {
         request = ProjectService.searchProjects(
-            pageable, returnOnlyActiveProjects.value, returnOnlyWithoutContributions.value, statuses);
+            `${pageable}${visibilityParams.value}`, returnOnlyActiveProjects.value,
+            returnOnlyWithoutContributions.value, statuses);
     }
 
     request.then((response) => {

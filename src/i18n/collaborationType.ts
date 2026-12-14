@@ -8,7 +8,8 @@ export const collaborationTypeSr = [
     { title: "Mentorstvo", value: CollaborationType.MENTORSHIP },
     { title: "Komentorstvo", value: CollaborationType.CO_MENTORSHIP },
     { title: "Kouredništvo", value: CollaborationType.CO_EDITORSHIP },
-    { title: "Kočlanstvo u komisiji", value: CollaborationType.CO_MEMBERSHIP_COMMISSION }
+    { title: "Kočlanstvo u komisiji", value: CollaborationType.CO_MEMBERSHIP_COMMISSION },
+    { title: "Saradnja na projektima", value: CollaborationType.PROJECT_COLLABORATION }
 ];
 
 export const collaborationTypeEn = [
@@ -16,7 +17,8 @@ export const collaborationTypeEn = [
     { title: "Mentorship", value: CollaborationType.MENTORSHIP },
     { title: "Co-mentorship", value: CollaborationType.CO_MENTORSHIP },
     { title: "Co-editorship", value: CollaborationType.CO_EDITORSHIP },
-    { title: "Co-membership (commission)", value: CollaborationType.CO_MEMBERSHIP_COMMISSION }
+    { title: "Co-membership (commission)", value: CollaborationType.CO_MEMBERSHIP_COMMISSION },
+    { title: "Project collaboration", value: CollaborationType.PROJECT_COLLABORATION }
 ];
 
 export const getCollaborationTypeTitleFromValueAutoLocale = (value: CollaborationType) => {

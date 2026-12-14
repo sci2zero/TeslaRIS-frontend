@@ -152,6 +152,8 @@
         :total-results="totalPersons"
         :endpoint-type="endpointType"
         :endpoint-token-parameters="endpointTokenParameters"
+        :visibility-filter="visibilityFilter"
+        :endpoint-body-parameters="endpointBodyParameters"
         :hide-activation-button="true" />
 
     <person-quick-glance
@@ -188,7 +190,7 @@ import PersonService from '@/services/PersonService';
 import InvolvementService from '@/services/InvolvementService';
 import AddEmploymentModal from './involvement/AddEmploymentModal.vue';
 import { useUserRole } from '@/composables/useUserRole';
-import { ExportableEndpointType, ExportEntity } from '@/models/Common';
+import { ExportableEndpointType, ExportEntity, type VisibilityFilter } from '@/models/Common';
 import TableExportModal from '../core/TableExportModal.vue';
 import { isEqual } from 'lodash';
 import PersistentQuestionDialog from '../core/comparators/PersistentQuestionDialog.vue';
@@ -240,6 +242,14 @@ export default defineComponent({
         endpointTokenParameters: {
             type: Array<string>,
             default: []
+        },
+        visibilityFilter: {
+            type: Object as PropType<VisibilityFilter | undefined>,
+            default: undefined
+        },
+        endpointBodyParameters: {
+            type: Object as PropType<any>,
+            default: undefined
         },
         allowComparison: {
             type: Boolean,

@@ -507,6 +507,11 @@ watch(collaborationNetworkRef, () => {
 });
 
 const updateContributionTypes = (types: DocumentContributionType[]) => {
+    if (types.length === 0) {
+        personCollaborationNetworkRef.value?.fetchCollaborationNetwork();
+        return;
+    }
+
     if (initialDatesSet.value) {
         PersonVisualizationService.getMinAndMaxYearForFiltering(
             props.personId, types

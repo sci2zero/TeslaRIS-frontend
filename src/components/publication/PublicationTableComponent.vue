@@ -193,6 +193,7 @@
         :endpoint-type="endpointType"
         :endpoint-token-parameters="endpointTokenParameters"
         :endpoint-body-parameters="endpointBodyParameters"
+        :visibility-filter="visibilityFilter"
         :hide-activation-button="true" />
 
     <publication-quick-glance
@@ -242,7 +243,7 @@ import { displayTextOrPlaceholder } from '@/utils/StringUtil';
 import { getMetadataComparisonPageName, getPublicationComparisonPageName } from '@/utils/PathResolutionUtil';
 import { useRouter } from 'vue-router';
 import { useUserRole } from '@/composables/useUserRole';
-import { ExportableEndpointType, ExportEntity } from '@/models/Common';
+import { ExportableEndpointType, ExportEntity, type VisibilityFilter } from '@/models/Common';
 import TableExportModal from '../core/TableExportModal.vue';
 import { isEqual } from 'lodash';
 import OrganisationUnitTrustConfigurationService from '@/services/OrganisationUnitTrustConfigurationService';
@@ -304,6 +305,10 @@ export default defineComponent({
         },
         endpointBodyParameters: {
             type: Object as PropType<any>,
+            default: undefined
+        },
+        visibilityFilter: {
+            type: Object as PropType<VisibilityFilter | undefined>,
             default: undefined
         },
         exportEntity: {

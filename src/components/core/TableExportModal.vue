@@ -136,7 +136,7 @@
 
 <script lang="ts">
 import { defineComponent, onMounted, type PropType, ref, watch } from "vue";
-import { type TableExportRequest, type DocumentTableExportRequest, ExportableEndpointType, ExportEntity, ExportFileFormat, type SearchFieldsResponse } from "@/models/Common";
+import { type TableExportRequest, type DocumentTableExportRequest, type PersonTableExportRequest, ExportableEndpointType, ExportEntity, ExportFileFormat, type SearchFieldsResponse, type VisibilityFilter } from "@/models/Common";
 import DocumentPublicationService from "@/services/DocumentPublicationService";
 import { returnCurrentLocaleContent } from "@/i18n/MultilingualContentUtil";
 import { useI18n } from "vue-i18n";
@@ -183,6 +183,10 @@ export default defineComponent({
         },
         endpointBodyParameters: {
             type: Object as PropType<any>,
+            default: undefined
+        },
+        visibilityFilter: {
+            type: Object as PropType<VisibilityFilter | undefined>,
             default: undefined
         },
         hideActivationButton: {
@@ -284,14 +288,22 @@ export default defineComponent({
                 exportFileType: selectedExportFileFormat.value,
                 exportLanguage: selectedLang.value.value,
                 endpointType: props.endpointType,
-                endpointTokenParameters: props.endpointTokenParameters
+                endpointTokenParameters: props.endpointTokenParameters,
+                showPublic: props.visibilityFilter?.showPublic,
+                showHidden: props.visibilityFilter?.showHidden
             };
 
             loading.value = true;
             switch(props.exportEntity) {
                 case ExportEntity.PERSON:
+                    if (props.endpointBodyParameters) {
+                        (exportRequest as PersonTableExportRequest).institutionId = props.endpointBodyParameters.institutionId;
+                        (exportRequest as PersonTableExportRequest).withoutInvolvements = props.endpointBodyParameters.withoutInvolvements;
+                        (exportRequest as PersonTableExportRequest).withoutContributions = props.endpointBodyParameters.withoutContributions;
+                    }
+
                     TableExportService.exportPersonTable(
-                        exportRequest as TableExportRequest
+                        exportRequest as PersonTableExportRequest
                     ).then(() => loading.value = false);
                     break;
                 case ExportEntity.ORGANISATION_UNIT:

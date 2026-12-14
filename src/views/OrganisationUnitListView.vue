@@ -15,12 +15,13 @@
                 :allow-comparison="isInstitutionalEditor && (returnOnlyInstitutionRelatedEntities as boolean)"
                 :endpoint-type="ExportableEndpointType.ORGANISATION_UNIT_SEARCH"
                 :endpoint-token-parameters="[searchParams, returnOnlyInstitutionRelatedEntities ? String(loggedInUser?.organisationUnitId) : 'null']"
+                :visibility-filter="{ showPublic, showHidden }"
                 @switch-page="switchPage">
                 <template #top-left>
                     <search-bar-component :transparent="false" size="small" @search="clearSortAndPerformSearch($event)" />
                 </template>
                 <template #actions>
-                    <v-menu v-if="hasInstitution" :close-on-content-click="false" location="bottom end">
+                    <v-menu v-if="hasInstitution || showVisibilityOptions" :close-on-content-click="false" location="bottom end">
                         <template #activator="{ props }">
                             <v-btn v-bind="props" variant="outlined" prepend-icon="mdi-tune" class="text-none">
                                 {{ $t('optionsLabel') }}
@@ -32,6 +33,11 @@
                                 v-model="returnOnlyInstitutionRelatedEntities"
                                 :label="$t('showEntitiesForMyInstitutionLabel')"
                                 density="compact" hide-details color="primary"
+                            />
+                            <visibility-filter-options
+                                v-if="showVisibilityOptions"
+                                v-model:show-public="showPublic"
+                                v-model:show-hidden="showHidden"
                             />
                         </div>
                     </v-menu>
@@ -64,11 +70,13 @@ import { useI18n } from 'vue-i18n';
 import { useUserRole } from '@/composables/useUserRole';
 import { ExportableEndpointType } from '@/models/Common';
 import TabContentLoader from '@/components/core/TabContentLoader.vue';
+import VisibilityFilterOptions from '@/components/core/VisibilityFilterOptions.vue';
+import { useVisibilityFilter } from '@/composables/useVisibilityFilter';
 
 
 export default defineComponent({
     name: "OrganisationUnitListView",
-    components: { EntityListLayout, SearchBarComponent, OrganisationUnitTableComponent, TabContentLoader },
+    components: { EntityListLayout, SearchBarComponent, OrganisationUnitTableComponent, TabContentLoader, VisibilityFilterOptions },
     setup() {
         const loading = ref(false);
 
@@ -85,6 +93,7 @@ export default defineComponent({
         const tableRef = ref<typeof OrganisationUnitTableComponent>();
 
         const { isAdmin, isInstitutionalEditor, isUserBoundToOU, hasInstitution, returnOnlyInstitutionRelatedEntities, loggedInUser } = useUserRole();
+        const { showPublic, showHidden, visibilityParams, showVisibilityOptions } = useVisibilityFilter();
 
         onMounted(() => {
             document.title = i18n.t("ouListLabel");
@@ -93,7 +102,7 @@ export default defineComponent({
 
         const initialLoad = ref(true);
 
-        watch([loggedInUser, returnOnlyInstitutionRelatedEntities], () => {
+        watch([loggedInUser, returnOnlyInstitutionRelatedEntities, visibilityParams], () => {
             if (!initialLoad.value) {
                 search(searchParams.value);
             }
@@ -115,7 +124,7 @@ export default defineComponent({
             }
 
             OrganisationUnitService.searchOUs(
-                `${tokenParams}&page=${page.value}&size=${size.value}&sort=${sort.value},${direction.value}`,
+                `${tokenParams}&page=${page.value}&size=${size.value}&sort=${sort.value},${direction.value}${visibilityParams.value}`,
                 null,
                 returnOnlyInstitutionRelatedEntities.value ? loggedInUser.value?.organisationUnitId as number : null)
             .then((response) => {
@@ -147,7 +156,8 @@ export default defineComponent({
             clearSortAndPerformSearch, tableRef,
             returnOnlyInstitutionRelatedEntities,
             isUserBoundToOU, ExportableEndpointType, hasInstitution,
-            loading, isInstitutionalEditor, loggedInUser
+            loading, isInstitutionalEditor, loggedInUser,
+            showPublic, showHidden, showVisibilityOptions
         };
     }
 });

@@ -90,7 +90,7 @@
                             hide-details
                         />
                     </v-col>
-                    <v-col cols="12" md="2">
+                    <v-col cols="12" md="4">
                         <v-text-field
                             v-model="filters.search"
                             :label="$t('searchConstraintsLabel')"
@@ -99,7 +99,26 @@
                             hide-details
                         />
                     </v-col>
-                    <v-col cols="12" md="2" class="d-flex gap-2">
+                </v-row>
+                <v-row align="center" class="mt-1">
+                    <v-col cols="12" md="8" class="d-flex flex-wrap ga-6">
+                        <v-switch
+                            v-model="filters.blockingOnly"
+                            :label="$t('showBlockingOnlyLabel')"
+                            color="primary"
+                            density="compact"
+                            hide-details
+                        />
+                        <v-switch
+                            v-model="filters.fairOnly"
+                            class="ml-5"
+                            :label="$t('showFairComplianceOnlyLabel')"
+                            color="primary"
+                            density="compact"
+                            hide-details
+                        />
+                    </v-col>
+                    <v-col cols="12" md="4" class="d-flex justify-md-end gap-2">
                         <v-btn color="primary" variant="outlined" @click="clearFilters">
                             {{ $t("clearLabel") }}
                         </v-btn>
@@ -350,6 +369,8 @@ interface PolicyFilters {
     target?: string;
     severity?: IssueSeverity;
     search?: string;
+    blockingOnly?: boolean;
+    fairOnly?: boolean;
 }
 
 interface ExplorerState {
@@ -377,7 +398,9 @@ const parseQuery = (query: LocationQuery): ExplorerState => ({
         metric: single(query.metric),
         target: oneOf(single(query.target), ISSUE_TARGETS),
         severity: oneOf(single(query.severity), Object.values(IssueSeverity)),
-        search: single(query.search)
+        search: single(query.search),
+        blockingOnly: single(query.blocking) === "true" || undefined,
+        fairOnly: single(query.fair) === "true" || undefined
     }
 });
 
@@ -410,6 +433,14 @@ const toQuery = (state: ExplorerState): LocationQueryRaw => {
 
     if (state.filters.search) {
         query.search = state.filters.search;
+    }
+
+    if (state.filters.blockingOnly) {
+        query.blocking = "true";
+    }
+
+    if (state.filters.fairOnly) {
+        query.fair = "true";
     }
 
     if (state.page > 1) {
@@ -490,6 +521,14 @@ export default defineComponent({
                 }
 
                 if (filters.value.severity && constraint.severity !== filters.value.severity) {
+                    return false;
+                }
+
+                if (filters.value.blockingOnly && !constraint.blocking) {
+                    return false;
+                }
+
+                if (filters.value.fairOnly && !constraint.usedForFairCompliance) {
                     return false;
                 }
 

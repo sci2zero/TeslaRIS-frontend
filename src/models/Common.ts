@@ -263,6 +263,13 @@ export interface TableExportRequest {
     exportFileType: ExportFileFormat;
     endpointType?: ExportableEndpointType;
     endpointTokenParameters?: string[];
+    showPublic?: boolean;
+    showHidden?: boolean;
+}
+
+export interface VisibilityFilter {
+    showPublic: boolean;
+    showHidden: boolean;
 }
 
 
@@ -276,6 +283,12 @@ export interface DocumentTableExportRequest extends TableExportRequest {
     institutionId: number;
     commissionId: number;
     onlyUnmanaged: boolean;
+}
+
+export interface PersonTableExportRequest extends TableExportRequest {
+    institutionId?: number | null;
+    withoutInvolvements?: boolean;
+    withoutContributions?: boolean;
 }
 
 export interface EntityNavigationDetails {
@@ -423,7 +436,8 @@ export enum CollaborationType {
     MENTORSHIP = "MENTORSHIP",
     CO_MENTORSHIP = "CO_MENTORSHIP",
     CO_EDITORSHIP = "CO_EDITORSHIP",
-    CO_MEMBERSHIP_COMMISSION = "CO_MEMBERSHIP_COMMISSION"
+    CO_MEMBERSHIP_COMMISSION = "CO_MEMBERSHIP_COMMISSION",
+    PROJECT_COLLABORATION = "PROJECT_COLLABORATION"
 }
 
 export interface PersonFeaturedInformation {

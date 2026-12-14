@@ -15,12 +15,18 @@
                 :allow-comparison="isInstitutionalEditor && (returnOnlyInstitutionRelatedEntities as boolean)"
                 :endpoint-type="ExportableEndpointType.PERSON_SEARCH"
                 :endpoint-token-parameters="toTokenArray(searchParams)"
+                :visibility-filter="{ showPublic, showHidden }"
+                :endpoint-body-parameters="{
+                    institutionId: returnOnlyInstitutionRelatedEntities ? loggedInUser?.organisationUnitId : null,
+                    withoutInvolvements: withNoInvolvements,
+                    withoutContributions: withNoContributions
+                }"
                 @switch-page="switchPage">
                 <template #top-left>
                     <search-bar-component :transparent="false" size="small" @search="clearSortAndPerformSearch($event)" />
                 </template>
                 <template #actions>
-                    <v-menu v-if="hasInstitution || isAdmin" :close-on-content-click="false" location="bottom end">
+                    <v-menu v-if="hasInstitution || isAdmin || showVisibilityOptions" :close-on-content-click="false" location="bottom end">
                         <template #activator="{ props }">
                             <v-btn v-bind="props" variant="outlined" prepend-icon="mdi-tune" class="text-none">
                                 {{ $t('optionsLabel') }}
@@ -44,6 +50,11 @@
                                 v-model="withNoContributions"
                                 :label="$t('showPersonsWithNoContributionsLabel')"
                                 density="compact" hide-details color="primary"
+                            />
+                            <visibility-filter-options
+                                v-if="showVisibilityOptions"
+                                v-model:show-public="showPublic"
+                                v-model:show-hidden="showHidden"
                             />
                         </div>
                     </v-menu>
@@ -77,11 +88,13 @@ import { useUserRole } from '@/composables/useUserRole';
 import { ExportableEndpointType } from '@/models/Common';
 import TabContentLoader from '@/components/core/TabContentLoader.vue';
 import { toTokenArray } from '@/utils/SearchTokenUtil';
+import VisibilityFilterOptions from '@/components/core/VisibilityFilterOptions.vue';
+import { useVisibilityFilter } from '@/composables/useVisibilityFilter';
 
 
 export default defineComponent({
     name: "PersonListView",
-    components: { EntityListLayout, SearchBarComponent, PersonTableComponent, TabContentLoader },
+    components: { EntityListLayout, SearchBarComponent, PersonTableComponent, TabContentLoader, VisibilityFilterOptions },
     setup() {
         const loading = ref(false);
 
@@ -95,6 +108,8 @@ export default defineComponent({
 
         const withNoInvolvements = ref(false);
         const withNoContributions = ref(false);
+
+        const { showPublic, showHidden, visibilityParams, showVisibilityOptions } = useVisibilityFilter();
 
         const i18n = useI18n();
         const router = useRouter();
@@ -112,7 +127,7 @@ export default defineComponent({
 
         watch([
             loggedInUser, returnOnlyInstitutionRelatedEntities,
-            withNoInvolvements, withNoContributions
+            withNoInvolvements, withNoContributions, visibilityParams
         ], () => {
             if (!initialLoad.value) {
                 search(searchParams.value);
@@ -128,7 +143,7 @@ export default defineComponent({
             }
 
             PersonService.searchResearchers(
-                `${tokenParams}&page=${page.value}&size=${size.value}&sort=${sort.value},${direction.value}`,
+                `${tokenParams}&page=${page.value}&size=${size.value}&sort=${sort.value},${direction.value}${visibilityParams.value}`,
                 false,
                 returnOnlyInstitutionRelatedEntities.value ? loggedInUser.value?.organisationUnitId as number : null,
                 withNoInvolvements.value, withNoContributions.value)
@@ -170,7 +185,8 @@ export default defineComponent({
             returnOnlyInstitutionRelatedEntities,
             ExportableEndpointType, searchParams, toTokenArray,
             loading, withNoInvolvements,
-            withNoContributions
+            withNoContributions, showPublic, showHidden,
+            showVisibilityOptions, loggedInUser
         };
     }
 });

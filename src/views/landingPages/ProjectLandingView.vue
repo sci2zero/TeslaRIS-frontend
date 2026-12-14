@@ -377,7 +377,6 @@ const snackbarMessage = ref("");
 
 const updateModalRef = ref<{ dialog: boolean } | null>(null);
 const researchAreas = ref<ResearchArea[]>([]);
-const nameModalRef = ref<{ dialog: boolean } | null>(null);
 
 const openModal = (modal: { dialog: boolean } | null) => {
     if (modal) {
@@ -394,12 +393,6 @@ const title = computed(() => {
 const principleInvestigators = computed(() =>
     project.value?.persons?.filter(
         person => person.contributionType === PersonProjectContributionType.PRINCIPLE_INVESTIGATOR
-    ) ?? []
-);
-
-const coPrincipleInvestigators = computed(() =>
-    project.value?.persons?.filter(
-        person => person.contributionType === PersonProjectContributionType.CO_PRINCIPLE_INVESTIGATOR
     ) ?? []
 );
 
@@ -487,12 +480,6 @@ const showAssessmentDetails = (version: { majorVersion: number, minorVersion: nu
 
 const searchKeyword = (keyword: string) => {
     router.push({ name: "advancedSearch", query: { searchQuery: keyword.trim(), tab: "publications", search: "simple" } });
-};
-
-const updateName = (nameInformation: {name: MultilingualContent[], nameAbbreviation: MultilingualContent[]}) => {
-    project.value!.name = nameInformation.name;
-    project.value!.nameAbbreviation = nameInformation.nameAbbreviation;
-    performUpdate(true);
 };
 
 const updateResearchAreas = (researchAreaIds: number[]) => {

@@ -1,6 +1,6 @@
 import type { AxiosResponse } from "axios";
 import axios from "axios";
-import { type TableExportRequest, type DocumentTableExportRequest, ExportFileFormat, getExtensionForExportFileFormat } from "@/models/Common";
+import { type TableExportRequest, type DocumentTableExportRequest, type PersonTableExportRequest, ExportFileFormat, getExtensionForExportFileFormat } from "@/models/Common";
 import { BaseService } from "./BaseService";
 
 
@@ -15,7 +15,7 @@ export class TableExportService extends BaseService {
         this.downloadExportFile(response, body.exportFileType);
     }
 
-    async exportPersonTable(body: TableExportRequest): Promise<void> {
+    async exportPersonTable(body: PersonTableExportRequest): Promise<void> {
         const response = await axios.post(this.basePath + "table-export/persons", body, {responseType: "blob"});
         this.downloadExportFile(response, body.exportFileType);
     }
