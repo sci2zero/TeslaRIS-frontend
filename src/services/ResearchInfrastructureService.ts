@@ -1,7 +1,7 @@
 import type { AxiosResponse } from "axios";
 import { BaseService } from "./BaseService";
 import axios from "axios";
-import type { ResearchInfrastructureRequest, ResearchInfrastructureResponse } from "@/models/ResearchInfrastructureModel";
+import type { ResearchInfrastructureOperationalPeriod, ResearchInfrastructureRequest, ResearchInfrastructureResponse } from "@/models/ResearchInfrastructureModel";
 import { AccessRights, type DocumentFileResponse, ResourceType } from "@/models/DocumentFileModel";
 import { getNameFromOrdinal } from "@/utils/EnumUtil";
 
@@ -48,6 +48,22 @@ export class ResearchInfrastructureService extends BaseService {
 
   async deleteFile(researchInfrastructureId: number, documentFileId: number): Promise<AxiosResponse<void>> {
     return super.sendRequest(axios.delete, `research-infrastructure/${researchInfrastructureId}/${documentFileId}`);
+  }
+
+  async readOperationalPeriods(researchInfrastructureId: number): Promise<AxiosResponse<ResearchInfrastructureOperationalPeriod[]>> {
+    return super.sendRequest(axios.get, `research-infrastructure/${researchInfrastructureId}/operational-period`);
+  }
+
+  async addOperationalPeriod(researchInfrastructureId: number, body: ResearchInfrastructureOperationalPeriod): Promise<AxiosResponse<ResearchInfrastructureOperationalPeriod>> {
+    return super.sendRequest(axios.post, `research-infrastructure/${researchInfrastructureId}/operational-period`, body, ResearchInfrastructureService.idempotencyKey);
+  }
+
+  async updateOperationalPeriod(researchInfrastructureId: number, periodId: number, body: ResearchInfrastructureOperationalPeriod): Promise<AxiosResponse<void>> {
+    return super.sendRequest(axios.put, `research-infrastructure/${researchInfrastructureId}/operational-period/${periodId}`, body);
+  }
+
+  async deleteOperationalPeriod(researchInfrastructureId: number, periodId: number): Promise<AxiosResponse<void>> {
+    return super.sendRequest(axios.delete, `research-infrastructure/${researchInfrastructureId}/operational-period/${periodId}`);
   }
 }
 
