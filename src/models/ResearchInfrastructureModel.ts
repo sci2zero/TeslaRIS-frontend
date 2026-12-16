@@ -1,6 +1,7 @@
 import type { ApproveStatus, FlexibleDate, MultilingualContent } from "./Common";
 import type { DocumentFileResponse } from "./DocumentFileModel";
 import type { GeoLocation } from "./OrganisationUnitModel";
+import type { PersonContribution } from "./PersonModel";
 
 export enum ResearchInfrastructureKind {
     EQUIPMENT = "EQUIPMENT",
@@ -167,4 +168,23 @@ export interface ResearchInfrastructureDocumentResponse extends ResearchInfrastr
     documentTitleOther?: string;
     documentType?: string;
     proofs: DocumentFileResponse[];
+}
+
+export enum PersonResearchInfrastructureContributionType {
+    RESPONSIBLE_PERSON = "RESPONSIBLE_PERSON",
+    OPERATOR = "OPERATOR",
+    MAINTAINER = "MAINTAINER",
+    TECHNICAL_CONTACT = "TECHNICAL_CONTACT",
+    TRAINER = "TRAINER",
+    USER = "USER"
+}
+
+export interface PersonResearchInfrastructureContribution extends PersonContribution {
+    contributionType: PersonResearchInfrastructureContributionType;
+    favorite?: boolean;
+    keywords?: MultilingualContent[];
+    uris?: string[];
+    isMainContributor?: boolean;
+    isInvitedContributor?: boolean;
+    proofs?: DocumentFileResponse[];
 }

@@ -753,6 +753,7 @@ export default {
     updateResearchInfrastructureOperationalPeriodLabel: "Update period",
     researchInfrastructureOperationalStatusNotAllowedMessage: "This status is not allowed for the kind of the research infrastructure.",
     researchInfrastructureOperationalPeriodEndBeforeStartMessage: "End date cannot be before start date.",
+    researchInfrastructureContributorMissingMessage: "You have to select a person from the system or enter the name of an external collaborator.",
     researchInfrastructureKindIncompatibleWithOperationalPeriodsMessage: "The kind cannot be changed, because some operational periods have a status that the new kind does not allow.",
     researchInfrastructureRelationSelfLinkMessage: "Research infrastructure cannot be related to itself.",
     researchInfrastructureRelationKindNotAllowedMessage: "This relation type is not allowed between the kinds of these two research infrastructures.",
