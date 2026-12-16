@@ -54,6 +54,10 @@ export class ProjectService extends BaseService {
         return super.sendRequest(axios.get, `project/shared/${sourcePersonId}/${targetPersonId}?yearFrom=${yearFrom}&yearTo=${yearTo}${parameters}`);
     }
 
+    async findSharedProjectsOfOrganisationUnits(sourceOrganisationUnitId: number, targetOrganisationUnitId: number, yearFrom: number, yearTo: number, parameters: string): Promise<AxiosResponse<Page<ProjectIndex>>> {
+        return super.sendRequest(axios.get, `project/shared/organisation-unit/${sourceOrganisationUnitId}/${targetOrganisationUnitId}?yearFrom=${yearFrom}&yearTo=${yearTo}${parameters}`);
+    }
+
     async findActiveProjectsForResearcher(personId: number, year: number, parameters: string): Promise<AxiosResponse<Page<ProjectIndex>>> {
         return super.sendRequest(axios.get, `project/for-researcher/${personId}/active?year=${year}${parameters}`);
     }

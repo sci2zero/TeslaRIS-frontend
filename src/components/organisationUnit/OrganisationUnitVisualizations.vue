@@ -15,7 +15,7 @@
                 class="mr-2"
                 :min="minYear"
                 :max="min([maxYear, toYear])"
-                @update:model-value="handleYearChange"
+                @update:model-value="handleYearInput"
             />
         </v-col>
         <v-col cols="5">
@@ -28,7 +28,7 @@
                 :label="$t('toLabel')"
                 :min="max([minYear, fromYear])"
                 :max="maxYear"
-                @update:model-value="handleYearChange"
+                @update:model-value="handleYearInput"
             />
         </v-col>
     </v-row>
@@ -73,6 +73,9 @@
         </v-tab>
         <v-tab v-show="displayFundingTab" value="funding">
             {{ $t("fundingLabel") }}
+        </v-tab>
+        <v-tab value="collaborationNetwork">
+            {{ $t("collaborationNetworkLabel") }}
         </v-tab>
         <v-tab v-show="displayStatisticsTab" value="statistics">
             {{ $t("viewsLabel") }}
@@ -305,6 +308,15 @@
                 {{ $t("attributedFundingNote") }}
             </p>
         </v-tabs-window-item>
+        <v-tabs-window-item value="collaborationNetwork">
+            <organisation-unit-collaboration-network
+                v-if="initialDatesSet && collaborationNetworkReady"
+                ref="collaborationNetworkRef"
+                :organisation-unit-id="organisationUnitId"
+                :year-from="Number(fromYear)"
+                :year-to="Number(toYear)"
+            />
+        </v-tabs-window-item>
         <v-tabs-window-item value="statistics">
             <div v-if="canSeeDigitalLibraryAnalytics" class="mt-7">
                 <v-checkbox
@@ -473,6 +485,7 @@ import { getPublicationTypeTitleFromValueAutoLocale } from '@/i18n/publicationTy
 import PieChart, { type PieDataItem } from '../charts/PieChart.vue';
 import SimpleBarChart, { type BarSeries } from '../charts/SimpleBarChart.vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 import WorldMapChart from '../charts/WorldMapChart.vue';
 import type { CountryStatisticsData } from '../charts/WorldMapChart.vue';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
@@ -485,6 +498,7 @@ import lodash from "lodash";
 import PersonVisualizationPublications from '../person/PersonVisualizationPublications.vue';
 import VisualizationProjectsDialog from '@/components/project/VisualizationProjectsDialog.vue';
 import VisualizationFundingDialog from '@/components/project/VisualizationFundingDialog.vue';
+import OrganisationUnitCollaborationNetwork from './OrganisationUnitCollaborationNetwork.vue';
 import DigitalLibraryVisualizationService from '@/services/visualization/DigitalLibraryVisualizationService';
 import { getThesisTitleFromValueAutoLocale, getThesisTypesForGivenLocale } from '@/i18n/thesisType';
 import { useUserRole } from '@/composables/useUserRole';
@@ -557,6 +571,10 @@ const fundingLoaded = ref(false);
 const selectedFundingYear = ref<number>(0);
 const fundingViewRef = ref<typeof VisualizationFundingDialog>();
 
+const currentRoute = useRoute();
+const collaborationNetworkRef = ref<typeof OrganisationUnitCollaborationNetwork>();
+const collaborationNetworkReady = ref(false);
+
 const viewsMonthly = ref<{ categories: string[]; series: BarSeries[]; }>();
 const viewsByCountry = ref<CountryStatisticsData[]>([]);
 
@@ -576,6 +594,7 @@ const fromYear = ref<number>(0);
 const toYear = ref<number>(0);
 const minYear = ref(0);
 const maxYear = ref(0);
+const yearsChosenByUser = ref(false);
 
 const startDate = ref<string>("");
 const endDate = ref<string>("");
@@ -619,8 +638,15 @@ const handleYearChange = lodash.debounce(() => {
         if (currentTab.value === "funding") {
             getOrganisationUnitFunding(props.organisationUnitId);
         }
+
+        nextTick(() => collaborationNetworkRef.value?.fetchCollaborationNetwork());
     }
 }, 1500);
+
+const handleYearInput = () => {
+    yearsChosenByUser.value = true;
+    handleYearChange();
+};
 
 watch([startDate, endDate], () => {
     if (!startDate.value || !endDate.value) {
@@ -653,7 +679,7 @@ onMounted(async () => {
         await fetchCrisContextInformation();
     }
 
-    getOrganisationUnitPublicationCounts(props.organisationUnitId);
+    const publicationCountsRequest = getOrganisationUnitPublicationCounts(props.organisationUnitId);
 
     endDate.value = (new Date()).toISOString().split("T")[0];
 
@@ -661,7 +687,11 @@ onMounted(async () => {
     currentDate.setFullYear((new Date()).getFullYear() - 1);
     startDate.value = currentDate.toISOString().split("T")[0];
 
-    deduceStartTab();
+    if (currentRoute.query.displayCollaborationNetwork === "true") {
+        publicationCountsRequest.finally(() => currentTab.value = "collaborationNetwork");
+    } else {
+        deduceStartTab();
+    }
 });
 
 watch(currentTab, () => {
@@ -673,7 +703,9 @@ const fetchVisualizationsData = () => {
         return;
     }
 
-    if (currentTab.value === "projects") {
+    if (currentTab.value === "collaborationNetwork") {
+        prepareCollaborationNetwork();
+    } else if (currentTab.value === "projects") {
         if (!projectActivityLoaded.value) {
             getOrganisationUnitProjectActivity(props.organisationUnitId);
         }
@@ -807,7 +839,7 @@ const fetchDigitalLibraryData = () => {
 };
 
 const getOrganisationUnitPublicationCounts = (organisationUnitId: number, from: number | null = null, to: number | null = null) => {
-    OrganisationUnitVisualizationService.getOrganisationUnitPublicationCountsByYear(organisationUnitId, from, to)
+    return OrganisationUnitVisualizationService.getOrganisationUnitPublicationCountsByYear(organisationUnitId, from, to)
     .then(async response => {
         const yearlyCounts: YearlyCounts[] = response.data;
 
@@ -867,7 +899,7 @@ const getOrganisationUnitProjectActivity = (organisationUnitId: number) => {
     // Without a publication year range the projects define it
     const hasYearRange = Boolean(minYear.value || maxYear.value);
 
-    OrganisationUnitVisualizationService.getProjectActivity(
+    return OrganisationUnitVisualizationService.getProjectActivity(
         organisationUnitId,
         hasYearRange ? fromYear.value : null,
         hasYearRange ? toYear.value : null
@@ -886,6 +918,38 @@ const getOrganisationUnitProjectActivity = (organisationUnitId: number) => {
             }]
         };
     });
+};
+
+const prepareCollaborationNetwork = () => {
+    if (collaborationNetworkReady.value) {
+        return;
+    }
+
+    const projectActivityRequest = projectActivityLoaded.value
+        ? Promise.resolve()
+        : getOrganisationUnitProjectActivity(props.organisationUnitId);
+
+    projectActivityRequest.finally(() => {
+        if (currentTab.value !== "collaborationNetwork" || collaborationNetworkReady.value) {
+            return;
+        }
+
+        selectFullYearRange();
+        collaborationNetworkReady.value = true;
+    });
+};
+
+const selectFullYearRange = () => {
+    if (yearsChosenByUser.value || (fromYear.value === minYear.value && toYear.value === maxYear.value)) {
+        return;
+    }
+
+    fromYear.value = minYear.value;
+    toYear.value = maxYear.value;
+
+    projectActivityLoaded.value = false;
+    fundingLoaded.value = false;
+    getOrganisationUnitPublicationCounts(props.organisationUnitId, fromYear.value, toYear.value);
 };
 
 const extendYearRange = (dataMinYear: number | null, dataMaxYear: number | null, hasYearRange: boolean) => {

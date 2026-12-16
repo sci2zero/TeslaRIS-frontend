@@ -41,10 +41,10 @@
         :year-to="yearTo"
     />
 
-    <person-collaboration-projects
+    <collaboration-projects
         ref="projectsViewRef"
-        :source-person-id="sourcePersonId"
-        :target-person-id="targetPersonId"
+        :source-id="sourcePersonId"
+        :target-id="targetPersonId"
         :collaboration-name="collaborationName"
         :year-from="yearFrom"
         :year-to="yearTo"
@@ -60,7 +60,7 @@ import { getCollaborationTypesForGivenLocale, getCollaborationTypeTitleFromValue
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import { useI18n } from 'vue-i18n';
 import PersonCollaborationPublications from './PersonCollaborationPublications.vue';
-import PersonCollaborationProjects from './PersonCollaborationProjects.vue';
+import CollaborationProjects from '../project/CollaborationProjects.vue';
 import { DocumentContributionType } from '@/models/PublicationModel';
 
 
@@ -103,7 +103,7 @@ const i18n = useI18n();
 const { requiredSelectionRules } = useValidationUtils();
 
 const publicationsViewRef = ref<typeof PersonCollaborationPublications>();
-const projectsViewRef = ref<typeof PersonCollaborationProjects>();
+const projectsViewRef = ref<typeof CollaborationProjects>();
 
 const getCategoryNamesFromDepth = (depth: number) => {
     switch (depth) {

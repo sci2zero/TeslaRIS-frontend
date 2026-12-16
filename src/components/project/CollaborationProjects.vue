@@ -30,16 +30,16 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import type { ProjectIndex } from '@/models/ProjectModel';
-import ProjectTableComponent from '../project/ProjectTableComponent.vue';
+import ProjectTableComponent from './ProjectTableComponent.vue';
 import ProjectService from '@/services/project/ProjectService';
 
 
 const props = defineProps({
-    sourcePersonId: {
+    sourceId: {
         type: Number,
         required: true
     },
-    targetPersonId: {
+    targetId: {
         type: Number,
         required: true
     },
@@ -54,6 +54,10 @@ const props = defineProps({
     yearTo: {
         type: Number,
         required: true
+    },
+    betweenOrganisationUnits: {
+        type: Boolean,
+        default: false
     }
 });
 
@@ -75,7 +79,7 @@ defineExpose({
 });
 
 watch(dialog, () => {
-    if (!dialog.value || props.sourcePersonId <= 0 || props.targetPersonId <= 0) {
+    if (!dialog.value || props.sourceId <= 0 || props.targetId <= 0) {
         return;
     }
 
@@ -89,13 +93,12 @@ watch(dialog, () => {
 });
 
 const fetchProjects = () => {
-    ProjectService.findSharedProjects(
-        props.sourcePersonId,
-        props.targetPersonId,
-        props.yearFrom,
-        props.yearTo,
-        `&page=${page.value}&size=${size.value}&sort=${sort.value},${direction.value}`
-    ).then(response => {
+    const parameters = `&page=${page.value}&size=${size.value}&sort=${sort.value},${direction.value}`;
+    const request = props.betweenOrganisationUnits ?
+        ProjectService.findSharedProjectsOfOrganisationUnits(props.sourceId, props.targetId, props.yearFrom, props.yearTo, parameters) :
+        ProjectService.findSharedProjects(props.sourceId, props.targetId, props.yearFrom, props.yearTo, parameters);
+
+    request.then(response => {
         projects.value = response.data.content;
         totalProjects.value = response.data.totalElements;
     });

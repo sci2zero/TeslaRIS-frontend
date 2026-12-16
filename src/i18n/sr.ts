@@ -1417,6 +1417,8 @@ export default {
     depthLabel: "Dubina",
     differentNamesLabel: "Ostali oblici imena",
     rootAuthorLabel: "Odabrani autor",
+    organisationUnitCollaborationNetworkLabel: "Mreža Saradnje Organizacionih Jedinica",
+    rootOrganisationUnitLabel: "Odabrana organizaciona jedinica",
     level1Label: "Prvi nivo saradnje",
     level2Label: "Drugi nivo saradnje",
     level3Label: "Treći nivo saradnje",

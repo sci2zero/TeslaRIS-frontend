@@ -999,6 +999,10 @@ export default defineComponent({
                 });
             }
 
+            if (currentRoute.query.displayCollaborationNetwork === "true") {
+                currentTab.value = "visualizations";
+            }
+
             StatisticsService.registerOUView(parseInt(currentRoute.params.id as string));
 
             fetchOU(true);
@@ -1201,7 +1205,7 @@ export default defineComponent({
         };
 
         const setStartTab = () => {
-            if (currentTab.value !== "dataQuality" && showOverview.value) {
+            if (!["dataQuality", "visualizations"].includes(currentTab.value) && showOverview.value) {
                 currentTab.value = "overview";
             }
         };

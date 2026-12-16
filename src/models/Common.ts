@@ -431,6 +431,20 @@ export interface CollaborationNetwork {
     links: CollaborationLink[];
 }
 
+export interface OrganisationUnitNode {
+    id: string;
+    nameSr: string;
+    nameOther: string;
+    symbolSize: number;
+    value: number;
+    category: number;
+}
+
+export interface OrganisationUnitCollaborationNetwork {
+    nodes: OrganisationUnitNode[];
+    links: CollaborationLink[];
+}
+
 export enum CollaborationType {
     COAUTHORSHIP = "COAUTHORSHIP",
     MENTORSHIP = "MENTORSHIP",

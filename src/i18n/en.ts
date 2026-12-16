@@ -1412,6 +1412,8 @@ export default {
     depthLabel: "Depth",
     differentNamesLabel: "Other name variants",
     rootAuthorLabel: "Chosen author",
+    organisationUnitCollaborationNetworkLabel: "Organisation Unit Collaboration Network",
+    rootOrganisationUnitLabel: "Chosen organisation unit",
     level1Label: "First collaboration level",
     level2Label: "Second collaboration level",
     level3Label: "Third collaboration level",

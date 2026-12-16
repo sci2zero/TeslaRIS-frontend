@@ -47,6 +47,18 @@ const props = defineProps({
     initOptions: {
         type: Object,
         default: () => ({})
+    },
+    titleLabel: {
+        type: String,
+        default: "researcherCollaborationNetworkLabel"
+    },
+    nodeNameLabel: {
+        type: String,
+        default: "fullNameLabel"
+    },
+    nodePageName: {
+        type: String,
+        default: "researcherLandingPage"
     }
 });
 
@@ -113,14 +125,14 @@ const options = computed<EChartsOption>(() => {
 
     return {
         title: {
-            text: i18n.t("researcherCollaborationNetworkLabel"),
+            text: i18n.t(props.titleLabel),
             top: "bottom",
             left: "right"
         },
         tooltip: {
             formatter: (params: any) => {
                 if (params.dataType === "node") {
-                    return `${i18n.t("fullNameLabel")}: ${params.data.name}${params.data.otherNames.length > 0 ? ("<br/>" + i18n.t("differentNamesLabel") + ": " + params.data.otherNames) : ""}<br/>${i18n.t("adjacencyDegreeLabel")}: ${params.data.value}<br/>${i18n.t("depthLabel")}: ${params.data.category}`;
+                    return `${i18n.t(props.nodeNameLabel)}: ${params.data.name}${params.data.otherNames.length > 0 ? ("<br/>" + i18n.t("differentNamesLabel") + ": " + params.data.otherNames) : ""}<br/>${i18n.t("adjacencyDegreeLabel")}: ${params.data.value}<br/>${i18n.t("depthLabel")}: ${params.data.category}`;
                 } else if (params.dataType === "edge") {
                     return `${i18n.t("collaborationLabel")}: ${getCollaborationName(params.data)}<br/>${i18n.t("worksInCommonLabel")}: ${params.data.value}`;
                 }
@@ -167,7 +179,7 @@ const onChartReady = (chart: ECharts) => {
         if (params.dataType === "node") {
             router.push(
                 { 
-                    name: "researcherLandingPage",
+                    name: props.nodePageName,
                     params: {id: params.data.id},
                     query: {displayCollaborationNetwork: "true"}
                 }
