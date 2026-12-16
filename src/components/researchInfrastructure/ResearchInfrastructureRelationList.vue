@@ -1,0 +1,181 @@
+<template>
+    <landing-section-card
+        class="[&>header]:flex-wrap [&>header>h3]:min-w-24"
+        :title="$t('relatedResearchInfrastructureLabel')"
+        :count="relations.length"
+        icon="mdi-link-variant"
+        icon-class="bg-teal-50 text-teal-600"
+    >
+        <template v-if="canEdit" #action>
+            <generic-crud-modal
+                :form-component="ResearchInfrastructureRelationForm"
+                :form-props="{ researchInfrastructureId, kind }"
+                entity-name="ResearchInfrastructureRelation"
+                @create="addRelation"
+            >
+                <template #activator="{ props: activatorProps }">
+                    <v-btn
+                        v-bind="activatorProps"
+                        variant="outlined"
+                        size="small"
+                        class="text-none"
+                        prepend-icon="mdi-plus"
+                    >
+                        {{ $t("addResearchInfrastructureRelationLabel") }}
+                    </v-btn>
+                </template>
+            </generic-crud-modal>
+        </template>
+
+        <p v-if="relations.length === 0" class="px-4 py-5 text-sm text-slate-500">
+            {{ $t("notYetSetMessage") }}
+        </p>
+        <div v-else class="divide-y divide-slate-100">
+            <div v-for="relation in relations" :key="relation.id" class="px-4 py-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1 break-words">
+                        <h4 class="text-sm font-semibold text-slate-800">
+                            {{ returnCurrentLocaleContent(name) }}
+                            <span class="mx-1 font-normal text-slate-500">{{ relationTypeInSentence(relation) }}</span>
+                            <localized-link :to="'research-infrastructure/' + relation.relatedResearchInfrastructureId">
+                                {{ returnCurrentLocaleContent(relation.relatedResearchInfrastructureName) }}
+                            </localized-link>
+                        </h4>
+                        <p v-if="relation.dateFrom?.year || relation.dateTo?.year" class="mt-1 text-xs text-slate-500">
+                            {{ formatInterval(relation.dateFrom, relation.dateTo) }}
+                        </p>
+                    </div>
+                    <generic-crud-modal
+                        v-if="canEdit && !relation.incoming"
+                        :form-component="ResearchInfrastructureRelationForm"
+                        :form-props="{ researchInfrastructureId, kind, presetRelation: relation }"
+                        entity-name="ResearchInfrastructureRelation"
+                        is-update
+                        @update="updateRelation(relation.id, $event)"
+                    >
+                        <template #activator="{ props: activatorProps }">
+                            <v-menu location="bottom end">
+                                <template #activator="{ props: menuProps }">
+                                    <v-btn
+                                        v-bind="menuProps"
+                                        icon="mdi-dots-horizontal" variant="text" size="small"
+                                        class="shrink-0 text-slate-500"
+                                        :aria-label="$t('moreActionsLabel')" />
+                                </template>
+                                <v-list class="min-w-48 rounded-lg border border-slate-200 py-1" density="compact">
+                                    <v-list-item
+                                        v-bind="activatorProps"
+                                        prepend-icon="mdi-pencil-outline"
+                                        :title="$t('editActionLabel')" />
+                                    <v-list-item
+                                        prepend-icon="mdi-delete-outline"
+                                        :title="$t('deleteLabel')"
+                                        class="text-red-600"
+                                        @click="askForDeletion(relation)" />
+                                </v-list>
+                            </v-menu>
+                        </template>
+                    </generic-crud-modal>
+                </div>
+                <p v-if="returnCurrentLocaleContent(relation.relationDescription)" class="mt-2 break-words text-sm text-slate-600">
+                    {{ returnCurrentLocaleContent(relation.relationDescription) }}
+                </p>
+            </div>
+        </div>
+
+        <persistent-question-dialog
+            v-model="deletionDialog"
+            :title="$t('areYouSureLabel')"
+            :message="$t('confirmDeletionMessage')"
+            @continue="deleteRelation"
+        />
+        <toast v-model="snackbar" :message="snackbarMessage" />
+    </landing-section-card>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import LandingSectionCard from '@/components/landing/LandingSectionCard.vue';
+import GenericCrudModal from '@/components/core/GenericCrudModal.vue';
+import PersistentQuestionDialog from '@/components/core/comparators/PersistentQuestionDialog.vue';
+import Toast from '@/components/core/Toast.vue';
+import LocalizedLink from '@/components/localization/LocalizedLink.vue';
+import ResearchInfrastructureRelationForm from './ResearchInfrastructureRelationForm.vue';
+import ResearchInfrastructureService from '@/services/ResearchInfrastructureService';
+import { useFlexibleInterval } from '@/composables/useFlexibleInterval';
+import { getErrorMessageForErrorKey } from '@/i18n';
+import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
+import { getResearchInfrastructureRelationTypeTitleFromValueAutoLocale } from '@/i18n/researchInfrastructureRelationType';
+import type { ResearchInfrastructureKind, ResearchInfrastructureRelationRequest, ResearchInfrastructureRelationResponse } from '@/models/ResearchInfrastructureModel';
+import type { MultilingualContent } from '@/models/Common';
+
+const props = defineProps<{
+    researchInfrastructureId: number;
+    name: MultilingualContent[];
+    kind: ResearchInfrastructureKind;
+    canEdit: boolean;
+}>();
+
+const i18n = useI18n();
+const { formatInterval } = useFlexibleInterval();
+
+const relations = ref<ResearchInfrastructureRelationResponse[]>([]);
+const relationToDelete = ref<ResearchInfrastructureRelationResponse>();
+const deletionDialog = ref(false);
+
+const snackbar = ref(false);
+const snackbarMessage = ref("");
+
+onMounted(() => {
+    fetchRelations();
+});
+
+const fetchRelations = () => {
+    ResearchInfrastructureService.readRelations(props.researchInfrastructureId).then(response => {
+        relations.value = response.data;
+    });
+};
+
+const relationTypeInSentence = (relation: ResearchInfrastructureRelationResponse) =>
+    getResearchInfrastructureRelationTypeTitleFromValueAutoLocale(relation.relationType, relation.incoming)?.toLowerCase();
+
+const showMessage = (message: string) => {
+    snackbarMessage.value = message;
+    snackbar.value = true;
+};
+
+const showError = (error: any) => {
+    showMessage(getErrorMessageForErrorKey(error.response?.data?.message));
+};
+
+const addRelation = (relation: ResearchInfrastructureRelationRequest) => {
+    ResearchInfrastructureService.addRelation(props.researchInfrastructureId, relation).then(() => {
+        showMessage(i18n.t("savedMessage"));
+        fetchRelations();
+    }).catch(showError);
+};
+
+const updateRelation = (relationId: number, relation: ResearchInfrastructureRelationRequest) => {
+    ResearchInfrastructureService.updateRelation(props.researchInfrastructureId, relationId, relation).then(() => {
+        showMessage(i18n.t("updatedSuccessMessage"));
+        fetchRelations();
+    }).catch(showError);
+};
+
+const askForDeletion = (relation: ResearchInfrastructureRelationResponse) => {
+    relationToDelete.value = relation;
+    deletionDialog.value = true;
+};
+
+const deleteRelation = () => {
+    ResearchInfrastructureService.deleteRelation(
+        props.researchInfrastructureId, relationToDelete.value?.id as number
+    ).then(() => {
+        showMessage(i18n.t("deleteSuccessNotification", {
+            name: returnCurrentLocaleContent(relationToDelete.value?.relatedResearchInfrastructureName)
+        }));
+        fetchRelations();
+    }).catch(showError);
+};
+</script>

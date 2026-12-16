@@ -38,7 +38,7 @@
                             {{ getResearchInfrastructureOperationalStatusTitleFromValueAutoLocale(period.status) }}
                         </h4>
                         <p class="mt-1 text-xs text-slate-500">
-                            {{ formatInterval(period) }}
+                            {{ formatInterval(period.dateFrom, period.dateTo) }}
                         </p>
                     </div>
                     <generic-crud-modal
@@ -101,9 +101,8 @@ import ResearchInfrastructureService from '@/services/ResearchInfrastructureServ
 import { getErrorMessageForErrorKey } from '@/i18n';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
 import { getResearchInfrastructureOperationalStatusTitleFromValueAutoLocale } from '@/i18n/researchInfrastructureOperationalStatus';
-import { localiseDate } from '@/utils/DateUtil';
+import { useFlexibleInterval } from '@/composables/useFlexibleInterval';
 import type { ResearchInfrastructureKind, ResearchInfrastructureOperationalPeriod } from '@/models/ResearchInfrastructureModel';
-import type { FlexibleDate } from '@/models/Common';
 
 const props = defineProps<{
     researchInfrastructureId: number;
@@ -113,6 +112,7 @@ const props = defineProps<{
 }>();
 
 const i18n = useI18n();
+const { formatInterval } = useFlexibleInterval();
 
 const periods = ref<ResearchInfrastructureOperationalPeriod[]>([]);
 const periodToDelete = ref<ResearchInfrastructureOperationalPeriod>();
@@ -133,29 +133,6 @@ const fetchPeriods = () => {
     ResearchInfrastructureService.readOperationalPeriods(props.researchInfrastructureId).then(response => {
         periods.value = response.data;
     });
-};
-
-// Goes through localiseDate, so dates read like involvements on the researcher page (01.03.2019.).
-const formatDate = (date?: FlexibleDate) => {
-    if (!date?.year) {
-        return "";
-    }
-
-    const parts = [String(date.year), date.month, date.day]
-        .filter(part => part !== undefined && part !== null)
-        .map(part => String(part).padStart(2, "0"));
-    return localiseDate(parts.join("-"));
-};
-
-// Same wording as the involvements on the researcher page.
-const formatInterval = (period: ResearchInfrastructureOperationalPeriod) => {
-    const from = formatDate(period.dateFrom);
-    const to = formatDate(period.dateTo);
-    if (from) {
-        return `${from} - ${to || i18n.t("presentLabel")}`;
-    }
-
-    return to ? `${i18n.t("unknownDateMessage")} - ${to}` : i18n.t("currentLabel");
 };
 
 const showMessage = (message: string) => {

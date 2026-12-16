@@ -188,6 +188,13 @@
                             {{ returnCurrentLocaleContent(researchInfrastructure?.accessInformation) || $t("notYetSetMessage") }}
                         </p>
                     </landing-section-card>
+                    <research-infrastructure-relation-list
+                        v-if="researchInfrastructure"
+                        :research-infrastructure-id="researchInfrastructure.id"
+                        :name="researchInfrastructure.name"
+                        :kind="researchInfrastructure.kind"
+                        :can-edit="canEdit"
+                    />
                     <landing-section-card
                         :title="$t('fileItemsLabel')"
                         :count="researchInfrastructure?.files?.length ?? 0"
@@ -314,6 +321,7 @@ import ResearchInfrastructureUpdateForm from "@/components/researchInfrastructur
 import ResearchInfrastructureEquipmentForm from "@/components/researchInfrastructure/ResearchInfrastructureEquipmentForm.vue";
 import ResearchInfrastructureAccessForm from "@/components/researchInfrastructure/ResearchInfrastructureAccessForm.vue";
 import ResearchInfrastructureOperationalPeriodList from "@/components/researchInfrastructure/ResearchInfrastructureOperationalPeriodList.vue";
+import ResearchInfrastructureRelationList from "@/components/researchInfrastructure/ResearchInfrastructureRelationList.vue";
 import AttachmentList from "@/components/core/AttachmentList.vue";
 import DocumentFileSubmissionModal from "@/components/documentFile/DocumentFileSubmissionModal.vue";
 import { useUploadStore } from "@/stores/uploadStore";
