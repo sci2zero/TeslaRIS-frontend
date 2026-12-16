@@ -310,8 +310,14 @@ const contributionPeriod = (item: PersonResearchInfrastructureContribution) => {
     return `${item.dateFrom ? localiseDate(item.dateFrom) : "…"} – ${item.dateTo ? localiseDate(item.dateTo) : "…"}`;
 };
 
-const affiliation = (item: PersonResearchInfrastructureContribution) =>
-    returnCurrentLocaleContent(item.displayAffiliationStatement);
+const affiliation = (item: PersonResearchInfrastructureContribution) => {
+    const institutionNames = (item.displayInstitutionNames ?? [])
+        .map(institutionName => returnCurrentLocaleContent(institutionName))
+        .filter(institutionName => institutionName);
+
+    return institutionNames.length > 0 ?
+        institutionNames.join("; ") : returnCurrentLocaleContent(item.displayAffiliationStatement);
+};
 
 const { tableOptions, pagedItems, updateTableOptions } = useLocalTable(
     contributions, i18n.locale,
