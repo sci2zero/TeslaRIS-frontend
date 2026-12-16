@@ -148,3 +148,23 @@ export interface ResearchInfrastructureRelationResponse {
     relationDescription: MultilingualContent[];
     proofs: DocumentFileResponse[];
 }
+
+export enum ResearchInfrastructureDocumentType {
+    USED_IN_RESEARCH = "USED_IN_RESEARCH",
+    GENERATED = "GENERATED",
+    DESCRIBED_IN = "DESCRIBED_IN"
+}
+
+export interface ResearchInfrastructureDocumentRequest {
+    documentId: number;
+    relationType: ResearchInfrastructureDocumentType;
+    relationDescription: MultilingualContent[];
+}
+
+export interface ResearchInfrastructureDocumentResponse extends ResearchInfrastructureDocumentRequest {
+    id: number;
+    documentTitleSr?: string;
+    documentTitleOther?: string;
+    documentType?: string;
+    proofs: DocumentFileResponse[];
+}

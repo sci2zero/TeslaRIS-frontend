@@ -747,6 +747,8 @@ export default {
     addResearchInfrastructureRelationLabel: "Dodaj relaciju",
     createNewResearchInfrastructureRelationLabel: "Dodaj relaciju",
     updateResearchInfrastructureRelationLabel: "Izmeni relaciju",
+    createNewResearchInfrastructureDocumentLabel: "Dodaj dokument",
+    updateResearchInfrastructureDocumentLabel: "Izmeni vezu sa dokumentom",
     addOperationalPeriodLabel: "Dodaj period",
     createNewResearchInfrastructureOperationalPeriodLabel: "Dodaj period",
     updateResearchInfrastructureOperationalPeriodLabel: "Izmeni period",

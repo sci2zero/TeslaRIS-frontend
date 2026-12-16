@@ -249,6 +249,14 @@
                 </landing-section-card>
             </v-tabs-window-item>
 
+            <v-tabs-window-item value="documents">
+                <research-infrastructure-documents-table-component
+                    v-if="researchInfrastructure"
+                    :research-infrastructure-id="researchInfrastructure.id"
+                    :can-edit="canEdit"
+                />
+            </v-tabs-window-item>
+
             <v-tabs-window-item value="operationalHistory">
                 <research-infrastructure-operational-period-list
                     v-if="researchInfrastructure"
@@ -321,6 +329,7 @@ import ResearchInfrastructureUpdateForm from "@/components/researchInfrastructur
 import ResearchInfrastructureEquipmentForm from "@/components/researchInfrastructure/ResearchInfrastructureEquipmentForm.vue";
 import ResearchInfrastructureAccessForm from "@/components/researchInfrastructure/ResearchInfrastructureAccessForm.vue";
 import ResearchInfrastructureOperationalPeriodList from "@/components/researchInfrastructure/ResearchInfrastructureOperationalPeriodList.vue";
+import ResearchInfrastructureDocumentsTableComponent from "@/components/researchInfrastructure/ResearchInfrastructureDocumentsTableComponent.vue";
 import ResearchInfrastructureRelationList from "@/components/researchInfrastructure/ResearchInfrastructureRelationList.vue";
 import AttachmentList from "@/components/core/AttachmentList.vue";
 import DocumentFileSubmissionModal from "@/components/documentFile/DocumentFileSubmissionModal.vue";
@@ -404,8 +413,7 @@ const operationalHistoryLabel = computed(() =>
 const emptyTabs = computed(() => [
     { value: "persons", title: i18n.t("personsLabel"), icon: "mdi-account-multiple-outline" },
     { value: "organisationUnits", title: i18n.t("organisationUnitsLabel"), icon: "mdi-domain" },
-    { value: "projects", title: i18n.t("projectsLabel"), icon: "mdi-folder-outline" },
-    { value: "documents", title: i18n.t("documentsLabel"), icon: "mdi-file-document-outline" }
+    { value: "projects", title: i18n.t("projectsLabel"), icon: "mdi-folder-outline" }
 ]);
 
 onMounted(() => {

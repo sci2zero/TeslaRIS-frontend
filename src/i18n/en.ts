@@ -746,6 +746,8 @@ export default {
     addResearchInfrastructureRelationLabel: "Add relation",
     createNewResearchInfrastructureRelationLabel: "Add relation",
     updateResearchInfrastructureRelationLabel: "Update relation",
+    createNewResearchInfrastructureDocumentLabel: "Add document",
+    updateResearchInfrastructureDocumentLabel: "Update document link",
     addOperationalPeriodLabel: "Add period",
     createNewResearchInfrastructureOperationalPeriodLabel: "Add period",
     updateResearchInfrastructureOperationalPeriodLabel: "Update period",
