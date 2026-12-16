@@ -15,14 +15,16 @@
             @update:search="searchTypes($event)"
             @update:model-value="sendContentToParent"
         />
-        <v-btn
+        <ui-button
             v-if="allowManualClearing && hasSelection"
+            variant="ghost"
+            size="icon"
             class="mt-[1.31rem] shrink-0"
-            icon
+            :aria-label="$t('clearLabel')"
             @click="clearInput"
         >
-            <v-icon>mdi-delete</v-icon>
-        </v-btn>
+            <span class="mdi mdi-delete text-xl" aria-hidden="true" />
+        </ui-button>
     </div>
 </template>
 
@@ -30,6 +32,7 @@
 import { ref, watch, onMounted, computed } from 'vue';
 import lodash from "lodash";
 import UiInput from '@/components/ui/input/Input.vue';
+import { UiButton } from '@/components/ui/button';
 import ResearchInfrastructureTypeService from '@/services/ResearchInfrastructureTypeService';
 import type { ResearchInfrastructureKind, ResearchInfrastructureTypeResponse } from '@/models/ResearchInfrastructureModel';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';

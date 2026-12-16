@@ -14,15 +14,14 @@
                 @create="addPeriod"
             >
                 <template #activator="{ props: activatorProps }">
-                    <v-btn
+                    <ui-button
                         v-bind="activatorProps"
-                        variant="outlined"
-                        size="small"
-                        class="text-none"
-                        prepend-icon="mdi-plus"
+                        variant="outline"
+                        size="sm"
                     >
+                        <span class="mdi mdi-plus" aria-hidden="true" />
                         {{ $t("addOperationalPeriodLabel") }}
-                    </v-btn>
+                    </ui-button>
                 </template>
             </generic-crud-modal>
         </template>
@@ -52,11 +51,15 @@
                         <template #activator="{ props: activatorProps }">
                             <v-menu location="bottom end">
                                 <template #activator="{ props: menuProps }">
-                                    <v-btn
+                                    <ui-button
                                         v-bind="menuProps"
-                                        icon="mdi-dots-horizontal" variant="text" size="small"
-                                        class="shrink-0 text-slate-500"
-                                        :aria-label="$t('moreActionsLabel')" />
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        class="shrink-0"
+                                        :aria-label="$t('moreActionsLabel')"
+                                    >
+                                        <span class="mdi mdi-dots-horizontal text-lg" aria-hidden="true" />
+                                    </ui-button>
                                 </template>
                                 <v-list class="min-w-48 rounded-lg border border-slate-200 py-1" density="compact">
                                     <v-list-item
@@ -97,6 +100,7 @@ import GenericCrudModal from '@/components/core/GenericCrudModal.vue';
 import PersistentQuestionDialog from '@/components/core/comparators/PersistentQuestionDialog.vue';
 import Toast from '@/components/core/Toast.vue';
 import ResearchInfrastructureOperationalPeriodForm from './ResearchInfrastructureOperationalPeriodForm.vue';
+import { UiButton } from '@/components/ui/button';
 import ResearchInfrastructureService from '@/services/ResearchInfrastructureService';
 import { getErrorMessageForErrorKey } from '@/i18n';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';

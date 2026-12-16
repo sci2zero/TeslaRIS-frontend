@@ -46,9 +46,12 @@
                 @create="createNewType"
             >
                 <template #activator="{ props: activatorProps }">
-                    <v-btn v-bind="activatorProps" prepend-icon="mdi-plus" color="primary">
+                    <ui-button
+                        v-bind="activatorProps"
+                    >
+                        <span class="mdi mdi-plus" aria-hidden="true" />
                         {{ $t("addResearchInfrastructureTypeLabel") }}
-                    </v-btn>
+                    </ui-button>
                 </template>
             </generic-crud-modal>
         </template>
@@ -142,6 +145,7 @@ import ResponsiveDataTable from '@/components/core/ResponsiveDataTable.vue';
 import EntityRowIdentity from '@/components/core/EntityRowIdentity.vue';
 import PersistentQuestionDialog from '../core/comparators/PersistentQuestionDialog.vue';
 import ResearchInfrastructureTypeForm from './ResearchInfrastructureTypeForm.vue';
+import { UiButton } from '@/components/ui/button';
 
 const props = defineProps<{
     types: ResearchInfrastructureTypeResponse[];

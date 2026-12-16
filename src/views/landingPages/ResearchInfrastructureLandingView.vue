@@ -112,15 +112,14 @@
                                 @update="applyUpdate"
                             >
                                 <template #activator="{ props: activatorProps }">
-                                    <v-btn
+                                    <ui-button
                                         v-bind="activatorProps"
-                                        variant="outlined"
-                                        size="small"
-                                        class="text-none"
-                                        prepend-icon="mdi-pencil-outline"
+                                        variant="outline"
+                                        size="sm"
                                     >
+                                        <span class="mdi mdi-pencil-outline" aria-hidden="true" />
                                         {{ $t("editActionLabel") }}
-                                    </v-btn>
+                                    </ui-button>
                                 </template>
                             </generic-crud-modal>
                         </template>
@@ -172,15 +171,14 @@
                                 @update="applyUpdate"
                             >
                                 <template #activator="{ props: activatorProps }">
-                                    <v-btn
+                                    <ui-button
                                         v-bind="activatorProps"
-                                        variant="outlined"
-                                        size="small"
-                                        class="text-none"
-                                        prepend-icon="mdi-pencil-outline"
+                                        variant="outline"
+                                        size="sm"
                                     >
+                                        <span class="mdi mdi-pencil-outline" aria-hidden="true" />
                                         {{ $t("editActionLabel") }}
-                                    </v-btn>
+                                    </ui-button>
                                 </template>
                             </generic-crud-modal>
                         </template>
@@ -207,15 +205,14 @@
                                 @create="addFile"
                             >
                                 <template #activator="{ props: activatorProps }">
-                                    <v-btn
+                                    <ui-button
                                         v-bind="activatorProps"
-                                        variant="outlined"
-                                        size="small"
-                                        class="text-none"
-                                        prepend-icon="mdi-upload"
+                                        variant="outline"
+                                        size="sm"
                                     >
+                                        <span class="mdi mdi-upload" aria-hidden="true" />
                                         {{ $t("addDocumentFileLabel") }}
-                                    </v-btn>
+                                    </ui-button>
                                 </template>
                             </document-file-submission-modal>
                         </template>
@@ -342,6 +339,7 @@ import LandingDetailField from "@/components/landing/LandingDetailField.vue";
 import LandingSectionCard from "@/components/landing/LandingSectionCard.vue";
 import LandingAdditionalInfoTab from "@/components/landing/LandingAdditionalInfoTab.vue";
 import LandingResearchAreasSection from "@/components/landing/LandingResearchAreasSection.vue";
+import { UiButton } from "@/components/ui/button";
 import ResearchInfrastructureService from "@/services/ResearchInfrastructureService";
 import ResearchAreaService from "@/services/ResearchAreaService";
 import { getErrorMessageForErrorKey } from "@/i18n";

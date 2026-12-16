@@ -22,9 +22,12 @@
                 />
             </template>
             <template v-if="isAdmin" #actions>
-                <v-btn prepend-icon="mdi-plus" color="primary" @click="addResearchInfrastructure">
+                <ui-button
+                    @click="addResearchInfrastructure"
+                >
+                    <span class="mdi mdi-plus" aria-hidden="true" />
                     {{ $t("addResearchInfrastructureLabel") }}
-                </v-btn>
+                </ui-button>
             </template>
             <template #kind-filter-menu>
                 <research-infrastructure-kind-filter v-model="selectedKinds" />
@@ -43,6 +46,7 @@ import TabContentLoader from '@/components/core/TabContentLoader.vue';
 import ResearchInfrastructureTableComponent from '@/components/researchInfrastructure/ResearchInfrastructureTableComponent.vue';
 import ResearchInfrastructureService from '@/services/ResearchInfrastructureService';
 import ResearchInfrastructureKindFilter from '@/components/researchInfrastructure/ResearchInfrastructureKindFilter.vue';
+import { UiButton } from '@/components/ui/button';
 import type { ResearchInfrastructureIndex, ResearchInfrastructureKind } from '@/models/ResearchInfrastructureModel';
 import { useUserRole } from '@/composables/useUserRole';
 

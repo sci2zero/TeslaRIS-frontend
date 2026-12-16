@@ -12,15 +12,14 @@
                 @create="addDocument"
             >
                 <template #activator="{ props: activatorProps }">
-                    <v-btn
+                    <ui-button
                         v-bind="activatorProps"
-                        variant="outlined"
-                        size="small"
-                        class="text-none"
-                        prepend-icon="mdi-file-plus"
+                        variant="outline"
+                        size="sm"
                     >
+                        <span class="mdi mdi-file-plus" aria-hidden="true" />
                         {{ $t("addDocumentLabel") }}
-                    </v-btn>
+                    </ui-button>
                 </template>
             </generic-crud-modal>
         </template>
@@ -76,16 +75,23 @@
                                 {{ getResearchInfrastructureDocumentTypeTitleFromValueAutoLocale(item.relationType) }}
                             </v-chip>
                             <div v-if="isDigitalRepositoryEnabled" class="mt-1 flex flex-wrap gap-1">
-                                <v-btn
-                                    class="text-none" variant="text" size="small" prepend-icon="mdi-paperclip"
-                                    @click.stop="openProofs(item)">
+                                <ui-button
+                                    variant="ghost"
+                                    size="sm"
+                                    @click.stop="openProofs(item)"
+                                >
+                                    <span class="mdi mdi-paperclip" aria-hidden="true" />
                                     {{ proofsTitle(item) }}
-                                </v-btn>
-                                <v-btn
-                                    v-if="canEdit" class="text-none" variant="text" size="small"
-                                    prepend-icon="mdi-plus" @click.stop="startProofCreation(item)">
+                                </ui-button>
+                                <ui-button
+                                    v-if="canEdit"
+                                    variant="ghost"
+                                    size="sm"
+                                    @click.stop="startProofCreation(item)"
+                                >
+                                    <span class="mdi mdi-plus" aria-hidden="true" />
                                     {{ $t("addProofLabel") }}
-                                </v-btn>
+                                </ui-button>
                             </div>
                         </entity-row-identity>
                     </div>
@@ -119,11 +125,15 @@
                     <td v-if="isDigitalRepositoryEnabled" class="text-right">
                         <v-menu location="bottom end">
                             <template #activator="{ props: menuProps }">
-                                <v-btn
+                                <ui-button
                                     v-bind="menuProps"
-                                    icon="mdi-dots-horizontal" variant="text" size="small"
-                                    class="text-slate-500"
-                                    :aria-label="$t('moreActionsLabel')" />
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    class="shrink-0"
+                                    :aria-label="$t('moreActionsLabel')"
+                                >
+                                    <span class="mdi mdi-dots-horizontal text-lg" aria-hidden="true" />
+                                </ui-button>
                             </template>
                             <v-list class="min-w-48 rounded-lg border border-slate-200 py-1" density="compact">
                                 <v-list-item
