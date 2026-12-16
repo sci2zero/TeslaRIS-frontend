@@ -76,18 +76,17 @@
 
             <template #footer>
                 <div class="flex justify-end gap-2 px-5 py-4">
-                    <v-btn
-                        color="blue darken-1"
+                    <UiButton
+                        variant="outline"
                         @click="dialog = false">
                         {{ $t("closeLabel") }}
-                    </v-btn>
-                    <v-btn
+                    </UiButton>
+                    <UiButton
                         v-if="!disableSubmission"
-                        color="blue darken-1"
                         :disabled="!formRef?.isFormValid"
                         @click="formRef?.submit(true)">
                         {{ $t("saveLabel") }}
-                    </v-btn>
+                    </UiButton>
                 </div>
             </template>
         </scrollable-dialog>

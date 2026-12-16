@@ -54,12 +54,12 @@
 
             <template #footer>
                 <div class="flex justify-end gap-2 px-5 py-4">
-                    <v-btn color="blue darken-1" @click="dialog = false">
+                    <ui-button variant="outline" @click="dialog = false">
                         {{ $t("closeLabel") }}
-                    </v-btn>
-                    <v-btn color="blue darken-1" :disabled="!submissionFormRef?.isFormValid" @click="submissionFormRef?.addDocumentFile()">
+                    </ui-button>
+                    <ui-button :disabled="!submissionFormRef?.isFormValid" @click="submissionFormRef?.addDocumentFile()">
                         {{ $t("saveLabel") }}
-                    </v-btn>
+                    </ui-button>
                 </div>
             </template>
         </scrollable-dialog>
