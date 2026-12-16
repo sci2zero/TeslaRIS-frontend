@@ -748,6 +748,8 @@ export default {
     updateResearchInfrastructureRelationLabel: "Update relation",
     createNewResearchInfrastructureDocumentLabel: "Add document",
     updateResearchInfrastructureDocumentLabel: "Update document link",
+    createNewPersonResearchInfrastructureContributionLabel: "Add person",
+    updatePersonResearchInfrastructureContributionLabel: "Update person role",
     addOperationalPeriodLabel: "Add period",
     createNewResearchInfrastructureOperationalPeriodLabel: "Add period",
     updateResearchInfrastructureOperationalPeriodLabel: "Update period",
