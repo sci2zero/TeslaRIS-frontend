@@ -754,6 +754,7 @@ export default {
     updateResearchInfrastructureOperationalPeriodLabel: "Izmeni period",
     researchInfrastructureOperationalStatusNotAllowedMessage: "Ovaj status nije dozvoljen za vrstu istraživačke infrastrukture.",
     researchInfrastructureOperationalPeriodEndBeforeStartMessage: "Datum završetka ne može biti pre datuma početka.",
+    contributionPeriodLabel: "Period",
     researchInfrastructureContributorMissingMessage: "Morate izabrati osobu iz sistema ili upisati ime spoljnog saradnika.",
     researchInfrastructureKindIncompatibleWithOperationalPeriodsMessage: "Vrsta ne može da se promeni, jer neki operativni periodi imaju status koji nova vrsta ne dozvoljava.",
     researchInfrastructureRelationSelfLinkMessage: "Istraživačka infrastruktura ne može biti povezana sama sa sobom.",
