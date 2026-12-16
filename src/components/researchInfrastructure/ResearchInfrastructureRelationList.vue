@@ -80,6 +80,14 @@
                 <p v-if="returnCurrentLocaleContent(relation.relationDescription)" class="mt-2 break-words text-sm text-slate-600">
                     {{ returnCurrentLocaleContent(relation.relationDescription) }}
                 </p>
+                <attachment-list
+                    v-if="isDigitalRepositoryEnabled"
+                    class="mt-3" is-proof
+                    :attachments="relation.proofs"
+                    :can-edit="canEdit && !relation.incoming"
+                    @create="addProof(relation, $event)"
+                    @update="updateProof(relation, $event)"
+                    @delete="deleteProof(relation, $event)" />
             </div>
         </div>
 
@@ -100,15 +108,19 @@ import LandingSectionCard from '@/components/landing/LandingSectionCard.vue';
 import GenericCrudModal from '@/components/core/GenericCrudModal.vue';
 import PersistentQuestionDialog from '@/components/core/comparators/PersistentQuestionDialog.vue';
 import Toast from '@/components/core/Toast.vue';
+import AttachmentList from '@/components/core/AttachmentList.vue';
 import LocalizedLink from '@/components/localization/LocalizedLink.vue';
 import ResearchInfrastructureRelationForm from './ResearchInfrastructureRelationForm.vue';
 import ResearchInfrastructureService from '@/services/ResearchInfrastructureService';
 import { useFlexibleInterval } from '@/composables/useFlexibleInterval';
+import { useCrisContextInformation } from '@/composables/useCrisContextInformation';
+import { useUploadStore } from '@/stores/uploadStore';
 import { getErrorMessageForErrorKey } from '@/i18n';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
 import { getResearchInfrastructureRelationTypeTitleFromValueAutoLocale } from '@/i18n/researchInfrastructureRelationType';
 import type { ResearchInfrastructureKind, ResearchInfrastructureRelationRequest, ResearchInfrastructureRelationResponse } from '@/models/ResearchInfrastructureModel';
 import type { MultilingualContent } from '@/models/Common';
+import type { DocumentFile } from '@/models/DocumentFileModel';
 
 const props = defineProps<{
     researchInfrastructureId: number;
@@ -119,6 +131,8 @@ const props = defineProps<{
 
 const i18n = useI18n();
 const { formatInterval } = useFlexibleInterval();
+const { isDigitalRepositoryEnabled } = useCrisContextInformation();
+const uploadStore = useUploadStore();
 
 const relations = ref<ResearchInfrastructureRelationResponse[]>([]);
 const relationToDelete = ref<ResearchInfrastructureRelationResponse>();
@@ -176,6 +190,46 @@ const deleteRelation = () => {
             name: returnCurrentLocaleContent(relationToDelete.value?.relatedResearchInfrastructureName)
         }));
         fetchRelations();
+    }).catch(showError);
+};
+
+const addProof = (relation: ResearchInfrastructureRelationResponse, proof: DocumentFile) => {
+    if (uploadStore.isUploading) {
+        return;
+    }
+    uploadStore.uploadProgressRef?.startUpload(proof.file.name);
+
+    ResearchInfrastructureService.addRelationProof(props.researchInfrastructureId, relation.id, proof).then(response => {
+        relation.proofs.push(response.data);
+        uploadStore.uploadProgressRef?.updateProgress(100);
+    }).catch(() => {
+        uploadStore.uploadProgressRef?.cancelUpload(true);
+    });
+};
+
+const updateProof = (relation: ResearchInfrastructureRelationResponse, proof: DocumentFile) => {
+    if (uploadStore.isUploading) {
+        return;
+    }
+
+    const hasNewFile = (proof.file?.size ?? 0) > 0;
+    if (hasNewFile) {
+        uploadStore.uploadProgressRef?.startUpload(proof.file.name);
+    }
+
+    ResearchInfrastructureService.updateRelationProof(props.researchInfrastructureId, relation.id, proof).then(response => {
+        relation.proofs = relation.proofs.map(existing => existing.id === proof.id ? response.data : existing);
+        if (hasNewFile) {
+            uploadStore.uploadProgressRef?.updateProgress(100);
+        }
+    }).catch(() => {
+        uploadStore.uploadProgressRef?.cancelUpload(true);
+    });
+};
+
+const deleteProof = (relation: ResearchInfrastructureRelationResponse, proofId: number) => {
+    ResearchInfrastructureService.deleteRelationProof(props.researchInfrastructureId, relation.id, proofId).then(() => {
+        relation.proofs = relation.proofs.filter(proof => proof.id !== proofId);
     }).catch(showError);
 };
 </script>

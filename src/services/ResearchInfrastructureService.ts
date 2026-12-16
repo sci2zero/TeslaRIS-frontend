@@ -90,6 +90,26 @@ export class ResearchInfrastructureService extends BaseService {
   async deleteRelation(researchInfrastructureId: number, relationId: number): Promise<AxiosResponse<void>> {
     return super.sendRequest(axios.delete, `research-infrastructure/${researchInfrastructureId}/relation/${relationId}`);
   }
+
+  async addRelationProof(researchInfrastructureId: number, relationId: number, proof: any): Promise<AxiosResponse<DocumentFileResponse>> {
+    proof.accessRights = getNameFromOrdinal(AccessRights, proof.accessRights);
+    proof.resourceType = getNameFromOrdinal(ResourceType, proof.resourceType);
+    return super.sendMultipartFormDataRequest(axios.patch, `research-infrastructure/${researchInfrastructureId}/relation/${relationId}`, proof, ResearchInfrastructureService.idempotencyKey);
+  }
+
+  async updateRelationProof(researchInfrastructureId: number, relationId: number, proof: any): Promise<AxiosResponse<DocumentFileResponse>> {
+    if (typeof proof.accessRights === "number") {
+      proof.accessRights = getNameFromOrdinal(AccessRights, proof.accessRights);
+    }
+    if (typeof proof.resourceType === "number") {
+      proof.resourceType = getNameFromOrdinal(ResourceType, proof.resourceType);
+    }
+    return super.sendMultipartFormDataRequest(axios.patch, `research-infrastructure/${researchInfrastructureId}/relation/${relationId}/update-proof`, proof, ResearchInfrastructureService.idempotencyKey);
+  }
+
+  async deleteRelationProof(researchInfrastructureId: number, relationId: number, proofId: number): Promise<AxiosResponse<void>> {
+    return super.sendRequest(axios.delete, `research-infrastructure/${researchInfrastructureId}/relation/${relationId}/${proofId}`);
+  }
 }
 
 export default new ResearchInfrastructureService();

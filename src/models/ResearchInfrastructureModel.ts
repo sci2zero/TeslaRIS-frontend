@@ -146,4 +146,5 @@ export interface ResearchInfrastructureRelationResponse {
     dateFrom?: FlexibleDate;
     dateTo?: FlexibleDate;
     relationDescription: MultilingualContent[];
+    proofs: DocumentFileResponse[];
 }
