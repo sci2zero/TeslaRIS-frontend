@@ -105,3 +105,45 @@ export interface ResearchInfrastructureOperationalPeriod {
     dateTo?: FlexibleDate;
     description: MultilingualContent[];
 }
+
+export enum ResearchInfrastructureRelationType {
+    PART_OF = "PART_OF",
+    USED_TO_PROVIDE = "USED_TO_PROVIDE",
+    PROVIDES_ACCESS_TO = "PROVIDES_ACCESS_TO",
+    REPLACES = "REPLACES",
+    RELATED_TO = "RELATED_TO"
+}
+
+// Same rule as ResearchInfrastructureRelationType.allows on the backend.
+export const isRelationAllowed = (
+    type: ResearchInfrastructureRelationType, source: ResearchInfrastructureKind, target: ResearchInfrastructureKind
+): boolean => {
+    switch (type) {
+        case ResearchInfrastructureRelationType.USED_TO_PROVIDE:
+            return source !== ResearchInfrastructureKind.SERVICE && target === ResearchInfrastructureKind.SERVICE;
+        case ResearchInfrastructureRelationType.PROVIDES_ACCESS_TO:
+            return source === ResearchInfrastructureKind.SERVICE;
+        default:
+            return true;
+    }
+};
+
+export interface ResearchInfrastructureRelationRequest {
+    relationType: ResearchInfrastructureRelationType;
+    targetResearchInfrastructureId: number;
+    dateFrom?: FlexibleDate;
+    dateTo?: FlexibleDate;
+    relationDescription: MultilingualContent[];
+}
+
+export interface ResearchInfrastructureRelationResponse {
+    id: number;
+    relationType: ResearchInfrastructureRelationType;
+    incoming: boolean;
+    relatedResearchInfrastructureId: number;
+    relatedResearchInfrastructureName: MultilingualContent[];
+    relatedResearchInfrastructureKind: ResearchInfrastructureKind;
+    dateFrom?: FlexibleDate;
+    dateTo?: FlexibleDate;
+    relationDescription: MultilingualContent[];
+}

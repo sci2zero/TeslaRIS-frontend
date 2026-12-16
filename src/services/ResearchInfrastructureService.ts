@@ -1,7 +1,7 @@
 import type { AxiosResponse } from "axios";
 import { BaseService } from "./BaseService";
 import axios from "axios";
-import type { ResearchInfrastructureIndex, ResearchInfrastructureKind, ResearchInfrastructureOperationalPeriod, ResearchInfrastructureRequest, ResearchInfrastructureResponse } from "@/models/ResearchInfrastructureModel";
+import type { ResearchInfrastructureIndex, ResearchInfrastructureKind, ResearchInfrastructureOperationalPeriod, ResearchInfrastructureRelationRequest, ResearchInfrastructureRelationResponse, ResearchInfrastructureRequest, ResearchInfrastructureResponse } from "@/models/ResearchInfrastructureModel";
 import type { Page } from "@/models/Common";
 import { AccessRights, type DocumentFileResponse, ResourceType } from "@/models/DocumentFileModel";
 import { getNameFromOrdinal } from "@/utils/EnumUtil";
@@ -73,6 +73,22 @@ export class ResearchInfrastructureService extends BaseService {
 
   async deleteOperationalPeriod(researchInfrastructureId: number, periodId: number): Promise<AxiosResponse<void>> {
     return super.sendRequest(axios.delete, `research-infrastructure/${researchInfrastructureId}/operational-period/${periodId}`);
+  }
+
+  async readRelations(researchInfrastructureId: number): Promise<AxiosResponse<ResearchInfrastructureRelationResponse[]>> {
+    return super.sendRequest(axios.get, `research-infrastructure/${researchInfrastructureId}/relation`);
+  }
+
+  async addRelation(researchInfrastructureId: number, body: ResearchInfrastructureRelationRequest): Promise<AxiosResponse<ResearchInfrastructureRelationResponse>> {
+    return super.sendRequest(axios.post, `research-infrastructure/${researchInfrastructureId}/relation`, body, ResearchInfrastructureService.idempotencyKey);
+  }
+
+  async updateRelation(researchInfrastructureId: number, relationId: number, body: ResearchInfrastructureRelationRequest): Promise<AxiosResponse<void>> {
+    return super.sendRequest(axios.put, `research-infrastructure/${researchInfrastructureId}/relation/${relationId}`, body);
+  }
+
+  async deleteRelation(researchInfrastructureId: number, relationId: number): Promise<AxiosResponse<void>> {
+    return super.sendRequest(axios.delete, `research-infrastructure/${researchInfrastructureId}/relation/${relationId}`);
   }
 }
 
