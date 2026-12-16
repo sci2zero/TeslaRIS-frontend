@@ -287,7 +287,7 @@ export default defineComponent(
             const currencyListLabel = computed(() => i18n.t("currencyListLabel"));
             const researchAreaListLabel = computed(() => i18n.t("researchAreaListLabel"));
             const researchInfrastructureTypeListLabel = computed(() => i18n.t("researchInfrastructureTypeListLabel"));
-            const addResearchInfrastructureLabel = computed(() => i18n.t("addResearchInfrastructureLabel"));
+            const researchInfrastructureListLabel = computed(() => i18n.t("researchInfrastructureListLabel"));
             const assessmentLabel = computed(() => i18n.t("assessmentLabel"));
             const indicatorPageLabel = computed(() => i18n.t("indicatorListLabel"));
             const assessmentRulebookPageLabel = computed(() => i18n.t("assessmentRulebookPageLabel"));
@@ -373,7 +373,6 @@ export default defineComponent(
                 { title: currencyListLabel, type:'icon-link', pathName: "currencies", condition: computed(() => (isAdmin.value))},
                 { title: researchAreaListLabel, type:'icon-link', pathName: "research-areas", condition: computed(() => (isAdmin.value))},
                 { title: researchInfrastructureTypeListLabel, type:'icon-link', pathName: "research-infrastructure-types", condition: computed(() => (isAdmin.value))},
-                { title: addResearchInfrastructureLabel, type:'icon-link', pathName: "submit-research-infrastructure", condition: computed(() => (isAdmin.value))},
                 { title: deduplicateLabel, type: 'icon-link', pathName: 'deduplication', condition: computed(() => loginStore.userLoggedIn && isAdmin.value) },
                 { title: brandingLabel, type:'icon-link', pathName: "branding", condition: computed(() => (isAdmin.value))},
                 { title: apiKeyManagementLabel, type:'icon-link', pathName: "api-key-management", condition: computed(() => (isAdmin.value))},
@@ -411,6 +410,7 @@ export default defineComponent(
                 { title: personListLabel, type:'icon-link', pathName: 'persons', condition: computed(() => !isHeadOfLibrary.value && !isInstitutionalLibrarian.value && !isPromotionRegistryAdministrator.value) },
                 { title: ouListLabel, type:'icon-link', pathName: 'organisation-units', condition: computed(() => !isHeadOfLibrary.value && !isInstitutionalLibrarian.value && !isPromotionRegistryAdministrator.value) },
                 { title: scientificResultsListLabel, type:'icon-link', pathName: 'scientific-results', condition: computed(() => !isHeadOfLibrary.value && !isInstitutionalLibrarian.value && !isPromotionRegistryAdministrator.value) },
+                { title: researchInfrastructureListLabel, type:'icon-link', pathName: 'research-infrastructure' },
                 { title: thesesLabel, type:'icon-link', pathName: 'scientific-results', condition: computed(() => loginStore.userLoggedIn && (isHeadOfLibrary.value || isInstitutionalLibrarian.value)) },
                 { title: publicReviewDissertationsLabel, type:'icon-link', pathName: 'thesis-library/public-dissertations', condition: computed(() => loginStore.userLoggedIn && (isHeadOfLibrary.value || isInstitutionalLibrarian.value)) },
                 { title: simpleSearchLabel, type: 'icon-link', pathName: 'advanced-search', condition: computed(() => !isHeadOfLibrary.value && !isInstitutionalLibrarian.value && !isPromotionRegistryAdministrator.value) },

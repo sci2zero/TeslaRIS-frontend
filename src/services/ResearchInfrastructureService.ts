@@ -1,7 +1,8 @@
 import type { AxiosResponse } from "axios";
 import { BaseService } from "./BaseService";
 import axios from "axios";
-import type { ResearchInfrastructureRequest, ResearchInfrastructureResponse } from "@/models/ResearchInfrastructureModel";
+import type { ResearchInfrastructureIndex, ResearchInfrastructureKind, ResearchInfrastructureOperationalPeriod, ResearchInfrastructureRequest, ResearchInfrastructureResponse } from "@/models/ResearchInfrastructureModel";
+import type { Page } from "@/models/Common";
 import { AccessRights, type DocumentFileResponse, ResourceType } from "@/models/DocumentFileModel";
 import { getNameFromOrdinal } from "@/utils/EnumUtil";
 
@@ -9,6 +10,14 @@ import { getNameFromOrdinal } from "@/utils/EnumUtil";
 export class ResearchInfrastructureService extends BaseService {
 
   private static idempotencyKey: string = super.generateIdempotencyKey();
+
+  async searchResearchInfrastructures(tokens: string, kinds: ResearchInfrastructureKind[] = []): Promise<AxiosResponse<Page<ResearchInfrastructureIndex>>> {
+    let url = `research-infrastructure/simple-search?${tokens}`;
+    kinds.forEach(kind => {
+      url += `&kinds=${kind}`;
+    });
+    return super.sendRequest(axios.get, url);
+  }
 
   async readResearchInfrastructure(researchInfrastructureId: number): Promise<AxiosResponse<ResearchInfrastructureResponse>> {
     return super.sendRequest(axios.get, `research-infrastructure/${researchInfrastructureId}`);
@@ -48,6 +57,22 @@ export class ResearchInfrastructureService extends BaseService {
 
   async deleteFile(researchInfrastructureId: number, documentFileId: number): Promise<AxiosResponse<void>> {
     return super.sendRequest(axios.delete, `research-infrastructure/${researchInfrastructureId}/${documentFileId}`);
+  }
+
+  async readOperationalPeriods(researchInfrastructureId: number): Promise<AxiosResponse<ResearchInfrastructureOperationalPeriod[]>> {
+    return super.sendRequest(axios.get, `research-infrastructure/${researchInfrastructureId}/operational-period`);
+  }
+
+  async addOperationalPeriod(researchInfrastructureId: number, body: ResearchInfrastructureOperationalPeriod): Promise<AxiosResponse<ResearchInfrastructureOperationalPeriod>> {
+    return super.sendRequest(axios.post, `research-infrastructure/${researchInfrastructureId}/operational-period`, body, ResearchInfrastructureService.idempotencyKey);
+  }
+
+  async updateOperationalPeriod(researchInfrastructureId: number, periodId: number, body: ResearchInfrastructureOperationalPeriod): Promise<AxiosResponse<void>> {
+    return super.sendRequest(axios.put, `research-infrastructure/${researchInfrastructureId}/operational-period/${periodId}`, body);
+  }
+
+  async deleteOperationalPeriod(researchInfrastructureId: number, periodId: number): Promise<AxiosResponse<void>> {
+    return super.sendRequest(axios.delete, `research-infrastructure/${researchInfrastructureId}/operational-period/${periodId}`);
   }
 }
 

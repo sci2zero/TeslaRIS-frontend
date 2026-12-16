@@ -17,7 +17,8 @@ export const entityTypeSr = [
     { title: "Projekti", value: EntityType.PROJECT },
     { title: "Prijave na finansiranja", value: EntityType.FUNDING_APPLICATION },
     { title: "Finansiranja", value: EntityType.FUNDING },
-    { title: "Vrednovanja kvaliteta podataka", value: EntityType.QUALITY_ASSESSMENT }
+    { title: "Vrednovanja kvaliteta podataka", value: EntityType.QUALITY_ASSESSMENT },
+    { title: "Istraživačka infrastruktura", value: EntityType.RESEARCH_INFRASTRUCTURE }
 ];
 
 export const entityTypeEn = [
@@ -35,7 +36,8 @@ export const entityTypeEn = [
     { title: "Projects", value: EntityType.PROJECT },
     { title: "Funding applications", value: EntityType.FUNDING_APPLICATION },
     { title: "Fundings", value: EntityType.FUNDING },
-    { title: "Data quality assessments", value: EntityType.QUALITY_ASSESSMENT }
+    { title: "Data quality assessments", value: EntityType.QUALITY_ASSESSMENT },
+    { title: "Research infrastructures", value: EntityType.RESEARCH_INFRASTRUCTURE }
 ];
 
 export const getEntityTypeTitleFromValueAutoLocale = (value: EntityType) => {

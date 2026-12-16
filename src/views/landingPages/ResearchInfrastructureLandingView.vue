@@ -242,6 +242,16 @@
                 </landing-section-card>
             </v-tabs-window-item>
 
+            <v-tabs-window-item value="operationalHistory">
+                <research-infrastructure-operational-period-list
+                    v-if="researchInfrastructure"
+                    :research-infrastructure-id="researchInfrastructure.id"
+                    :kind="researchInfrastructure.kind"
+                    :title="operationalHistoryLabel"
+                    :can-edit="canEdit"
+                />
+            </v-tabs-window-item>
+
             <v-tabs-window-item value="additionalInfo">
                 <landing-additional-info-tab
                     :keywords="researchInfrastructure?.keywords ?? []"
@@ -303,6 +313,7 @@ import GenericCrudModal from "@/components/core/GenericCrudModal.vue";
 import ResearchInfrastructureUpdateForm from "@/components/researchInfrastructure/ResearchInfrastructureUpdateForm.vue";
 import ResearchInfrastructureEquipmentForm from "@/components/researchInfrastructure/ResearchInfrastructureEquipmentForm.vue";
 import ResearchInfrastructureAccessForm from "@/components/researchInfrastructure/ResearchInfrastructureAccessForm.vue";
+import ResearchInfrastructureOperationalPeriodList from "@/components/researchInfrastructure/ResearchInfrastructureOperationalPeriodList.vue";
 import AttachmentList from "@/components/core/AttachmentList.vue";
 import DocumentFileSubmissionModal from "@/components/documentFile/DocumentFileSubmissionModal.vue";
 import { useUploadStore } from "@/stores/uploadStore";
@@ -316,6 +327,7 @@ import LandingAdditionalInfoTab from "@/components/landing/LandingAdditionalInfo
 import LandingResearchAreasSection from "@/components/landing/LandingResearchAreasSection.vue";
 import ResearchInfrastructureService from "@/services/ResearchInfrastructureService";
 import ResearchAreaService from "@/services/ResearchAreaService";
+import { getErrorMessageForErrorKey } from "@/i18n";
 import { returnCurrentLocaleContent } from "@/i18n/MultilingualContentUtil";
 import { getResearchInfrastructureKindTitleFromValueAutoLocale } from "@/i18n/researchInfrastructureKind";
 import { localiseFlexibleDate } from "@/utils/DateUtil";
@@ -381,13 +393,11 @@ const operationalHistoryLabel = computed(() =>
         i18n.t("availabilityLabel") : i18n.t("operationalHistoryLabel")
 );
 
-// Filled by their own issues: persons #241, organisation units #242, projects #243, documents #245, periods #240.
 const emptyTabs = computed(() => [
     { value: "persons", title: i18n.t("personsLabel"), icon: "mdi-account-multiple-outline" },
     { value: "organisationUnits", title: i18n.t("organisationUnitsLabel"), icon: "mdi-domain" },
     { value: "projects", title: i18n.t("projectsLabel"), icon: "mdi-folder-outline" },
-    { value: "documents", title: i18n.t("documentsLabel"), icon: "mdi-file-document-outline" },
-    { value: "operationalHistory", title: operationalHistoryLabel.value, icon: "mdi-history" }
+    { value: "documents", title: i18n.t("documentsLabel"), icon: "mdi-file-document-outline" }
 ]);
 
 onMounted(() => {
@@ -458,8 +468,8 @@ const performUpdate = () => {
         snackbarMessage.value = i18n.t("updatedSuccessMessage");
         snackbar.value = true;
         fetchResearchInfrastructure();
-    }).catch(() => {
-        snackbarMessage.value = i18n.t("genericErrorMessage");
+    }).catch(error => {
+        snackbarMessage.value = getErrorMessageForErrorKey(error.response?.data?.message);
         snackbar.value = true;
         fetchResearchInfrastructure();
     });

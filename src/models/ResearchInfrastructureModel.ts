@@ -58,3 +58,50 @@ export interface ResearchInfrastructureResponse extends ResearchInfrastructureRe
     approveStatus: ApproveStatus;
     files: DocumentFileResponse[];
 }
+
+export interface ResearchInfrastructureIndex {
+    id: string;
+    databaseId: number;
+    nameSr: string;
+    nameOther: string;
+    nameAbbreviationSr?: string;
+    nameAbbreviationOther?: string;
+    kind: ResearchInfrastructureKind;
+    typeIds: number[];
+    typeNamesSr: string;
+    typeNamesOther: string;
+    location?: string;
+}
+
+export enum ResearchInfrastructureOperationalStatus {
+    OPERATIONAL = "OPERATIONAL",
+    UNDER_MAINTENANCE = "UNDER_MAINTENANCE",
+    TEMPORARILY_UNAVAILABLE = "TEMPORARILY_UNAVAILABLE",
+    OUT_OF_SERVICE = "OUT_OF_SERVICE",
+    AVAILABLE = "AVAILABLE",
+    DISCONTINUED = "DISCONTINUED"
+}
+
+// Same rule as ResearchInfrastructureKind.allowedOperationalStatuses on the backend.
+export const allowedOperationalStatuses = (kind: ResearchInfrastructureKind): ResearchInfrastructureOperationalStatus[] =>
+    kind === ResearchInfrastructureKind.SERVICE ?
+        [
+            ResearchInfrastructureOperationalStatus.AVAILABLE,
+            ResearchInfrastructureOperationalStatus.TEMPORARILY_UNAVAILABLE,
+            ResearchInfrastructureOperationalStatus.DISCONTINUED
+        ] :
+        [
+            ResearchInfrastructureOperationalStatus.OPERATIONAL,
+            ResearchInfrastructureOperationalStatus.UNDER_MAINTENANCE,
+            ResearchInfrastructureOperationalStatus.TEMPORARILY_UNAVAILABLE,
+            ResearchInfrastructureOperationalStatus.OUT_OF_SERVICE,
+            ResearchInfrastructureOperationalStatus.DISCONTINUED
+        ];
+
+export interface ResearchInfrastructureOperationalPeriod {
+    id?: number;
+    status: ResearchInfrastructureOperationalStatus;
+    dateFrom?: FlexibleDate;
+    dateTo?: FlexibleDate;
+    description: MultilingualContent[];
+}

@@ -67,6 +67,7 @@ import SubmitFundingProgramView from "@/views/SubmitFundingProgramView.vue";
 import FundingCallListView from "@/views/FundingCallListView.vue";
 import ProjectLandingView from "@/views/landingPages/ProjectLandingView.vue";
 import ResearchInfrastructureLandingView from "@/views/landingPages/ResearchInfrastructureLandingView.vue";
+import ResearchInfrastructureListView from "@/views/ResearchInfrastructureListView.vue";
 import ProjectListView from "@/views/ProjectListView.vue";
 import NotificationsView from "@/views/NotificationsView.vue";
 import DeduplicationView from "@/views/DeduplicationView.vue";
@@ -369,6 +370,15 @@ const router = createRouter({
                     path: "research-infrastructure",
                     name: "researchInfrastructuresParent",
                     children: [
+                        {
+                            path: "",
+                            name: "researchInfrastructures",
+                            component: ResearchInfrastructureListView,
+                            meta: {
+                                authenticated: false,
+                                authorities: [],
+                            },
+                        },
                         {
                             path: ":id",
                             name: "researchInfrastructureLandingPage",
