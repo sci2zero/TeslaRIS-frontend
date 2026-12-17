@@ -1163,7 +1163,7 @@ export default {
     backupLabel: "Bekap",
     fileSectionsLabel: "Sekcije fajlova",
     backupGenerationScheduledMessage: "Generisanje bekapa je uspešno zakazano za {0}. Dobićete obaveštenje kada isti bude spreman za preuzimanje.",
-    dateRangeIssueMessage: "'Od' datum ne može biti nakon 'do' datuma.",
+    dateRangeIssueMessage: "Datum završetka ne može biti pre datuma početka.",
     backupGenerationLabel: "Generiši bekap",
     backupListLabel: "Lista bekapa",
     nogeneratedBackupsLabel: "Nema bekapa za preuzimanje.",

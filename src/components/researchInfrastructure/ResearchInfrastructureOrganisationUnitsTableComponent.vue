@@ -127,7 +127,12 @@
                         {{ contributionPeriod(item) }}
                     </td>
                     <td class="text-sm text-slate-600">
-                        {{ displayTextOrPlaceholder(contactPerson(item)) }}
+                        <localized-link v-if="item.contactPersonId" :to="'persons/' + item.contactPersonId">
+                            {{ contactPerson(item) }}
+                        </localized-link>
+                        <template v-else>
+                            {{ displayTextOrPlaceholder("") }}
+                        </template>
                     </td>
                     <td v-if="isDigitalRepositoryEnabled" class="text-right">
                         <v-menu location="bottom end">
@@ -247,6 +252,7 @@ import LandingSectionCard from '@/components/landing/LandingSectionCard.vue';
 import ResponsiveDataTable from '@/components/core/ResponsiveDataTable.vue';
 import EntityRowIdentity from '@/components/core/EntityRowIdentity.vue';
 import EntityListCard from '@/components/core/EntityListCard.vue';
+import LocalizedLink from '@/components/localization/LocalizedLink.vue';
 import GenericCrudModal from '@/components/core/GenericCrudModal.vue';
 import PersistentQuestionDialog from '@/components/core/comparators/PersistentQuestionDialog.vue';
 import Toast from '@/components/core/Toast.vue';
