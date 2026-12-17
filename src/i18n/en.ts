@@ -752,6 +752,7 @@ export default {
     updatePersonResearchInfrastructureContributionLabel: "Update person role",
     createNewOrganisationUnitResearchInfrastructureContributionLabel: "Add organisation",
     updateOrganisationUnitResearchInfrastructureContributionLabel: "Update organisation role",
+    contactPersonLabel: "Contact person",
     addOperationalPeriodLabel: "Add period",
     createNewResearchInfrastructureOperationalPeriodLabel: "Add period",
     updateResearchInfrastructureOperationalPeriodLabel: "Update period",

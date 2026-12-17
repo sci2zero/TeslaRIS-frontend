@@ -753,6 +753,7 @@ export default {
     updatePersonResearchInfrastructureContributionLabel: "Izmeni ulogu osobe",
     createNewOrganisationUnitResearchInfrastructureContributionLabel: "Dodaj organizaciju",
     updateOrganisationUnitResearchInfrastructureContributionLabel: "Izmeni ulogu organizacije",
+    contactPersonLabel: "Kontakt osoba",
     addOperationalPeriodLabel: "Dodaj period",
     createNewResearchInfrastructureOperationalPeriodLabel: "Dodaj period",
     updateResearchInfrastructureOperationalPeriodLabel: "Izmeni period",
