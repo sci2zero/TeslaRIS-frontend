@@ -214,3 +214,22 @@ export interface OrganisationUnitResearchInfrastructureContribution {
     contactPersonName?: PersonName;
     proofs?: DocumentFileResponse[];
 }
+
+export enum ProjectResearchInfrastructureType {
+    USED = "USED",
+    PROVIDED_FOR_USE = "PROVIDED_FOR_USE",
+    ACQUIRED_THROUGH_PROJECT = "ACQUIRED_THROUGH_PROJECT",
+    DEVELOPED_IN_PROJECT = "DEVELOPED_IN_PROJECT"
+}
+
+export interface ProjectResearchInfrastructure {
+    id?: number;
+    projectId: number;
+    projectName?: MultilingualContent[];
+    researchInfrastructureId?: number;
+    relationType: ProjectResearchInfrastructureType;
+    dateFrom?: FlexibleDate;
+    dateTo?: FlexibleDate;
+    relationDescription: MultilingualContent[];
+    proofs?: DocumentFileResponse[];
+}

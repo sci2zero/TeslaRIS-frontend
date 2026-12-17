@@ -1,7 +1,7 @@
 import type { AxiosResponse } from "axios";
 import { BaseService } from "./BaseService";
 import axios from "axios";
-import type { OrganisationUnitResearchInfrastructureContribution, PersonResearchInfrastructureContribution, ResearchInfrastructureDocumentRequest, ResearchInfrastructureDocumentResponse, ResearchInfrastructureIndex, ResearchInfrastructureKind, ResearchInfrastructureOperationalPeriod, ResearchInfrastructureRelationRequest, ResearchInfrastructureRelationResponse, ResearchInfrastructureRequest, ResearchInfrastructureResponse } from "@/models/ResearchInfrastructureModel";
+import type { OrganisationUnitResearchInfrastructureContribution, PersonResearchInfrastructureContribution, ProjectResearchInfrastructure, ResearchInfrastructureDocumentRequest, ResearchInfrastructureDocumentResponse, ResearchInfrastructureIndex, ResearchInfrastructureKind, ResearchInfrastructureOperationalPeriod, ResearchInfrastructureRelationRequest, ResearchInfrastructureRelationResponse, ResearchInfrastructureRequest, ResearchInfrastructureResponse } from "@/models/ResearchInfrastructureModel";
 import type { Page } from "@/models/Common";
 import { AccessRights, type DocumentFileResponse, ResourceType } from "@/models/DocumentFileModel";
 import { getNameFromOrdinal } from "@/utils/EnumUtil";
@@ -217,6 +217,42 @@ export class ResearchInfrastructureService extends BaseService {
 
   async deleteOrganisationUnitContributionProof(researchInfrastructureId: number, contributionId: number, proofId: number): Promise<AxiosResponse<void>> {
     return super.sendRequest(axios.delete, `research-infrastructure/${researchInfrastructureId}/organisation-unit-contribution/${contributionId}/${proofId}`);
+  }
+
+  async readProjectLinks(researchInfrastructureId: number): Promise<AxiosResponse<ProjectResearchInfrastructure[]>> {
+    return super.sendRequest(axios.get, `research-infrastructure/${researchInfrastructureId}/project`);
+  }
+
+  async addProjectLink(researchInfrastructureId: number, body: ProjectResearchInfrastructure): Promise<AxiosResponse<ProjectResearchInfrastructure>> {
+    return super.sendRequest(axios.post, `research-infrastructure/${researchInfrastructureId}/project`, body, ResearchInfrastructureService.idempotencyKey);
+  }
+
+  async updateProjectLink(researchInfrastructureId: number, linkId: number, body: ProjectResearchInfrastructure): Promise<AxiosResponse<void>> {
+    return super.sendRequest(axios.put, `research-infrastructure/${researchInfrastructureId}/project/${linkId}`, body);
+  }
+
+  async deleteProjectLink(researchInfrastructureId: number, linkId: number): Promise<AxiosResponse<void>> {
+    return super.sendRequest(axios.delete, `research-infrastructure/${researchInfrastructureId}/project/${linkId}`);
+  }
+
+  async addProjectLinkProof(researchInfrastructureId: number, linkId: number, proof: any): Promise<AxiosResponse<DocumentFileResponse>> {
+    proof.accessRights = getNameFromOrdinal(AccessRights, proof.accessRights);
+    proof.resourceType = getNameFromOrdinal(ResourceType, proof.resourceType);
+    return super.sendMultipartFormDataRequest(axios.patch, `research-infrastructure/${researchInfrastructureId}/project/${linkId}`, proof, ResearchInfrastructureService.idempotencyKey);
+  }
+
+  async updateProjectLinkProof(researchInfrastructureId: number, linkId: number, proof: any): Promise<AxiosResponse<DocumentFileResponse>> {
+    if (typeof proof.accessRights === "number") {
+      proof.accessRights = getNameFromOrdinal(AccessRights, proof.accessRights);
+    }
+    if (typeof proof.resourceType === "number") {
+      proof.resourceType = getNameFromOrdinal(ResourceType, proof.resourceType);
+    }
+    return super.sendMultipartFormDataRequest(axios.patch, `research-infrastructure/${researchInfrastructureId}/project/${linkId}/update-proof`, proof, ResearchInfrastructureService.idempotencyKey);
+  }
+
+  async deleteProjectLinkProof(researchInfrastructureId: number, linkId: number, proofId: number): Promise<AxiosResponse<void>> {
+    return super.sendRequest(axios.delete, `research-infrastructure/${researchInfrastructureId}/project/${linkId}/${proofId}`);
   }
 }
 
