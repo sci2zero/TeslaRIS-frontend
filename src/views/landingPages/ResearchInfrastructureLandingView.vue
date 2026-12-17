@@ -229,23 +229,6 @@
                 </div>
             </v-tabs-window-item>
 
-            <v-tabs-window-item
-                v-for="tab in emptyTabs"
-                :key="tab.value"
-                :value="tab.value"
-            >
-                <landing-section-card
-                    :title="tab.title"
-                    :icon="tab.icon"
-                    icon-class="bg-slate-100 text-slate-600"
-                    padded
-                >
-                    <p class="text-sm text-slate-500">
-                        {{ $t("noDataInTableMessage") }}
-                    </p>
-                </landing-section-card>
-            </v-tabs-window-item>
-
             <v-tabs-window-item value="persons">
                 <research-infrastructure-persons-table-component
                     v-if="researchInfrastructure"
@@ -256,6 +239,14 @@
 
             <v-tabs-window-item value="organisationUnits">
                 <research-infrastructure-organisation-units-table-component
+                    v-if="researchInfrastructure"
+                    :research-infrastructure-id="researchInfrastructure.id"
+                    :can-edit="canEdit"
+                />
+            </v-tabs-window-item>
+
+            <v-tabs-window-item value="projects">
+                <research-infrastructure-projects-table-component
                     v-if="researchInfrastructure"
                     :research-infrastructure-id="researchInfrastructure.id"
                     :can-edit="canEdit"
@@ -345,6 +336,7 @@ import ResearchInfrastructureOperationalPeriodList from "@/components/researchIn
 import ResearchInfrastructureDocumentsTableComponent from "@/components/researchInfrastructure/ResearchInfrastructureDocumentsTableComponent.vue";
 import ResearchInfrastructurePersonsTableComponent from "@/components/researchInfrastructure/ResearchInfrastructurePersonsTableComponent.vue";
 import ResearchInfrastructureOrganisationUnitsTableComponent from "@/components/researchInfrastructure/ResearchInfrastructureOrganisationUnitsTableComponent.vue";
+import ResearchInfrastructureProjectsTableComponent from "@/components/researchInfrastructure/ResearchInfrastructureProjectsTableComponent.vue";
 import ResearchInfrastructureRelationList from "@/components/researchInfrastructure/ResearchInfrastructureRelationList.vue";
 import AttachmentList from "@/components/core/AttachmentList.vue";
 import DocumentFileSubmissionModal from "@/components/documentFile/DocumentFileSubmissionModal.vue";
@@ -425,10 +417,6 @@ const operationalHistoryLabel = computed(() =>
     researchInfrastructure.value?.kind === ResearchInfrastructureKind.SERVICE ?
         i18n.t("availabilityLabel") : i18n.t("operationalHistoryLabel")
 );
-
-const emptyTabs = computed(() => [
-    { value: "projects", title: i18n.t("projectsLabel"), icon: "mdi-folder-outline" }
-]);
 
 onMounted(() => {
     fetchResearchInfrastructure();
