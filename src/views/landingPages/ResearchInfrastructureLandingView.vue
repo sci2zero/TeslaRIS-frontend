@@ -254,6 +254,14 @@
                 />
             </v-tabs-window-item>
 
+            <v-tabs-window-item value="organisationUnits">
+                <research-infrastructure-organisation-units-table-component
+                    v-if="researchInfrastructure"
+                    :research-infrastructure-id="researchInfrastructure.id"
+                    :can-edit="canEdit"
+                />
+            </v-tabs-window-item>
+
             <v-tabs-window-item value="documents">
                 <research-infrastructure-documents-table-component
                     v-if="researchInfrastructure"
@@ -336,6 +344,7 @@ import ResearchInfrastructureAccessForm from "@/components/researchInfrastructur
 import ResearchInfrastructureOperationalPeriodList from "@/components/researchInfrastructure/ResearchInfrastructureOperationalPeriodList.vue";
 import ResearchInfrastructureDocumentsTableComponent from "@/components/researchInfrastructure/ResearchInfrastructureDocumentsTableComponent.vue";
 import ResearchInfrastructurePersonsTableComponent from "@/components/researchInfrastructure/ResearchInfrastructurePersonsTableComponent.vue";
+import ResearchInfrastructureOrganisationUnitsTableComponent from "@/components/researchInfrastructure/ResearchInfrastructureOrganisationUnitsTableComponent.vue";
 import ResearchInfrastructureRelationList from "@/components/researchInfrastructure/ResearchInfrastructureRelationList.vue";
 import AttachmentList from "@/components/core/AttachmentList.vue";
 import DocumentFileSubmissionModal from "@/components/documentFile/DocumentFileSubmissionModal.vue";
@@ -418,7 +427,6 @@ const operationalHistoryLabel = computed(() =>
 );
 
 const emptyTabs = computed(() => [
-    { value: "organisationUnits", title: i18n.t("organisationUnitsLabel"), icon: "mdi-domain" },
     { value: "projects", title: i18n.t("projectsLabel"), icon: "mdi-folder-outline" }
 ]);
 
