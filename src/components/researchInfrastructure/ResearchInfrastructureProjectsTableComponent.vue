@@ -324,7 +324,7 @@ const { tableOptions, pagedItems, updateTableOptions } = useLocalTable(
 const headers = computed(() => [
     { title: i18n.t("projectLabel"), align: "start", sortable: true, key: "project" },
     { title: i18n.t("relationTypeLabel"), align: "start", sortable: true, key: "relationType" },
-    { title: i18n.t("linkPeriodLabel"), align: "start", sortable: true, key: "dateFrom" },
+    { title: i18n.t("contributionPeriodLabel"), align: "start", sortable: true, key: "dateFrom" },
     ...(isDigitalRepositoryEnabled.value ? [{ title: "", align: "end", sortable: false, key: "actions" }] : [])
 ]);
 
@@ -336,7 +336,7 @@ const openGlance = (item: ProjectResearchInfrastructure) => {
 const glanceFields = (item: ProjectResearchInfrastructure) => [
     { label: i18n.t("projectLabel"), value: projectTitle(item) },
     { label: i18n.t("relationTypeLabel"), value: getProjectResearchInfrastructureTypeTitleFromValueAutoLocale(item.relationType) },
-    { label: i18n.t("linkPeriodLabel"), value: linkPeriod(item) },
+    { label: i18n.t("contributionPeriodLabel"), value: linkPeriod(item) },
     { label: i18n.t("descriptionLabel"), value: returnCurrentLocaleContent(item.relationDescription) }
 ];
 
