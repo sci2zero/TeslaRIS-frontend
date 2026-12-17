@@ -1,7 +1,7 @@
 import type { ApproveStatus, FlexibleDate, MultilingualContent } from "./Common";
 import type { DocumentFileResponse } from "./DocumentFileModel";
 import type { GeoLocation } from "./OrganisationUnitModel";
-import type { PersonContribution } from "./PersonModel";
+import type { PersonContribution, PersonName } from "./PersonModel";
 
 export enum ResearchInfrastructureKind {
     EQUIPMENT = "EQUIPMENT",
@@ -186,5 +186,31 @@ export interface PersonResearchInfrastructureContribution extends PersonContribu
     uris?: string[];
     isMainContributor?: boolean;
     isInvitedContributor?: boolean;
+    proofs?: DocumentFileResponse[];
+}
+
+export enum OrganisationUnitResearchInfrastructureContributionType {
+    OWNER = "OWNER",
+    OPERATOR = "OPERATOR",
+    MAINTAINER = "MAINTAINER",
+    HOST = "HOST",
+    ACCESS_PROVIDER = "ACCESS_PROVIDER"
+}
+
+export interface OrganisationUnitResearchInfrastructureContribution {
+    id?: number;
+    organisationUnitId?: number;
+    organisationUnitName?: MultilingualContent[];
+    displayOrganisationUnit: MultilingualContent[];
+    contributionDescription: MultilingualContent[];
+    contributionType: OrganisationUnitResearchInfrastructureContributionType;
+    orderNumber: number;
+    dateFrom?: string;
+    dateTo?: string;
+    uris?: string[];
+    isMainContributor?: boolean;
+    favorite?: boolean;
+    contactPersonId?: number;
+    contactPersonName?: PersonName;
     proofs?: DocumentFileResponse[];
 }
