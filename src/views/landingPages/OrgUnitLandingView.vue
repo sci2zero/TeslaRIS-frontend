@@ -493,11 +493,34 @@
                     icon="mdi-microscope"
                     icon-class="bg-indigo-50 text-indigo-600"
                     padded>
+                    <template #action>
+                        <v-menu :close-on-content-click="false" location="bottom end">
+                            <template #activator="{ props: optionsProps }">
+                                <v-btn
+                                    v-bind="optionsProps"
+                                    variant="outlined"
+                                    size="small"
+                                    class="text-none"
+                                    prepend-icon="mdi-tune">
+                                    {{ $t("optionsLabel") }}
+                                </v-btn>
+                            </template>
+                            <div class="entity-filter-panel">
+                                <v-checkbox
+                                    v-model="includeIndirectResearchInfrastructures"
+                                    :label="$t('includeIndirectResearchInfrastructureLabel')"
+                                    density="compact"
+                                    color="primary"
+                                    hide-details />
+                            </div>
+                        </v-menu>
+                    </template>
                     <research-infrastructure-table-component
                         ref="researchInfrastructuresRef"
                         embedded
                         hide-bulk-actions
                         show-roles
+                        :show-association-path="includeIndirectResearchInfrastructures"
                         :research-infrastructures="researchInfrastructures"
                         :total-research-infrastructures="totalResearchInfrastructures"
                         @switch-page="switchResearchInfrastructuresPage" />
@@ -961,6 +984,7 @@ export default defineComponent({
         const researchInfrastructuresSort = ref("");
         const researchInfrastructuresDirection = ref("");
         const researchInfrastructuresRef = ref<typeof ResearchInfrastructureTableComponent>();
+        const includeIndirectResearchInfrastructures = ref(false);
 
         const subUnitsPage = ref(0);
         const subUnitsSize = ref(10);
@@ -1224,7 +1248,7 @@ export default defineComponent({
         const fetchResearchInfrastructures = () => {
             return ResearchInfrastructureService.findResearchInfrastructuresForOrganisationUnit(
                 parseInt(currentRoute.params.id as string),
-                false,
+                includeIndirectResearchInfrastructures.value,
                 `&page=${researchInfrastructuresPage.value}&size=${researchInfrastructuresSize.value}&sort=${researchInfrastructuresSort.value},${researchInfrastructuresDirection.value}`
             ).then((response) => {
                 researchInfrastructures.value = response.data.content.map(result => ({
@@ -1236,6 +1260,12 @@ export default defineComponent({
                 totalResearchInfrastructures.value = response.data.totalElements;
             });
         };
+
+        watch(includeIndirectResearchInfrastructures, () => {
+            researchInfrastructuresRef.value?.setSortAndPageOption([], 1);
+            researchInfrastructuresPage.value = 0;
+            fetchResearchInfrastructures();
+        });
 
         const clearSortAndPerformProjectSearch = (tokenParams: string) => {
             projectSearchParams.value = tokenParams;
@@ -1580,7 +1610,8 @@ export default defineComponent({
             switchProjectsPage, selectedProjectStatuses, returnOnlyActiveProjects,
             clearSortAndPerformProjectSearch, showResearchInfrastructure,
             researchInfrastructures, totalResearchInfrastructures,
-            researchInfrastructuresRef, switchResearchInfrastructuresPage
+            researchInfrastructuresRef, switchResearchInfrastructuresPage,
+            includeIndirectResearchInfrastructures
         };
 }})
 
