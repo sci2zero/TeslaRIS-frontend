@@ -1,13 +1,14 @@
 <template>
     <responsive-data-table
         v-model="selectedResearchInfrastructures"
+        :container-class="embedded ? 'bg-white' : undefined"
         :sort-by="tableOptions.sortBy"
         :items="researchInfrastructures"
         :headers="headers"
         :items-length="totalResearchInfrastructures"
         :page="tableOptions.page"
         :items-per-page="tableOptions.itemsPerPage"
-        :show-select="isAdmin"
+        :show-select="allowBulkActions"
         :has-active-filters="hasActiveKindFilters"
         filter-header-key="kind"
         @update:options="refreshTable"
@@ -17,7 +18,7 @@
         </template>
         <template #selection-menu>
             <v-list-item
-                v-if="isAdmin"
+                v-if="allowBulkActions"
                 class="action-menu-item"
                 @click="displayPersistentDialog = true"
             >
@@ -40,7 +41,7 @@
         <template #compact-item="{ item }">
             <entity-list-card :to="'research-infrastructure/' + item.databaseId">
                 <div class="flex items-start gap-2">
-                    <div v-if="isAdmin" class="shrink-0" @click.stop>
+                    <div v-if="allowBulkActions" class="shrink-0" @click.stop>
                         <v-checkbox
                             v-model="selectedResearchInfrastructures" :value="item" hide-details density="compact"
                             :aria-label="name(item)" />
@@ -64,7 +65,7 @@
         </template>
         <template #row="{ item }">
             <tr>
-                <td v-if="isAdmin">
+                <td v-if="allowBulkActions">
                     <v-checkbox
                         v-model="selectedResearchInfrastructures"
                         :value="item"
@@ -122,12 +123,16 @@ import PersistentQuestionDialog from '@/components/core/comparators/PersistentQu
 import ResearchInfrastructureService from '@/services/ResearchInfrastructureService';
 import { useUserRole } from '@/composables/useUserRole';
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
     researchInfrastructures: ResearchInfrastructureIndex[];
     totalResearchInfrastructures: number;
     hasActiveKindFilters?: boolean;
+    embedded?: boolean;
+    hideBulkActions?: boolean;
 }>(), {
-    hasActiveKindFilters: false
+    hasActiveKindFilters: false,
+    embedded: false,
+    hideBulkActions: false
 });
 
 const emit = defineEmits<{
@@ -137,6 +142,8 @@ const emit = defineEmits<{
 const i18n = useI18n();
 
 const { isAdmin } = useUserRole();
+
+const allowBulkActions = computed(() => isAdmin.value && !props.hideBulkActions);
 
 const selectedResearchInfrastructures = ref<ResearchInfrastructureIndex[]>([]);
 const notifications = ref<Map<string, string>>(new Map());
