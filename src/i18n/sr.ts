@@ -2028,7 +2028,7 @@ export default {
     migrationSourceKeyLabel: "Ključ u izvoru",
     migrationReasonLabel: "Razlog",
     migrationProcessedAtLabel: "Obrađeno",
-    commonExportExplanationMessage: "Poslednji izvoz svakog tipa zapisa, iz kog se opslužuje OAI-PMH. Neuspešni zapisi se ponovo izvoze u sledećem pokretanju.",
+    commonExportExplanationMessage: "Poslednji izvoz svakog tipa zapisa, iz kog se opslužuju eksport endpointi. Neuspešni zapisi se ponovo izvoze u sledećem pokretanju.",
     commonExportStatusNeverRunLabel: "Nije pokretan",
     commonExportStatusRunningLabel: "U toku",
     commonExportStatusSuccessfulLabel: "Uspešno",

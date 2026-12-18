@@ -2021,7 +2021,7 @@ export default {
     migrationSourceKeyLabel: "Source key",
     migrationReasonLabel: "Reason",
     migrationProcessedAtLabel: "Processed",
-    commonExportExplanationMessage: "The last export of every record type, from which OAI-PMH is served. Failed records are exported again in the next run.",
+    commonExportExplanationMessage: "The last export of every record type, from which export endpoints are served. Failed records are exported again in the next run.",
     commonExportStatusNeverRunLabel: "Never run",
     commonExportStatusRunningLabel: "In progress",
     commonExportStatusSuccessfulLabel: "Successful",

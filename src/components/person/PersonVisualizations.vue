@@ -12,7 +12,7 @@
             class="min-w-0 flex-1"
             :min="minYear"
             :max="min([maxYear, toYear])"
-            @update:model-value="handleYearChange"
+            @update:model-value="handleYearInput"
         />
         <v-text-field
             v-model="toYear"
@@ -24,7 +24,7 @@
             class="min-w-0 flex-1"
             :min="max([minYear, fromYear])"
             :max="maxYear"
-            @update:model-value="handleYearChange"
+            @update:model-value="handleYearInput"
         />
     </div>
     <div
@@ -333,7 +333,7 @@ import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
 import DisplayCard from '../charts/DisplayCard.vue';
 import { max, min } from 'lodash';
 import DatePicker from '../core/DatePicker.vue';
-import { localiseDate } from '@/utils/DateUtil';
+import { getFallbackYearRange, localiseDate } from '@/utils/DateUtil';
 import type { PersonChartDisplaySettings } from '@/models/ChartDisplayConfigurationModel';
 import lodash from "lodash";
 import PersonCollaborationNetwork from '@/components/person/PersonCollaborationNetwork.vue';
@@ -415,6 +415,8 @@ const fromYear = ref<number>(0);
 const toYear = ref<number>(0);
 const minYear = ref(0);
 const maxYear = ref(0);
+const isFallbackYearRange = ref(false);
+const yearsChosenByUser = ref(false);
 
 const startDate = ref<string>("");
 const endDate = ref<string>("");
@@ -468,6 +470,12 @@ const handleYearChange = lodash.debounce(() => {
     }
 }, 1500);
 
+const handleYearInput = () => {
+    yearsChosenByUser.value = true;
+    isFallbackYearRange.value = false;
+    handleYearChange();
+};
+
 watch([startDate, endDate], () => {
     if (!startDate.value || !endDate.value) {
         return;
@@ -508,7 +516,7 @@ watch(collaborationNetworkRef, () => {
 
 const updateContributionTypes = (types: DocumentContributionType[]) => {
     if (types.length === 0) {
-        personCollaborationNetworkRef.value?.fetchCollaborationNetwork();
+        selectProjectYearRange();
         return;
     }
 
@@ -530,10 +538,35 @@ const updateContributionTypes = (types: DocumentContributionType[]) => {
             maxYear.value = response.data.b;
             fromYear.value = minYear.value;
             toYear.value = maxYear.value;
+            isFallbackYearRange.value = false;
 
             getPersonPublicationCounts(props.personId, fromYear.value, toYear.value);
         });
     }
+};
+
+const selectProjectYearRange = () => {
+    PersonVisualizationService.getProjectActivity(props.personId, null, null).then(response => {
+        const projectMinYear = response.data.minYear;
+        const projectMaxYear = response.data.maxYear;
+
+        if (projectMinYear === null || projectMaxYear === null ||
+            (fromYear.value === projectMinYear && toYear.value === projectMaxYear)) {
+            personCollaborationNetworkRef.value?.fetchCollaborationNetwork();
+            return;
+        }
+
+        minYear.value = projectMinYear;
+        maxYear.value = projectMaxYear;
+        fromYear.value = projectMinYear;
+        toYear.value = projectMaxYear;
+        isFallbackYearRange.value = false;
+        initialDatesSet.value = true;
+
+        projectActivityLoaded.value = false;
+        fundingLoaded.value = false;
+        getPersonPublicationCounts(props.personId, fromYear.value, toYear.value);
+    });
 };
 
 onMounted(() => {
@@ -552,12 +585,19 @@ onMounted(() => {
         props.personId,
         selectedContributionTypes.value.map(type => type.value)
     ).then(response => {
-        minYear.value = response.data.a;
-        maxYear.value = response.data.b;
-        initialDatesSet.value = true;
-        fromYear.value = minYear.value;
-        toYear.value = maxYear.value;
-        getPersonPublicationCounts(props.personId);
+        if (!response.data.a && !response.data.b) {
+            if (!initialDatesSet.value) {
+                setFallbackYearRange();
+            }
+        } else {
+            extendYearRange(response.data.a, response.data.b);
+        }
+
+        getPersonPublicationCounts(
+            props.personId,
+            hasRealYearRange() ? fromYear.value : null,
+            hasRealYearRange() ? toYear.value : null
+        );
     });
 
     endDate.value = (new Date()).toISOString().split("T")[0];
@@ -674,18 +714,19 @@ const getPersonCitationCounts = (personId: number, from: number, to: number) => 
 };
 
 const getPersonProjectActivity = (personId: number) => {
-    // Without a publication year range the projects define it
-    const hasYearRange = Boolean(minYear.value || maxYear.value);
+    const useSelectedYears = yearsChosenByUser.value;
 
     PersonVisualizationService.getProjectActivity(
         personId,
-        hasYearRange ? fromYear.value : null,
-        hasYearRange ? toYear.value : null
+        useSelectedYears ? fromYear.value : null,
+        useSelectedYears ? toYear.value : null
     ).then(response => {
         const activity = response.data;
         projectActivityLoaded.value = true;
 
-        extendYearRange(activity.minYear, activity.maxYear, hasYearRange);
+        if (extendYearRange(activity.minYear, activity.maxYear)) {
+            reloadForExtendedYearRange();
+        }
 
         totalProjectCount.value = activity.total;
         projectsYearData.value = {
@@ -698,35 +739,62 @@ const getPersonProjectActivity = (personId: number) => {
     });
 };
 
-const extendYearRange = (dataMinYear: number | null, dataMaxYear: number | null, hasYearRange: boolean) => {
+const hasRealYearRange = () => Boolean(minYear.value || maxYear.value) && !isFallbackYearRange.value;
+
+const setFallbackYearRange = () => {
+    const fallbackYearRange = getFallbackYearRange();
+    minYear.value = fallbackYearRange.from;
+    maxYear.value = fallbackYearRange.to;
+    fromYear.value = minYear.value;
+    toYear.value = maxYear.value;
+    isFallbackYearRange.value = true;
+    initialDatesSet.value = true;
+};
+
+const extendYearRange = (dataMinYear: number | null, dataMaxYear: number | null) => {
     if (dataMinYear === null || dataMaxYear === null) {
-        return;
+        return false;
     }
 
-    if (hasYearRange) {
+    const previousFromYear = fromYear.value;
+    const previousToYear = toYear.value;
+
+    if (hasRealYearRange()) {
         minYear.value = Math.min(minYear.value, dataMinYear);
         maxYear.value = Math.max(maxYear.value, dataMaxYear);
     } else {
         minYear.value = dataMinYear;
         maxYear.value = dataMaxYear;
-        fromYear.value = dataMinYear;
-        toYear.value = dataMaxYear;
+        isFallbackYearRange.value = false;
         initialDatesSet.value = true;
     }
+
+    if (!yearsChosenByUser.value) {
+        fromYear.value = minYear.value;
+        toYear.value = maxYear.value;
+    }
+
+    return fromYear.value !== previousFromYear || toYear.value !== previousToYear;
+};
+
+const reloadForExtendedYearRange = () => {
+    getPersonPublicationCounts(props.personId, fromYear.value, toYear.value);
 };
 
 const getPersonFunding = (personId: number) => {
-    const hasYearRange = Boolean(minYear.value || maxYear.value);
+    const useSelectedYears = yearsChosenByUser.value;
 
     PersonVisualizationService.getFundingAttribution(
         personId,
-        hasYearRange ? fromYear.value : null,
-        hasYearRange ? toYear.value : null
+        useSelectedYears ? fromYear.value : null,
+        useSelectedYears ? toYear.value : null
     ).then(response => {
         const attribution = response.data;
         fundingLoaded.value = true;
 
-        extendYearRange(attribution.minYear, attribution.maxYear, hasYearRange);
+        if (extendYearRange(attribution.minYear, attribution.maxYear)) {
+            reloadForExtendedYearRange();
+        }
 
         const currencies = Object.keys(attribution.totalByCurrency).sort();
         fundingTotals.value = currencies.length > 0 ?

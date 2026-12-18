@@ -19,6 +19,11 @@ export const localiseRelativeTimestamp = (
 };
 
 
+export const getFallbackYearRange = () => {
+    const currentYear = new Date().getFullYear();
+    return { from: currentYear - 30, to: currentYear + 5 };
+};
+
 export const localiseDate = (iso8601DateString: string | undefined) => {
     if(!iso8601DateString) {
         return "";

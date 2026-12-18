@@ -492,7 +492,7 @@ import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
 import DisplayCard from '../charts/DisplayCard.vue';
 import { max, min } from 'lodash';
 import DatePicker from '../core/DatePicker.vue';
-import { localiseDate } from '@/utils/DateUtil';
+import { getFallbackYearRange, localiseDate } from '@/utils/DateUtil';
 import type { DigitalLibraryChartDisplaySettings, OUChartDisplaySettings } from '@/models/ChartDisplayConfigurationModel';
 import lodash from "lodash";
 import PersonVisualizationPublications from '../person/PersonVisualizationPublications.vue';
@@ -594,6 +594,7 @@ const fromYear = ref<number>(0);
 const toYear = ref<number>(0);
 const minYear = ref(0);
 const maxYear = ref(0);
+const isFallbackYearRange = ref(false);
 const yearsChosenByUser = ref(false);
 
 const startDate = ref<string>("");
@@ -645,6 +646,7 @@ const handleYearChange = lodash.debounce(() => {
 
 const handleYearInput = () => {
     yearsChosenByUser.value = true;
+    isFallbackYearRange.value = false;
     handleYearChange();
 };
 
@@ -845,12 +847,10 @@ const getOrganisationUnitPublicationCounts = (organisationUnitId: number, from: 
 
         const categories = yearlyCounts.map(yc => String(yc.year));
 
-        if(categories.length > 0 && !initialDatesSet.value) {
-            minYear.value = parseInt(categories[0]);
-            maxYear.value = parseInt(categories[categories.length - 1]);
-            initialDatesSet.value = true;
-            fromYear.value = minYear.value;
-            toYear.value = maxYear.value;
+        if (categories.length > 0 && !yearsChosenByUser.value) {
+            extendYearRange(parseInt(categories[0]), parseInt(categories[categories.length - 1]));
+        } else if (categories.length === 0 && !initialDatesSet.value) {
+            setFallbackYearRange();
         }
 
         const typeSeries: any[] = Object.values(PublicationType).map(pubType => ({
@@ -896,18 +896,19 @@ const getOrganisationUnitPublicationCounts = (organisationUnitId: number, from: 
 };
 
 const getOrganisationUnitProjectActivity = (organisationUnitId: number) => {
-    // Without a publication year range the projects define it
-    const hasYearRange = Boolean(minYear.value || maxYear.value);
+    const useSelectedYears = yearsChosenByUser.value;
 
     return OrganisationUnitVisualizationService.getProjectActivity(
         organisationUnitId,
-        hasYearRange ? fromYear.value : null,
-        hasYearRange ? toYear.value : null
+        useSelectedYears ? fromYear.value : null,
+        useSelectedYears ? toYear.value : null
     ).then(response => {
         const activity = response.data;
         projectActivityLoaded.value = true;
 
-        extendYearRange(activity.minYear, activity.maxYear, hasYearRange);
+        if (extendYearRange(activity.minYear, activity.maxYear)) {
+            reloadForExtendedYearRange();
+        }
 
         totalProjectCount.value = activity.total;
         projectsYearData.value = {
@@ -929,58 +930,66 @@ const prepareCollaborationNetwork = () => {
         ? Promise.resolve()
         : getOrganisationUnitProjectActivity(props.organisationUnitId);
 
-    projectActivityRequest.finally(() => {
-        if (currentTab.value !== "collaborationNetwork" || collaborationNetworkReady.value) {
-            return;
-        }
-
-        selectFullYearRange();
-        collaborationNetworkReady.value = true;
-    });
+    projectActivityRequest.finally(() => collaborationNetworkReady.value = true);
 };
 
-const selectFullYearRange = () => {
-    if (yearsChosenByUser.value || (fromYear.value === minYear.value && toYear.value === maxYear.value)) {
-        return;
-    }
+const hasRealYearRange = () => Boolean(minYear.value || maxYear.value) && !isFallbackYearRange.value;
 
+const setFallbackYearRange = () => {
+    const fallbackYearRange = getFallbackYearRange();
+    minYear.value = fallbackYearRange.from;
+    maxYear.value = fallbackYearRange.to;
     fromYear.value = minYear.value;
     toYear.value = maxYear.value;
-
-    projectActivityLoaded.value = false;
-    fundingLoaded.value = false;
-    getOrganisationUnitPublicationCounts(props.organisationUnitId, fromYear.value, toYear.value);
+    isFallbackYearRange.value = true;
+    initialDatesSet.value = true;
 };
 
-const extendYearRange = (dataMinYear: number | null, dataMaxYear: number | null, hasYearRange: boolean) => {
+const extendYearRange = (dataMinYear: number | null, dataMaxYear: number | null) => {
     if (dataMinYear === null || dataMaxYear === null) {
-        return;
+        return false;
     }
 
-    if (hasYearRange) {
+    const previousFromYear = fromYear.value;
+    const previousToYear = toYear.value;
+
+    if (hasRealYearRange()) {
         minYear.value = Math.min(minYear.value, dataMinYear);
         maxYear.value = Math.max(maxYear.value, dataMaxYear);
     } else {
         minYear.value = dataMinYear;
         maxYear.value = dataMaxYear;
-        fromYear.value = dataMinYear;
-        toYear.value = dataMaxYear;
+        isFallbackYearRange.value = false;
         initialDatesSet.value = true;
     }
+
+    if (!yearsChosenByUser.value) {
+        fromYear.value = minYear.value;
+        toYear.value = maxYear.value;
+    }
+
+    return fromYear.value !== previousFromYear || toYear.value !== previousToYear;
+};
+
+const reloadForExtendedYearRange = () => {
+    getOrganisationUnitPublicationCounts(props.organisationUnitId, fromYear.value, toYear.value);
+    nextTick(() => collaborationNetworkRef.value?.fetchCollaborationNetwork());
 };
 
 const getOrganisationUnitFunding = (organisationUnitId: number) => {
-    const hasYearRange = Boolean(minYear.value || maxYear.value);
+    const useSelectedYears = yearsChosenByUser.value;
 
     OrganisationUnitVisualizationService.getFundingAttribution(
         organisationUnitId,
-        hasYearRange ? fromYear.value : null,
-        hasYearRange ? toYear.value : null
+        useSelectedYears ? fromYear.value : null,
+        useSelectedYears ? toYear.value : null
     ).then(response => {
         const attribution = response.data;
         fundingLoaded.value = true;
 
-        extendYearRange(attribution.minYear, attribution.maxYear, hasYearRange);
+        if (extendYearRange(attribution.minYear, attribution.maxYear)) {
+            reloadForExtendedYearRange();
+        }
 
         const currencies = Object.keys(attribution.totalByCurrency).sort();
         fundingTotals.value = currencies.length > 0 ?
