@@ -494,26 +494,46 @@
                     icon-class="bg-indigo-50 text-indigo-600"
                     padded>
                     <template #action>
-                        <v-menu :close-on-content-click="false" location="bottom end">
-                            <template #activator="{ props: optionsProps }">
-                                <v-btn
-                                    v-bind="optionsProps"
-                                    variant="outlined"
-                                    size="small"
-                                    class="text-none"
-                                    prepend-icon="mdi-tune">
-                                    {{ $t("optionsLabel") }}
-                                </v-btn>
-                            </template>
-                            <div class="entity-filter-panel">
-                                <v-checkbox
-                                    v-model="includeIndirectResearchInfrastructures"
-                                    :label="$t('includeIndirectResearchInfrastructureLabel')"
-                                    density="compact"
-                                    color="primary"
-                                    hide-details />
-                            </div>
-                        </v-menu>
+                        <div class="flex flex-wrap items-center justify-end gap-2">
+                            <generic-crud-modal
+                                v-if="canEdit"
+                                :form-component="OrganisationUnitResearchInfrastructureContributionForm"
+                                :form-props="{ fixedOrganisationUnitId: organisationUnit?.id }"
+                                entity-name="OrganisationUnitResearchInfrastructureContribution"
+                                @create="linkResearchInfrastructure"
+                            >
+                                <template #activator="{ props: activatorProps }">
+                                    <v-btn
+                                        v-bind="activatorProps"
+                                        variant="outlined"
+                                        size="small"
+                                        class="text-none"
+                                        prepend-icon="mdi-link-plus">
+                                        {{ $t("linkResearchInfrastructureLabel") }}
+                                    </v-btn>
+                                </template>
+                            </generic-crud-modal>
+                            <v-menu :close-on-content-click="false" location="bottom end">
+                                <template #activator="{ props: optionsProps }">
+                                    <v-btn
+                                        v-bind="optionsProps"
+                                        variant="outlined"
+                                        size="small"
+                                        class="text-none"
+                                        prepend-icon="mdi-tune">
+                                        {{ $t("optionsLabel") }}
+                                    </v-btn>
+                                </template>
+                                <div class="entity-filter-panel">
+                                    <v-checkbox
+                                        v-model="includeIndirectResearchInfrastructures"
+                                        :label="$t('includeIndirectResearchInfrastructureLabel')"
+                                        density="compact"
+                                        color="primary"
+                                        hide-details />
+                                </div>
+                            </v-menu>
+                        </div>
                     </template>
                     <research-infrastructure-table-component
                         ref="researchInfrastructuresRef"
@@ -829,7 +849,8 @@ import ProjectStatusFilter from '@/components/project/ProjectStatusFilter.vue';
 import ProjectService from '@/services/project/ProjectService';
 import ResearchInfrastructureTableComponent from '@/components/researchInfrastructure/ResearchInfrastructureTableComponent.vue';
 import ResearchInfrastructureService from '@/services/ResearchInfrastructureService';
-import type { ResearchInfrastructureTableItem } from '@/models/ResearchInfrastructureModel';
+import type { OrganisationUnitResearchInfrastructureContribution, ResearchInfrastructureTableItem } from '@/models/ResearchInfrastructureModel';
+import OrganisationUnitResearchInfrastructureContributionForm from '@/components/researchInfrastructure/OrganisationUnitResearchInfrastructureContributionForm.vue';
 import type { ProjectIndex, ProjectStatus } from '@/models/ProjectModel';
 import type { PersonIndex } from '@/models/PersonModel';
 import PersonService from '@/services/PersonService';
@@ -1261,6 +1282,18 @@ export default defineComponent({
             });
         };
 
+        const linkResearchInfrastructure = (contribution: OrganisationUnitResearchInfrastructureContribution) => {
+            const { researchInfrastructureId, ...body } = contribution;
+            ResearchInfrastructureService.addOrganisationUnitContribution(researchInfrastructureId as number, body).then(() => {
+                snackbarMessage.value = i18n.t("savedMessage");
+                snackbar.value = true;
+                fetchResearchInfrastructures();
+            }).catch((error) => {
+                snackbarMessage.value = getErrorMessageForErrorKey(error.response?.data?.message);
+                snackbar.value = true;
+            });
+        };
+
         watch(includeIndirectResearchInfrastructures, () => {
             researchInfrastructuresRef.value?.setSortAndPageOption([], 1);
             researchInfrastructuresPage.value = 0;
@@ -1611,7 +1644,8 @@ export default defineComponent({
             clearSortAndPerformProjectSearch, showResearchInfrastructure,
             researchInfrastructures, totalResearchInfrastructures,
             researchInfrastructuresRef, switchResearchInfrastructuresPage,
-            includeIndirectResearchInfrastructures
+            includeIndirectResearchInfrastructures, linkResearchInfrastructure,
+            OrganisationUnitResearchInfrastructureContributionForm
         };
 }})
 

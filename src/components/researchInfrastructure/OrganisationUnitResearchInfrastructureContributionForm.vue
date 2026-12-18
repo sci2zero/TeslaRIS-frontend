@@ -1,20 +1,28 @@
 <template>
     <v-form v-model="isBaseFormValid" class="flex flex-col gap-4" @submit.prevent>
-        <organisation-unit-autocomplete-search
-            v-if="!enterExternalOU"
-            v-model="selectedOrganisationUnit"
+        <research-infrastructure-autocomplete-search
+            v-if="fixedOrganisationUnitId"
+            v-model="selectedResearchInfrastructure"
+            :label="$t('researchInfrastructureLabel')"
+            required
         />
-        <multilingual-text-input
-            v-else
-            v-model="displayOrganisationUnit"
-            :label="$t('externalOUNameLabel')"
-            :initial-value="toMultilingualTextInput(displayOrganisationUnit, languageTags)"
-        />
-        <div>
-            <v-btn color="blue darken-1" compact @click="toggleExternalOU">
-                {{ enterExternalOU ? $t("searchInSystemLabel") : $t("enterExternalOULabel") }}
-            </v-btn>
-        </div>
+        <template v-else>
+            <organisation-unit-autocomplete-search
+                v-if="!enterExternalOU"
+                v-model="selectedOrganisationUnit"
+            />
+            <multilingual-text-input
+                v-else
+                v-model="displayOrganisationUnit"
+                :label="$t('externalOUNameLabel')"
+                :initial-value="toMultilingualTextInput(displayOrganisationUnit, languageTags)"
+            />
+            <div>
+                <v-btn color="blue darken-1" compact @click="toggleExternalOU">
+                    {{ enterExternalOU ? $t("searchInSystemLabel") : $t("enterExternalOULabel") }}
+                </v-btn>
+            </div>
+        </template>
         <ui-input
             v-model="contributionType"
             control="select"
@@ -50,6 +58,7 @@ import DatePicker from '@/components/core/DatePicker.vue';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
 import OrganisationUnitAutocompleteSearch from '@/components/organisationUnit/OrganisationUnitAutocompleteSearch.vue';
 import PersonAutocompleteSearch from '@/components/person/PersonAutocompleteSearch.vue';
+import ResearchInfrastructureAutocompleteSearch from '@/components/researchInfrastructure/ResearchInfrastructureAutocompleteSearch.vue';
 import { returnCurrentLocaleContent, toMultilingualTextInput } from '@/i18n/MultilingualContentUtil';
 import { getOrganisationUnitResearchInfrastructureContributionTypesForGivenLocale } from '@/i18n/organisationUnitResearchInfrastructureContributionType';
 import { useLanguageTags } from '@/composables/useLanguageTags';
@@ -62,6 +71,7 @@ import {
 const props = defineProps<{
     presetContribution?: OrganisationUnitResearchInfrastructureContribution;
     nextOrderNumber?: number;
+    fixedOrganisationUnitId?: number;
 }>();
 
 const emit = defineEmits<{
@@ -88,6 +98,8 @@ const selectedOrganisationUnit = ref<{ title: string, value: number }>(preset?.o
 
 const displayOrganisationUnit = ref<MultilingualContent[]>(preset?.displayOrganisationUnit ?? []);
 
+const selectedResearchInfrastructure = ref<{ title: string, value: number }>({ ...searchPlaceholder });
+
 const contributionType = ref<OrganisationUnitResearchInfrastructureContributionType>(
     preset?.contributionType ?? OrganisationUnitResearchInfrastructureContributionType.OWNER
 );
@@ -113,8 +125,16 @@ const toggleExternalOU = () => {
     }
 };
 
-const organisationUnitId = computed(() =>
-    !enterExternalOU.value && selectedOrganisationUnit.value?.value > 0 ? selectedOrganisationUnit.value.value : undefined
+const organisationUnitId = computed(() => {
+    if (props.fixedOrganisationUnitId) {
+        return props.fixedOrganisationUnitId;
+    }
+
+    return !enterExternalOU.value && selectedOrganisationUnit.value?.value > 0 ? selectedOrganisationUnit.value.value : undefined;
+});
+
+const researchInfrastructureId = computed(() =>
+    selectedResearchInfrastructure.value?.value > 0 ? selectedResearchInfrastructure.value.value : undefined
 );
 
 const hasOrganisation = computed(() =>
@@ -122,10 +142,13 @@ const hasOrganisation = computed(() =>
     (enterExternalOU.value && displayOrganisationUnit.value.some(name => name.content?.trim()))
 );
 
-const isFormValid = computed(() => isBaseFormValid.value && hasOrganisation.value);
+const isFormValid = computed(() =>
+    isBaseFormValid.value && hasOrganisation.value && (!props.fixedOrganisationUnitId || !!researchInfrastructureId.value)
+);
 
 const submit = () => {
     const contribution: OrganisationUnitResearchInfrastructureContribution = {
+        researchInfrastructureId: props.fixedOrganisationUnitId ? researchInfrastructureId.value : undefined,
         organisationUnitId: organisationUnitId.value,
         displayOrganisationUnit: enterExternalOU.value ? displayOrganisationUnit.value : [],
         contributionDescription: contributionDescription.value ?? [],

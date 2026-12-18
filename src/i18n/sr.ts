@@ -718,6 +718,7 @@ export default {
     researchInfrastructureAssociationPathLabel: "Povezanost",
     researchInfrastructureAssociationRolesLabel: "Uloge",
     includeIndirectResearchInfrastructureLabel: "Uključi infrastrukturu povezanu preko istraživača",
+    linkResearchInfrastructureLabel: "Poveži istraživačku infrastrukturu",
     accessInformationLabel: "Informacije o pristupu",
     instrumentDetailsLabel: "Podaci o opremi",
     manufacturerNamesLabel: "Proizvođači",

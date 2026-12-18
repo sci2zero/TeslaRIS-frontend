@@ -199,6 +199,7 @@ export enum OrganisationUnitResearchInfrastructureContributionType {
 
 export interface OrganisationUnitResearchInfrastructureContribution {
     id?: number;
+    researchInfrastructureId?: number;
     organisationUnitId?: number;
     organisationUnitName?: MultilingualContent[];
     displayOrganisationUnit: MultilingualContent[];
