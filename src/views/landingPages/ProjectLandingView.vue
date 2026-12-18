@@ -343,6 +343,8 @@ import EntityIdentifiersList from "@/components/core/identifiers/EntityIdentifie
 import EntityIdentifierService from "@/services/EntityIdentifierService";
 import type { EntityIdentifierResponse } from "@/models/IdentifierModel";
 import { useLandingOverview } from "@/composables/useLandingOverview";
+import { type AxiosResponseHeaders } from "axios";
+import { injectFairSignposting } from "@/utils/FairSignpostingHeadUtil";
 
 const route = useRoute();
 const router = useRouter();
@@ -433,6 +435,9 @@ const fetchProject = async () => {
             parseInt(route.params.id as string)
         );
         project.value = response.data;
+
+        injectFairSignposting(response.headers as AxiosResponseHeaders);
+
         fetchResearchAreas();
 
         document.title = returnCurrentLocaleContent(project.value?.name) as string;

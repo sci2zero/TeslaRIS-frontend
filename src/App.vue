@@ -79,6 +79,7 @@ import CrisContextInformationService from "@/services/CrisContextInformationServ
 import type { CrisContextInformation } from "@/models/Common";
 import { providePluginAuth } from "@/plugin-system/auth";
 import { useHomeTheme } from "@/composables/useHomeTheme";
+import { cleanupFairSignposting } from '@/utils/FairSignpostingHeadUtil';
 
 const moduleEnabled: Record<string, (toggles: CrisContextInformation) => boolean> = {
     ASSESSMENT: toggles => toggles.toggleAssessmentModule,
@@ -276,6 +277,12 @@ export default defineComponent({
             }
 
             return true;
+        });
+
+        router.afterEach((to, from, failure) => {
+            if (!failure && to.path !== from.path) {
+                cleanupFairSignposting();
+            }
         });
 
         // Configure axios to always include JWT and JWT-fingerprint when sending a request

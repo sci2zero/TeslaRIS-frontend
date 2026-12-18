@@ -292,6 +292,7 @@ export default defineComponent(
             const commissionsLabel = computed(() => i18n.t("commissionListLabel"));
             const scheduleTasksLabel = computed(() => i18n.t("scheduleTasksLabel"));
             const migrationControlPanelLabel = computed(() => i18n.t("routeLabel.migrationControlPanel"));
+            const commonExportLabel = computed(() => i18n.t("routeLabel.commonExport"));
             const classificationPageLabel = computed(() => i18n.t("classificationsLabel"));
             const reportingLabel = computed(() => i18n.t("reportingLabel"));
             const mServiceLabel = computed(() => i18n.t("mServiceLabel"));
@@ -378,7 +379,8 @@ export default defineComponent(
                 { title: backupLabel, type:'icon-link', pathName: 'document-backup', condition: computed(() => (isAdmin.value || isInstitutionalEditor.value)) },
                 { title: importerLabel, type: 'icon-link', pathName: 'importer', condition: computed(() => loginStore.userLoggedIn && (isAdmin.value || isInstitutionalEditor.value)) },
                 { title: publicationsValidationLabel, type:'icon-link', pathName: 'scientific-results/validation', condition: computed(() => isInstitutionalEditor.value || isAdmin.value) },
-                { title: migrationControlPanelLabel, type:'icon-link', pathName: 'migration-control-panel', condition: computed(() => loginStore.userLoggedIn && isAdmin.value) }
+                { title: migrationControlPanelLabel, type:'icon-link', pathName: 'migration-control-panel', condition: computed(() => loginStore.userLoggedIn && isAdmin.value) },
+                { title: commonExportLabel, type:'icon-link', pathName: 'common-export', condition: computed(() => loginStore.userLoggedIn && isAdmin.value) }
             ]);
 
             const assessmentsMenu = ref<MenuItem[]>([

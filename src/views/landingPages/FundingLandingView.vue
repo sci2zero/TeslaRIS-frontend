@@ -379,6 +379,8 @@ import FundingApplicationService from "@/services/project/FundingApplicationServ
 import type { FundingApplicationIndex } from "@/models/FundingApplicationModel";
 import OrganisationUnitService from "@/services/OrganisationUnitService";
 import { useUserRole } from "@/composables/useUserRole";
+import { type AxiosResponseHeaders } from "axios";
+import { injectFairSignposting } from "@/utils/FairSignpostingHeadUtil";
 
 const route = useRoute();
 const router = useRouter();
@@ -453,6 +455,8 @@ const fetchFunding = async () => {
             parseInt(route.params.id as string)
         );
         funding.value = response.data;
+
+        injectFairSignposting(response.headers as AxiosResponseHeaders);
 
         document.title = returnCurrentLocaleContent(funding.value?.name) as string;
 

@@ -1033,12 +1033,12 @@ export default defineComponent({
             ).then((response) => {
                 showOutputs.value = response.data.showOutputs;
 
-                injectFairSignposting(response.headers as AxiosResponseHeaders);
-
                 OrganisationUnitService.readOU(
                     parseInt(currentRoute.params.id as string)
                 ).then((response) => {
                     organisationUnit.value = response.data;
+
+                    injectFairSignposting(response.headers as AxiosResponseHeaders);
 
                     document.title = returnCurrentLocaleContent(organisationUnit.value.name) as string;
 

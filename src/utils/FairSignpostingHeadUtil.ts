@@ -77,7 +77,7 @@ export const injectFairSignposting = (headers: AxiosResponseHeaders) => {
     });
 };
 
-const cleanupFairSignposting = () => {
+export const cleanupFairSignposting = () => {
     document
     .querySelectorAll<HTMLLinkElement>('head link')
     .forEach(link => {
@@ -89,8 +89,10 @@ const cleanupFairSignposting = () => {
             link.rel.includes('identifier') ||
             link.rel.includes('collection') ||
             link.rel.includes('license') ||
-            link.rel.includes('suthor') ||
-            link.rel.includes('cite-as')
+            link.rel.includes('author') ||
+            link.rel.includes('cite-as') ||
+            link.rel === 'linkset' ||
+            link.rel === 'related'
         ) {
             link.remove();
         }

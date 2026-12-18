@@ -146,6 +146,7 @@ import PolicyExplorerView from "@/views/revisions/PolicyExplorerView.vue";
 import DataQualityFixatorView from "@/views/revisions/DataQualityFixatorView.vue";
 import PolicyManagementView from "@/views/revisions/PolicyManagementView.vue";
 import MigrationControlPanelView from "@/views/migration/MigrationControlPanelView.vue";
+import CommonExportView from "@/views/commonExport/CommonExportView.vue";
 
 
 const roles = {
@@ -1649,6 +1650,15 @@ const router = createRouter({
                     path: "migration-control-panel",
                     name: "migrationControlPanel",
                     component: MigrationControlPanelView,
+                    meta: {
+                        authenticated: true,
+                        authorities: [roles.admin],
+                    },
+                },
+                {
+                    path: "common-export",
+                    name: "commonExport",
+                    component: CommonExportView,
                     meta: {
                         authenticated: true,
                         authorities: [roles.admin],
