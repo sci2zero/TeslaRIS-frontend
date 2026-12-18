@@ -242,6 +242,8 @@ export enum ResearchInfrastructureAssociationPath {
 
 export interface ResearchInfrastructureTableItem extends ResearchInfrastructureIndex {
     associationPath?: ResearchInfrastructureAssociationPath;
+    directContributions?: OrganisationUnitResearchInfrastructureContribution[];
+    personContributions?: PersonResearchInfrastructureContribution[];
 }
 
 export interface OrganisationUnitResearchInfrastructure {

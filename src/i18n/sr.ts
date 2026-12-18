@@ -716,6 +716,7 @@ export default {
     addResearchInfrastructureLabel: "Dodaj istraživačku infrastrukturu",
     researchInfrastructureTypesLabel: "Tipovi",
     researchInfrastructureAssociationPathLabel: "Povezanost",
+    researchInfrastructureAssociationRolesLabel: "Uloge",
     accessInformationLabel: "Informacije o pristupu",
     instrumentDetailsLabel: "Podaci o opremi",
     manufacturerNamesLabel: "Proizvođači",

@@ -715,6 +715,7 @@ export default {
     addResearchInfrastructureLabel: "Add Research Infrastructure",
     researchInfrastructureTypesLabel: "Types",
     researchInfrastructureAssociationPathLabel: "Association",
+    researchInfrastructureAssociationRolesLabel: "Roles",
     accessInformationLabel: "Access information",
     instrumentDetailsLabel: "Equipment details",
     manufacturerNamesLabel: "Manufacturers",

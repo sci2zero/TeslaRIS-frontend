@@ -64,6 +64,20 @@
                             class="mt-1" size="small" color="primary" variant="flat">
                             {{ getResearchInfrastructureAssociationPathTitleFromValueAutoLocale(item.associationPath) }}
                         </v-chip>
+                        <div v-if="showRoles" class="mt-1 flex flex-col gap-1 text-sm" @click.stop>
+                            <span v-for="contribution in item.directContributions ?? []" :key="'organisation-unit-' + contribution.id">
+                                <localized-link class="text-primary" :to="'organisation-units/' + contribution.organisationUnitId">
+                                    {{ organisationName(contribution) }}
+                                </localized-link>
+                                · {{ getOrganisationUnitResearchInfrastructureContributionTypeTitleFromValueAutoLocale(contribution.contributionType) }}
+                            </span>
+                            <span v-for="contribution in item.personContributions ?? []" :key="'person-' + contribution.id">
+                                <localized-link class="text-primary" :to="'persons/' + contribution.personId">
+                                    {{ personName(contribution) }}
+                                </localized-link>
+                                · {{ getPersonResearchInfrastructureContributionTypeTitleFromValueAutoLocale(contribution.contributionType) }}
+                            </span>
+                        </div>
                     </entity-row-identity>
                 </div>
             </entity-list-card>
@@ -94,6 +108,22 @@
                         {{ getResearchInfrastructureAssociationPathTitleFromValueAutoLocale(item.associationPath) }}
                     </v-chip>
                 </td>
+                <td v-if="showRoles" class="py-2">
+                    <div class="flex flex-col gap-1 text-sm">
+                        <span v-for="contribution in item.directContributions ?? []" :key="'organisation-unit-' + contribution.id">
+                            <localized-link class="text-primary" :to="'organisation-units/' + contribution.organisationUnitId">
+                                {{ organisationName(contribution) }}
+                            </localized-link>
+                            · {{ getOrganisationUnitResearchInfrastructureContributionTypeTitleFromValueAutoLocale(contribution.contributionType) }}
+                        </span>
+                        <span v-for="contribution in item.personContributions ?? []" :key="'person-' + contribution.id">
+                            <localized-link class="text-primary" :to="'persons/' + contribution.personId">
+                                {{ personName(contribution) }}
+                            </localized-link>
+                            · {{ getPersonResearchInfrastructureContributionTypeTitleFromValueAutoLocale(contribution.contributionType) }}
+                        </span>
+                    </div>
+                </td>
             </tr>
         </template>
     </responsive-data-table>
@@ -122,9 +152,13 @@
 import { ref, computed } from 'vue';
 import { isEqual } from 'lodash';
 import { useI18n } from 'vue-i18n';
-import type { ResearchInfrastructureTableItem } from '@/models/ResearchInfrastructureModel';
+import type { OrganisationUnitResearchInfrastructureContribution, PersonResearchInfrastructureContribution, ResearchInfrastructureTableItem } from '@/models/ResearchInfrastructureModel';
 import { getResearchInfrastructureKindTitleFromValueAutoLocale } from '@/i18n/researchInfrastructureKind';
 import { getResearchInfrastructureAssociationPathTitleFromValueAutoLocale } from '@/i18n/researchInfrastructureAssociationPath';
+import { getOrganisationUnitResearchInfrastructureContributionTypeTitleFromValueAutoLocale } from '@/i18n/organisationUnitResearchInfrastructureContributionType';
+import { getPersonResearchInfrastructureContributionTypeTitleFromValueAutoLocale } from '@/i18n/personResearchInfrastructureContributionType';
+import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
+import LocalizedLink from '@/components/localization/LocalizedLink.vue';
 import { displayTextOrPlaceholder } from '@/utils/StringUtil';
 import { toCyrillic, toLatin } from '@/i18n/serbianTransliteration';
 import ResponsiveDataTable from '@/components/core/ResponsiveDataTable.vue';
@@ -141,11 +175,13 @@ const props = withDefaults(defineProps<{
     embedded?: boolean;
     hideBulkActions?: boolean;
     showAssociationPath?: boolean;
+    showRoles?: boolean;
 }>(), {
     hasActiveKindFilters: false,
     embedded: false,
     hideBulkActions: false,
-    showAssociationPath: false
+    showAssociationPath: false,
+    showRoles: false
 });
 
 const emit = defineEmits<{
@@ -176,6 +212,13 @@ const name = (item: ResearchInfrastructureTableItem) => {
     return abbreviation ? `${fullName} (${abbreviation})` : fullName;
 };
 const typeNames = (item: ResearchInfrastructureTableItem) => localise(item.typeNamesSr, item.typeNamesOther);
+const organisationName = (contribution: OrganisationUnitResearchInfrastructureContribution) =>
+    returnCurrentLocaleContent(contribution.organisationUnitName) ?? "";
+const personName = (contribution: PersonResearchInfrastructureContribution) => [
+    contribution.personName?.firstname,
+    contribution.personName?.otherName,
+    contribution.personName?.lastname
+].filter(namePart => namePart && namePart.length > 0).join(" ");
 
 const nameColumn = computed(() => i18n.t("nameColumn"));
 
@@ -186,6 +229,9 @@ const headers = computed(() => [
     { title: i18n.t("locationLabel"), align: "start", sortable: false, key: "location" },
     ...(props.showAssociationPath ?
         [{ title: i18n.t("researchInfrastructureAssociationPathLabel"), align: "start", sortable: false, key: "associationPath" }] :
+        []),
+    ...(props.showRoles ?
+        [{ title: i18n.t("researchInfrastructureAssociationRolesLabel"), align: "start", sortable: false, key: "roles" }] :
         [])
 ]);
 
