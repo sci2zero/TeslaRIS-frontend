@@ -719,6 +719,7 @@ export default {
     researchInfrastructureAssociationRolesLabel: "Uloge",
     includeIndirectResearchInfrastructureLabel: "Uključi infrastrukturu povezanu preko istraživača",
     linkResearchInfrastructureLabel: "Poveži istraživačku infrastrukturu",
+    unlinkResearchInfrastructureMessage: "Da li ste sigurni da želite da uklonite vezu između ove organizacione jedinice i istraživačke infrastrukture?",
     accessInformationLabel: "Informacije o pristupu",
     instrumentDetailsLabel: "Podaci o opremi",
     manufacturerNamesLabel: "Proizvođači",

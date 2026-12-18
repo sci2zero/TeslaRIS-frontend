@@ -70,6 +70,22 @@
                                     {{ organisationName(contribution) }}
                                 </localized-link>
                                 · {{ getOrganisationUnitResearchInfrastructureContributionTypeTitleFromValueAutoLocale(contribution.contributionType) }}
+                                <template v-if="allowLinkEditing">
+                                    <v-btn
+                                        icon="mdi-pencil"
+                                        variant="text"
+                                        size="x-small"
+                                        :aria-label="$t('updateLabel')"
+                                        @click="emit('editLink', item.databaseId, contribution)"
+                                    />
+                                    <v-btn
+                                        icon="mdi-delete"
+                                        variant="text"
+                                        size="x-small"
+                                        :aria-label="$t('deleteLabel')"
+                                        @click="emit('deleteLink', item.databaseId, contribution)"
+                                    />
+                                </template>
                             </span>
                             <span v-for="contribution in item.personContributions ?? []" :key="'person-' + contribution.id">
                                 <localized-link class="text-primary" :to="'persons/' + contribution.personId">
@@ -115,6 +131,22 @@
                                 {{ organisationName(contribution) }}
                             </localized-link>
                             · {{ getOrganisationUnitResearchInfrastructureContributionTypeTitleFromValueAutoLocale(contribution.contributionType) }}
+                            <template v-if="allowLinkEditing">
+                                <v-btn
+                                    icon="mdi-pencil"
+                                    variant="text"
+                                    size="x-small"
+                                    :aria-label="$t('updateLabel')"
+                                    @click="emit('editLink', item.databaseId, contribution)"
+                                />
+                                <v-btn
+                                    icon="mdi-delete"
+                                    variant="text"
+                                    size="x-small"
+                                    :aria-label="$t('deleteLabel')"
+                                    @click="emit('deleteLink', item.databaseId, contribution)"
+                                />
+                            </template>
                         </span>
                         <span v-for="contribution in item.personContributions ?? []" :key="'person-' + contribution.id">
                             <localized-link class="text-primary" :to="'persons/' + contribution.personId">
@@ -176,16 +208,20 @@ const props = withDefaults(defineProps<{
     hideBulkActions?: boolean;
     showAssociationPath?: boolean;
     showRoles?: boolean;
+    allowLinkEditing?: boolean;
 }>(), {
     hasActiveKindFilters: false,
     embedded: false,
     hideBulkActions: false,
     showAssociationPath: false,
-    showRoles: false
+    showRoles: false,
+    allowLinkEditing: false
 });
 
 const emit = defineEmits<{
     switchPage: [page: number, size: number, sortField: string | undefined, sortDir: string];
+    editLink: [researchInfrastructureId: number, contribution: OrganisationUnitResearchInfrastructureContribution];
+    deleteLink: [researchInfrastructureId: number, contribution: OrganisationUnitResearchInfrastructureContribution];
 }>();
 
 const i18n = useI18n();

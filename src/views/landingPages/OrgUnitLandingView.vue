@@ -541,9 +541,29 @@
                         hide-bulk-actions
                         show-roles
                         :show-association-path="includeIndirectResearchInfrastructures"
+                        :allow-link-editing="canEdit"
                         :research-infrastructures="researchInfrastructures"
                         :total-research-infrastructures="totalResearchInfrastructures"
-                        @switch-page="switchResearchInfrastructuresPage" />
+                        @switch-page="switchResearchInfrastructuresPage"
+                        @edit-link="startLinkUpdate"
+                        @delete-link="startLinkRemoval" />
+                    <generic-crud-modal
+                        v-if="editedLink"
+                        :key="editedLink.contribution.id"
+                        ref="updateLinkModalRef"
+                        hide-activator
+                        :form-component="OrganisationUnitResearchInfrastructureContributionForm"
+                        :form-props="{ presetContribution: editedLink.contribution }"
+                        entity-name="OrganisationUnitResearchInfrastructureContribution"
+                        is-update
+                        @update="updateLink"
+                    />
+                    <persistent-question-dialog
+                        v-model="displayUnlinkDialog"
+                        :title="$t('areYouSureLabel')"
+                        :message="$t('unlinkResearchInfrastructureMessage')"
+                        @continue="removeLink"
+                    />
                 </landing-section-card>
             </v-tabs-window-item>
             <v-tabs-window-item value="relations">
@@ -1006,6 +1026,10 @@ export default defineComponent({
         const researchInfrastructuresDirection = ref("");
         const researchInfrastructuresRef = ref<typeof ResearchInfrastructureTableComponent>();
         const includeIndirectResearchInfrastructures = ref(false);
+        const editedLink = ref<{ researchInfrastructureId: number, contribution: OrganisationUnitResearchInfrastructureContribution }>();
+        const updateLinkModalRef = ref<{ dialog: boolean } | null>(null);
+        const removedLink = ref<{ researchInfrastructureId: number, contribution: OrganisationUnitResearchInfrastructureContribution }>();
+        const displayUnlinkDialog = ref(false);
 
         const subUnitsPage = ref(0);
         const subUnitsSize = ref(10);
@@ -1282,16 +1306,53 @@ export default defineComponent({
             });
         };
 
+        const showLinkError = (error: any) => {
+            snackbarMessage.value = getErrorMessageForErrorKey(error.response?.data?.message);
+            snackbar.value = true;
+        };
+
         const linkResearchInfrastructure = (contribution: OrganisationUnitResearchInfrastructureContribution) => {
             const { researchInfrastructureId, ...body } = contribution;
             ResearchInfrastructureService.addOrganisationUnitContribution(researchInfrastructureId as number, body).then(() => {
                 snackbarMessage.value = i18n.t("savedMessage");
                 snackbar.value = true;
                 fetchResearchInfrastructures();
-            }).catch((error) => {
-                snackbarMessage.value = getErrorMessageForErrorKey(error.response?.data?.message);
+            }).catch(showLinkError);
+        };
+
+        const startLinkUpdate = async (researchInfrastructureId: number, contribution: OrganisationUnitResearchInfrastructureContribution) => {
+            editedLink.value = undefined;
+            await nextTick();
+            editedLink.value = { researchInfrastructureId, contribution };
+            await nextTick();
+            updateLinkModalRef.value!.dialog = true;
+        };
+
+        const updateLink = (contribution: OrganisationUnitResearchInfrastructureContribution) => {
+            const link = editedLink.value!;
+            ResearchInfrastructureService.updateOrganisationUnitContribution(
+                link.researchInfrastructureId, link.contribution.id as number, contribution
+            ).then(() => {
+                snackbarMessage.value = i18n.t("updatedSuccessMessage");
                 snackbar.value = true;
-            });
+                fetchResearchInfrastructures();
+            }).catch(showLinkError);
+        };
+
+        const startLinkRemoval = (researchInfrastructureId: number, contribution: OrganisationUnitResearchInfrastructureContribution) => {
+            removedLink.value = { researchInfrastructureId, contribution };
+            displayUnlinkDialog.value = true;
+        };
+
+        const removeLink = () => {
+            const link = removedLink.value!;
+            ResearchInfrastructureService.deleteOrganisationUnitContribution(
+                link.researchInfrastructureId, link.contribution.id as number
+            ).then(() => {
+                snackbarMessage.value = i18n.t("updatedSuccessMessage");
+                snackbar.value = true;
+                fetchResearchInfrastructures();
+            }).catch(showLinkError);
         };
 
         watch(includeIndirectResearchInfrastructures, () => {
@@ -1645,7 +1706,9 @@ export default defineComponent({
             researchInfrastructures, totalResearchInfrastructures,
             researchInfrastructuresRef, switchResearchInfrastructuresPage,
             includeIndirectResearchInfrastructures, linkResearchInfrastructure,
-            OrganisationUnitResearchInfrastructureContributionForm
+            OrganisationUnitResearchInfrastructureContributionForm, editedLink,
+            updateLinkModalRef, displayUnlinkDialog, startLinkUpdate, updateLink,
+            startLinkRemoval, removeLink
         };
 }})
 
