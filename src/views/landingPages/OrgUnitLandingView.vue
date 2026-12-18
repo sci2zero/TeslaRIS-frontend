@@ -265,6 +265,9 @@
             <v-tab v-show="showProjects" value="projects">
                 {{ $t("projectsLabel") }}
             </v-tab>
+            <v-tab v-show="showResearchInfrastructure" value="researchInfrastructures">
+                {{ $t("researchInfrastructureLabel") }}
+            </v-tab>
             <v-tab value="relations">
                 {{ $t("relationsLabel") }}
             </v-tab>
@@ -481,6 +484,23 @@
                             <project-status-filter v-model="selectedProjectStatuses" />
                         </template>
                     </project-table-component>
+                </landing-section-card>
+            </v-tabs-window-item>
+            <v-tabs-window-item value="researchInfrastructures">
+                <landing-section-card
+                    :title="$t('researchInfrastructureLabel')"
+                    :count="totalResearchInfrastructures"
+                    icon="mdi-microscope"
+                    icon-class="bg-indigo-50 text-indigo-600"
+                    padded>
+                    <research-infrastructure-table-component
+                        ref="researchInfrastructuresRef"
+                        embedded
+                        hide-bulk-actions
+                        show-roles
+                        :research-infrastructures="researchInfrastructures"
+                        :total-research-infrastructures="totalResearchInfrastructures"
+                        @switch-page="switchResearchInfrastructuresPage" />
                 </landing-section-card>
             </v-tabs-window-item>
             <v-tabs-window-item value="relations">
@@ -784,6 +804,9 @@ import PersonTableComponent from '@/components/person/PersonTableComponent.vue';
 import ProjectTableComponent from '@/components/project/ProjectTableComponent.vue';
 import ProjectStatusFilter from '@/components/project/ProjectStatusFilter.vue';
 import ProjectService from '@/services/project/ProjectService';
+import ResearchInfrastructureTableComponent from '@/components/researchInfrastructure/ResearchInfrastructureTableComponent.vue';
+import ResearchInfrastructureService from '@/services/ResearchInfrastructureService';
+import type { ResearchInfrastructureTableItem } from '@/models/ResearchInfrastructureModel';
 import type { ProjectIndex, ProjectStatus } from '@/models/ProjectModel';
 import type { PersonIndex } from '@/models/PersonModel';
 import PersonService from '@/services/PersonService';
@@ -848,7 +871,7 @@ import { useCrisContextInformation } from '@/composables/useCrisContextInformati
 import { useNationalIdentifierLabel } from '@/composables/useCrisContextInformation';
 export default defineComponent({
     name: "OrgUnitLanding",
-    components: { FeaturedIdentifiers, PublicationTypeFilter, LandingPageLayout, PublicationTableComponent, OpenLayersMap, LandingResearchAreasSection, LandingSectionCard, Toast, RelationsGraph, AddSubUnitModal, AddEmploymentModal, PersonTableComponent, GenericCrudModal, OrganisationUnitRelationUpdateModal, IndicatorsSection, OrganisationUnitTableComponent, IdentifierLink, UriList, OrganisationUnitLogo, AddPublicationMenu, SearchBarComponent, OrganisationUnitVisualizations, OrganisationUnitLeaderboards, LocalizedLink, PersistentQuestionDialog, EntityIdentifiersList, RevisionHistoryTableComponent, DataQualityTabsComponent, EntityLandingHeader, LandingMetaItem, LandingDetailField, LandingAdditionalInfoTab, LandingOverviewTab, UiButton, ProjectTableComponent, ProjectStatusFilter },
+    components: { FeaturedIdentifiers, PublicationTypeFilter, LandingPageLayout, PublicationTableComponent, OpenLayersMap, LandingResearchAreasSection, LandingSectionCard, Toast, RelationsGraph, AddSubUnitModal, AddEmploymentModal, PersonTableComponent, GenericCrudModal, OrganisationUnitRelationUpdateModal, IndicatorsSection, OrganisationUnitTableComponent, IdentifierLink, UriList, OrganisationUnitLogo, AddPublicationMenu, SearchBarComponent, OrganisationUnitVisualizations, OrganisationUnitLeaderboards, LocalizedLink, PersistentQuestionDialog, EntityIdentifiersList, RevisionHistoryTableComponent, DataQualityTabsComponent, EntityLandingHeader, LandingMetaItem, LandingDetailField, LandingAdditionalInfoTab, LandingOverviewTab, UiButton, ProjectTableComponent, ProjectStatusFilter, ResearchInfrastructureTableComponent },
     setup() {
         const { isIdentifierShown } = useIdentifierConfiguration();
         const { configuredNationalIdentifierLabel } = useNationalIdentifierLabel(ApplicableEntityType.ORGANISATION_UNIT);
@@ -931,6 +954,14 @@ export default defineComponent({
         const returnOnlyActiveProjects = ref(false);
         const projectsRef = ref<typeof ProjectTableComponent>();
 
+        const researchInfrastructures = ref<ResearchInfrastructureTableItem[]>([]);
+        const totalResearchInfrastructures = ref<number>(0);
+        const researchInfrastructuresPage = ref(0);
+        const researchInfrastructuresSize = ref(10);
+        const researchInfrastructuresSort = ref("");
+        const researchInfrastructuresDirection = ref("");
+        const researchInfrastructuresRef = ref<typeof ResearchInfrastructureTableComponent>();
+
         const subUnitsPage = ref(0);
         const subUnitsSize = ref(10);
         const subUnitsSort = ref("");
@@ -977,6 +1008,7 @@ export default defineComponent({
 
         const showOutputs = ref(false);
         const showProjects = ref(false);
+        const showResearchInfrastructure = ref(false);
 
         const displaySettings = useOUChartDisplay(parseInt(currentRoute.params.id as string));
         const displaySettingsDL = useDLChartDisplay(parseInt(currentRoute.params.id as string));
@@ -1031,6 +1063,7 @@ export default defineComponent({
             ).then((response) => {
                 showOutputs.value = response.data.showOutputs;
                 showProjects.value = response.data.showProjects;
+                showResearchInfrastructure.value = response.data.showResearchInfrastructure;
 
                 injectFairSignposting(response.headers as AxiosResponseHeaders);
 
@@ -1046,6 +1079,9 @@ export default defineComponent({
                             [fetchEmployees(false), fetchEmployees(true)];
                         if (showProjects.value) {
                             operations.push(fetchProjects());
+                        }
+                        if (showResearchInfrastructure.value) {
+                            operations.push(fetchResearchInfrastructures());
                         }
                         if (showOutputs.value) {
                             operations.push(fetchPublications());
@@ -1176,6 +1212,30 @@ export default defineComponent({
             projectsPage.value = 0;
             fetchProjects();
         });
+
+        const switchResearchInfrastructuresPage = (nextPage: number, pageSize: number, sortField?: string, sortDir?: string) => {
+            researchInfrastructuresPage.value = nextPage;
+            researchInfrastructuresSize.value = pageSize;
+            researchInfrastructuresSort.value = sortField ?? "";
+            researchInfrastructuresDirection.value = sortDir ?? "";
+            fetchResearchInfrastructures();
+        };
+
+        const fetchResearchInfrastructures = () => {
+            return ResearchInfrastructureService.findResearchInfrastructuresForOrganisationUnit(
+                parseInt(currentRoute.params.id as string),
+                false,
+                `&page=${researchInfrastructuresPage.value}&size=${researchInfrastructuresSize.value}&sort=${researchInfrastructuresSort.value},${researchInfrastructuresDirection.value}`
+            ).then((response) => {
+                researchInfrastructures.value = response.data.content.map(result => ({
+                    ...result.researchInfrastructure,
+                    associationPath: result.associationPath,
+                    directContributions: result.directContributions,
+                    personContributions: result.personContributions
+                }));
+                totalResearchInfrastructures.value = response.data.totalElements;
+            });
+        };
 
         const clearSortAndPerformProjectSearch = (tokenParams: string) => {
             projectSearchParams.value = tokenParams;
@@ -1420,6 +1480,11 @@ export default defineComponent({
                 fetchProjects();
             }
 
+            showResearchInfrastructure.value = configuration.showResearchInfrastructure;
+            if (configuration.showResearchInfrastructure) {
+                fetchResearchInfrastructures();
+            }
+
             updateSuccess();
         }
 
@@ -1513,7 +1578,9 @@ export default defineComponent({
             chartDisplayModalRef, dlDisplayModalRef, hasMoreInstitutionActions,
             isDigitalLibraryEnabled, projects, totalProjects, projectsRef,
             switchProjectsPage, selectedProjectStatuses, returnOnlyActiveProjects,
-            clearSortAndPerformProjectSearch
+            clearSortAndPerformProjectSearch, showResearchInfrastructure,
+            researchInfrastructures, totalResearchInfrastructures,
+            researchInfrastructuresRef, switchResearchInfrastructuresPage
         };
 }})
 
