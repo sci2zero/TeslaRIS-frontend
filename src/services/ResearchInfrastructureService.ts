@@ -1,7 +1,7 @@
 import type { AxiosResponse } from "axios";
 import { BaseService } from "./BaseService";
 import axios from "axios";
-import type { OrganisationUnitResearchInfrastructureContribution, PersonResearchInfrastructureContribution, ProjectResearchInfrastructure, ResearchInfrastructureDocumentRequest, ResearchInfrastructureDocumentResponse, ResearchInfrastructureIndex, ResearchInfrastructureKind, ResearchInfrastructureOperationalPeriod, ResearchInfrastructureRelationRequest, ResearchInfrastructureRelationResponse, ResearchInfrastructureRequest, ResearchInfrastructureResponse } from "@/models/ResearchInfrastructureModel";
+import type { OrganisationUnitResearchInfrastructure, OrganisationUnitResearchInfrastructureContribution, PersonResearchInfrastructureContribution, ProjectResearchInfrastructure, ResearchInfrastructureDocumentRequest, ResearchInfrastructureDocumentResponse, ResearchInfrastructureIndex, ResearchInfrastructureKind, ResearchInfrastructureOperationalPeriod, ResearchInfrastructureRelationRequest, ResearchInfrastructureRelationResponse, ResearchInfrastructureRequest, ResearchInfrastructureResponse } from "@/models/ResearchInfrastructureModel";
 import type { Page } from "@/models/Common";
 import { AccessRights, type DocumentFileResponse, ResourceType } from "@/models/DocumentFileModel";
 import { getNameFromOrdinal } from "@/utils/EnumUtil";
@@ -17,6 +17,10 @@ export class ResearchInfrastructureService extends BaseService {
       url += `&kinds=${kind}`;
     });
     return super.sendRequest(axios.get, url);
+  }
+
+  async findResearchInfrastructuresForOrganisationUnit(organisationUnitId: number, includeIndirect: boolean, parameters: string): Promise<AxiosResponse<Page<OrganisationUnitResearchInfrastructure>>> {
+    return super.sendRequest(axios.get, `research-infrastructure/for-organisation-unit/${organisationUnitId}?includeIndirect=${includeIndirect}${parameters}`);
   }
 
   async readResearchInfrastructure(researchInfrastructureId: number): Promise<AxiosResponse<ResearchInfrastructureResponse>> {

@@ -233,3 +233,16 @@ export interface ProjectResearchInfrastructure {
     relationDescription: MultilingualContent[];
     proofs?: DocumentFileResponse[];
 }
+
+export enum ResearchInfrastructureAssociationPath {
+    DIRECT = "DIRECT",
+    VIA_PERSONS = "VIA_PERSONS",
+    BOTH = "BOTH"
+}
+
+export interface OrganisationUnitResearchInfrastructure {
+    researchInfrastructure: ResearchInfrastructureIndex;
+    associationPath: ResearchInfrastructureAssociationPath;
+    directContributions: OrganisationUnitResearchInfrastructureContribution[];
+    personContributions: PersonResearchInfrastructureContribution[];
+}
