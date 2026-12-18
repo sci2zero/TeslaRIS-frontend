@@ -718,6 +718,8 @@ export default {
     researchInfrastructureAssociationRolesLabel: "Roles",
     includeIndirectResearchInfrastructureLabel: "Include infrastructure linked through researchers",
     linkResearchInfrastructureLabel: "Link research infrastructure",
+    createNewOrganisationUnitResearchInfrastructureLinkLabel: "Link research infrastructure",
+    updateOrganisationUnitResearchInfrastructureLinkLabel: "Update research infrastructure link",
     unlinkResearchInfrastructureMessage: "Are you sure you want to remove the link between this organisation unit and the research infrastructure?",
     accessInformationLabel: "Access information",
     instrumentDetailsLabel: "Equipment details",

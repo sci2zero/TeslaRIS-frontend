@@ -64,35 +64,64 @@
                             class="mt-1" size="small" color="primary" variant="flat">
                             {{ getResearchInfrastructureAssociationPathTitleFromValueAutoLocale(item.associationPath) }}
                         </v-chip>
-                        <div v-if="showRoles" class="mt-1 flex flex-col gap-1 text-sm" @click.stop>
-                            <span v-for="contribution in item.directContributions ?? []" :key="'organisation-unit-' + contribution.id">
-                                <localized-link class="text-primary" :to="'organisation-units/' + contribution.organisationUnitId">
+                        <div v-if="showRoles" class="mt-2 flex flex-col gap-1.5 text-sm" @click.stop>
+                            <div v-for="contribution in item.directContributions ?? []" :key="'organisation-unit-' + contribution.id" class="flex items-center gap-2">
+                                <v-icon size="16" class="shrink-0 text-slate-500">
+                                    mdi-domain
+                                </v-icon>
+                                <localized-link class="min-w-0 flex-1 text-primary" :to="'organisation-units/' + contribution.organisationUnitId">
                                     {{ organisationName(contribution) }}
                                 </localized-link>
-                                · {{ getOrganisationUnitResearchInfrastructureContributionTypeTitleFromValueAutoLocale(contribution.contributionType) }}
-                                <template v-if="allowLinkEditing">
-                                    <v-btn
-                                        icon="mdi-pencil"
-                                        variant="text"
-                                        size="x-small"
-                                        :aria-label="$t('updateLabel')"
-                                        @click="emit('editLink', item.databaseId, contribution)"
-                                    />
-                                    <v-btn
-                                        icon="mdi-delete"
-                                        variant="text"
-                                        size="x-small"
-                                        :aria-label="$t('deleteLabel')"
-                                        @click="emit('deleteLink', item.databaseId, contribution)"
-                                    />
-                                </template>
-                            </span>
-                            <span v-for="contribution in item.personContributions ?? []" :key="'person-' + contribution.id">
-                                <localized-link class="text-primary" :to="'persons/' + contribution.personId">
+                                <v-chip class="shrink-0" size="x-small" color="primary" variant="flat">
+                                    {{ getOrganisationUnitResearchInfrastructureContributionTypeTitleFromValueAutoLocale(contribution.contributionType) }}
+                                </v-chip>
+                                <v-menu v-if="allowLinkEditing" location="bottom end">
+                                    <template #activator="{ props: menuProps }">
+                                        <v-btn
+                                            v-bind="menuProps"
+                                            class="shrink-0"
+                                            icon="mdi-dots-vertical"
+                                            variant="text"
+                                            size="x-small"
+                                            :aria-label="$t('moreActionsLabel')"
+                                        />
+                                    </template>
+                                    <v-list density="compact" class="action-menu-list">
+                                        <v-list-item class="action-menu-item" @click="emit('editLink', item.databaseId, contribution)">
+                                            <template #prepend>
+                                                <v-icon size="18">
+                                                    mdi-pencil-outline
+                                                </v-icon>
+                                            </template>
+                                            <v-list-item-title class="text-body-2">
+                                                {{ $t("updateLabel") }}
+                                            </v-list-item-title>
+                                        </v-list-item>
+                                        <v-list-item class="action-menu-item" @click="emit('deleteLink', item.databaseId, contribution)">
+                                            <template #prepend>
+                                                <v-icon color="error" size="18">
+                                                    mdi-delete
+                                                </v-icon>
+                                            </template>
+                                            <v-list-item-title class="text-body-2">
+                                                {{ $t("removeLabel") }}
+                                            </v-list-item-title>
+                                        </v-list-item>
+                                    </v-list>
+                                </v-menu>
+                            </div>
+                            <div v-for="contribution in item.personContributions ?? []" :key="'person-' + contribution.id" class="flex items-center gap-2">
+                                <v-icon size="16" class="shrink-0 text-slate-500">
+                                    mdi-account
+                                </v-icon>
+                                <localized-link class="min-w-0 flex-1 text-primary" :to="'persons/' + contribution.personId">
                                     {{ personName(contribution) }}
                                 </localized-link>
-                                · {{ getPersonResearchInfrastructureContributionTypeTitleFromValueAutoLocale(contribution.contributionType) }}
-                            </span>
+                                <v-chip class="shrink-0" size="x-small" color="primary" variant="tonal">
+                                    {{ getPersonResearchInfrastructureContributionTypeTitleFromValueAutoLocale(contribution.contributionType) }}
+                                </v-chip>
+                                <span v-if="allowLinkEditing" class="w-8 shrink-0" />
+                            </div>
                         </div>
                     </entity-row-identity>
                 </div>
@@ -125,35 +154,64 @@
                     </v-chip>
                 </td>
                 <td v-if="showRoles" class="py-2">
-                    <div class="flex flex-col gap-1 text-sm">
-                        <span v-for="contribution in item.directContributions ?? []" :key="'organisation-unit-' + contribution.id">
-                            <localized-link class="text-primary" :to="'organisation-units/' + contribution.organisationUnitId">
+                    <div class="flex flex-col gap-1.5 text-sm">
+                        <div v-for="contribution in item.directContributions ?? []" :key="'organisation-unit-' + contribution.id" class="flex items-center gap-2">
+                            <v-icon size="16" class="shrink-0 text-slate-500">
+                                mdi-domain
+                            </v-icon>
+                            <localized-link class="min-w-0 flex-1 text-primary" :to="'organisation-units/' + contribution.organisationUnitId">
                                 {{ organisationName(contribution) }}
                             </localized-link>
-                            · {{ getOrganisationUnitResearchInfrastructureContributionTypeTitleFromValueAutoLocale(contribution.contributionType) }}
-                            <template v-if="allowLinkEditing">
-                                <v-btn
-                                    icon="mdi-pencil"
-                                    variant="text"
-                                    size="x-small"
-                                    :aria-label="$t('updateLabel')"
-                                    @click="emit('editLink', item.databaseId, contribution)"
-                                />
-                                <v-btn
-                                    icon="mdi-delete"
-                                    variant="text"
-                                    size="x-small"
-                                    :aria-label="$t('deleteLabel')"
-                                    @click="emit('deleteLink', item.databaseId, contribution)"
-                                />
-                            </template>
-                        </span>
-                        <span v-for="contribution in item.personContributions ?? []" :key="'person-' + contribution.id">
-                            <localized-link class="text-primary" :to="'persons/' + contribution.personId">
+                            <v-chip class="shrink-0" size="x-small" color="primary" variant="flat">
+                                {{ getOrganisationUnitResearchInfrastructureContributionTypeTitleFromValueAutoLocale(contribution.contributionType) }}
+                            </v-chip>
+                            <v-menu v-if="allowLinkEditing" location="bottom end">
+                                <template #activator="{ props: menuProps }">
+                                    <v-btn
+                                        v-bind="menuProps"
+                                        class="shrink-0"
+                                        icon="mdi-dots-vertical"
+                                        variant="text"
+                                        size="x-small"
+                                        :aria-label="$t('moreActionsLabel')"
+                                    />
+                                </template>
+                                <v-list density="compact" class="action-menu-list">
+                                    <v-list-item class="action-menu-item" @click="emit('editLink', item.databaseId, contribution)">
+                                        <template #prepend>
+                                            <v-icon size="18">
+                                                mdi-pencil-outline
+                                            </v-icon>
+                                        </template>
+                                        <v-list-item-title class="text-body-2">
+                                            {{ $t("updateLabel") }}
+                                        </v-list-item-title>
+                                    </v-list-item>
+                                    <v-list-item class="action-menu-item" @click="emit('deleteLink', item.databaseId, contribution)">
+                                        <template #prepend>
+                                            <v-icon color="error" size="18">
+                                                mdi-delete
+                                            </v-icon>
+                                        </template>
+                                        <v-list-item-title class="text-body-2">
+                                            {{ $t("removeLabel") }}
+                                        </v-list-item-title>
+                                    </v-list-item>
+                                </v-list>
+                            </v-menu>
+                        </div>
+                        <div v-for="contribution in item.personContributions ?? []" :key="'person-' + contribution.id" class="flex items-center gap-2">
+                            <v-icon size="16" class="shrink-0 text-slate-500">
+                                mdi-account
+                            </v-icon>
+                            <localized-link class="min-w-0 flex-1 text-primary" :to="'persons/' + contribution.personId">
                                 {{ personName(contribution) }}
                             </localized-link>
-                            · {{ getPersonResearchInfrastructureContributionTypeTitleFromValueAutoLocale(contribution.contributionType) }}
-                        </span>
+                            <v-chip class="shrink-0" size="x-small" color="primary" variant="tonal">
+                                {{ getPersonResearchInfrastructureContributionTypeTitleFromValueAutoLocale(contribution.contributionType) }}
+                            </v-chip>
+                            <span v-if="allowLinkEditing" class="w-8 shrink-0" />
+                        </div>
                     </div>
                 </td>
             </tr>
@@ -345,3 +403,21 @@ const setSortAndPageOption = (sortBy: {key: string, order: string}[], page: numb
 
 defineExpose({ setSortAndPageOption });
 </script>
+
+<style scoped>
+    .action-menu-list {
+        border-radius: 8px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .action-menu-item {
+        border-radius: 6px;
+        margin: 2px 4px;
+        transition: all 0.2s ease;
+    }
+
+    .action-menu-item:hover {
+        background-color: rgba(25, 118, 210, 0.08);
+    }
+</style>

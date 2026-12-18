@@ -499,7 +499,7 @@
                                 v-if="canEdit"
                                 :form-component="OrganisationUnitResearchInfrastructureContributionForm"
                                 :form-props="{ fixedOrganisationUnitId: organisationUnit?.id }"
-                                entity-name="OrganisationUnitResearchInfrastructureContribution"
+                                entity-name="OrganisationUnitResearchInfrastructureLink"
                                 @create="linkResearchInfrastructure"
                             >
                                 <template #activator="{ props: activatorProps }">
@@ -554,7 +554,7 @@
                         hide-activator
                         :form-component="OrganisationUnitResearchInfrastructureContributionForm"
                         :form-props="{ presetContribution: editedLink.contribution }"
-                        entity-name="OrganisationUnitResearchInfrastructureContribution"
+                        entity-name="OrganisationUnitResearchInfrastructureLink"
                         is-update
                         @update="updateLink"
                     />
