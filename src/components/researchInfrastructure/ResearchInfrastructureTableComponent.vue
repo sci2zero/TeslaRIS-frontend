@@ -59,6 +59,11 @@
                         <p v-if="item.location" class="mt-1 text-xs text-slate-500">
                             {{ item.location }}
                         </p>
+                        <v-chip
+                            v-if="showAssociationPath && item.associationPath"
+                            class="mt-1" size="small" color="primary" variant="flat">
+                            {{ getResearchInfrastructureAssociationPathTitleFromValueAutoLocale(item.associationPath) }}
+                        </v-chip>
                     </entity-row-identity>
                 </div>
             </entity-list-card>
@@ -84,6 +89,11 @@
                 <td>{{ getResearchInfrastructureKindTitleFromValueAutoLocale(item.kind) }}</td>
                 <td>{{ displayTextOrPlaceholder(typeNames(item)) }}</td>
                 <td>{{ displayTextOrPlaceholder(item.location) }}</td>
+                <td v-if="showAssociationPath">
+                    <v-chip v-if="item.associationPath" size="small" color="primary" variant="flat">
+                        {{ getResearchInfrastructureAssociationPathTitleFromValueAutoLocale(item.associationPath) }}
+                    </v-chip>
+                </td>
             </tr>
         </template>
     </responsive-data-table>
@@ -112,8 +122,9 @@
 import { ref, computed } from 'vue';
 import { isEqual } from 'lodash';
 import { useI18n } from 'vue-i18n';
-import type { ResearchInfrastructureIndex } from '@/models/ResearchInfrastructureModel';
+import type { ResearchInfrastructureTableItem } from '@/models/ResearchInfrastructureModel';
 import { getResearchInfrastructureKindTitleFromValueAutoLocale } from '@/i18n/researchInfrastructureKind';
+import { getResearchInfrastructureAssociationPathTitleFromValueAutoLocale } from '@/i18n/researchInfrastructureAssociationPath';
 import { displayTextOrPlaceholder } from '@/utils/StringUtil';
 import { toCyrillic, toLatin } from '@/i18n/serbianTransliteration';
 import ResponsiveDataTable from '@/components/core/ResponsiveDataTable.vue';
@@ -124,15 +135,17 @@ import ResearchInfrastructureService from '@/services/ResearchInfrastructureServ
 import { useUserRole } from '@/composables/useUserRole';
 
 const props = withDefaults(defineProps<{
-    researchInfrastructures: ResearchInfrastructureIndex[];
+    researchInfrastructures: ResearchInfrastructureTableItem[];
     totalResearchInfrastructures: number;
     hasActiveKindFilters?: boolean;
     embedded?: boolean;
     hideBulkActions?: boolean;
+    showAssociationPath?: boolean;
 }>(), {
     hasActiveKindFilters: false,
     embedded: false,
-    hideBulkActions: false
+    hideBulkActions: false,
+    showAssociationPath: false
 });
 
 const emit = defineEmits<{
@@ -145,7 +158,7 @@ const { isAdmin } = useUserRole();
 
 const allowBulkActions = computed(() => isAdmin.value && !props.hideBulkActions);
 
-const selectedResearchInfrastructures = ref<ResearchInfrastructureIndex[]>([]);
+const selectedResearchInfrastructures = ref<ResearchInfrastructureTableItem[]>([]);
 const notifications = ref<Map<string, string>>(new Map());
 const displayPersistentDialog = ref(false);
 
@@ -157,21 +170,24 @@ const localise = (sr = "", other = "") => {
     const toScript = i18n.locale.value.endsWith("cyr") ? toCyrillic : toLatin;
     return [...new Set(sr.split(" | ").map(part => toScript(part)))].join(" | ");
 };
-const name = (item: ResearchInfrastructureIndex) => {
+const name = (item: ResearchInfrastructureTableItem) => {
     const abbreviation = localise(item.nameAbbreviationSr, item.nameAbbreviationOther);
     const fullName = localise(item.nameSr, item.nameOther);
     return abbreviation ? `${fullName} (${abbreviation})` : fullName;
 };
-const typeNames = (item: ResearchInfrastructureIndex) => localise(item.typeNamesSr, item.typeNamesOther);
+const typeNames = (item: ResearchInfrastructureTableItem) => localise(item.typeNamesSr, item.typeNamesOther);
 
 const nameColumn = computed(() => i18n.t("nameColumn"));
 
-const headers = [
-    { title: computed(() => i18n.t("nameLabel")), align: "start", sortable: true, key: nameColumn },
-    { title: computed(() => i18n.t("researchInfrastructureKindLabel")), align: "start", sortable: true, key: "kind" },
-    { title: computed(() => i18n.t("researchInfrastructureTypesLabel")), align: "start", sortable: false, key: "types" },
-    { title: computed(() => i18n.t("locationLabel")), align: "start", sortable: false, key: "location" }
-];
+const headers = computed(() => [
+    { title: i18n.t("nameLabel"), align: "start", sortable: true, key: nameColumn.value },
+    { title: i18n.t("researchInfrastructureKindLabel"), align: "start", sortable: true, key: "kind" },
+    { title: i18n.t("researchInfrastructureTypesLabel"), align: "start", sortable: false, key: "types" },
+    { title: i18n.t("locationLabel"), align: "start", sortable: false, key: "location" },
+    ...(props.showAssociationPath ?
+        [{ title: i18n.t("researchInfrastructureAssociationPathLabel"), align: "start", sortable: false, key: "associationPath" }] :
+        [])
+]);
 
 const headersSortableMappings: Map<string, string> = new Map([
     ["nameSr", "name_sr_sortable"],

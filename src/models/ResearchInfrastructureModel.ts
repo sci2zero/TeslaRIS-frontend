@@ -240,6 +240,10 @@ export enum ResearchInfrastructureAssociationPath {
     BOTH = "BOTH"
 }
 
+export interface ResearchInfrastructureTableItem extends ResearchInfrastructureIndex {
+    associationPath?: ResearchInfrastructureAssociationPath;
+}
+
 export interface OrganisationUnitResearchInfrastructure {
     researchInfrastructure: ResearchInfrastructureIndex;
     associationPath: ResearchInfrastructureAssociationPath;
