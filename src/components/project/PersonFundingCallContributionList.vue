@@ -25,7 +25,7 @@
                 </strong>
             </h4>
 
-            <p>{{ contribution.dateFrom ? `${localiseDate(contribution.dateFrom)} - ${contribution.dateTo ? localiseDate(contribution.dateTo) : $t("presentLabel")}` : $t("currentLabel") }}</p>
+            <p>{{ contribution.dateFrom ? `${localiseFlexibleDate(contribution.dateFrom)} - ${contribution.dateTo ? localiseFlexibleDate(contribution.dateTo) : $t("presentLabel")}` : $t("currentLabel") }}</p>
             <div v-if="contribution.institutionIds?.length === 0">
                 <em>
                     {{ returnCurrentLocaleContent(contribution.displayAffiliationStatement) }}
@@ -50,7 +50,7 @@
 import LocalizedLink from '../localization/LocalizedLink.vue';
 import type { PersonFundingCallContribution } from '@/models/FundingCallModel';
 import { getTitleFromValueAutoLocale } from '@/i18n/fundingCallContributionType';
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseFlexibleDate } from '@/utils/DateUtil';
 import { VueDraggableNext as draggable } from 'vue-draggable-next';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
 

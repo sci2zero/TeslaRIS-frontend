@@ -1,4 +1,4 @@
-import type { AccessLevel, ApplicableEntityType, MultilingualContent } from "./Common";
+import type { AccessLevel, ApplicableEntityType, FlexibleDate, MultilingualContent } from "./Common";
 import type { DocumentFileResponse } from "./DocumentFileModel";
 import { type ResearchArea } from "./OrganisationUnitModel";
 
@@ -70,7 +70,7 @@ export interface AssessmentRulebookResponse {
     id: number;
     name: MultilingualContent[];
     description: MultilingualContent[];
-    issueDate: string;
+    issueDate: FlexibleDate;
     pdfFile?: DocumentFileResponse;
     publisherId: number;
     publisherName: MultilingualContent[];
@@ -80,15 +80,15 @@ export interface AssessmentRulebookResponse {
 export interface AssessmentRulebook {
     name: MultilingualContent[];
     description?: MultilingualContent[];
-    issueDate: string;
+    issueDate: FlexibleDate;
     publisherId?: number;
 }
 
 export interface Commission {
     description: MultilingualContent[];
     sources?: string[];
-    assessmentDateFrom: string;
-    assessmentDateTo: string;
+    assessmentDateFrom: FlexibleDate;
+    assessmentDateTo: FlexibleDate;
     formalDescriptionOfRule: string;
     recognisedResearchAreas: string[];
     isDefault: boolean;
@@ -99,8 +99,8 @@ export interface CommissionResponse {
     id: number;
     description: MultilingualContent[];
     sources?: string[];
-    assessmentDateFrom: string;
-    assessmentDateTo: string;
+    assessmentDateFrom: FlexibleDate;
+    assessmentDateTo: FlexibleDate;
     formalDescriptionOfRule: string;
     recognisedResearchAreas: string[];
     isDefault: boolean;

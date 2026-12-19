@@ -1,4 +1,4 @@
-import type { MultilingualContent } from "./Common";
+import type { FlexibleDate, MultilingualContent } from "./Common";
 import type { DocumentFileResponse } from "./DocumentFileModel";
 import { type PostalAddress } from "./PersonModel";
 import { ThesisType } from "./PublicationModel";
@@ -57,8 +57,8 @@ export interface OrganisationUnitRequest {
     legalEntity: boolean;
     sector?: OrganisationUnitSector;
     startup?: boolean;
-    dateEstablished?: string;
-    dateDissolved?: string;
+    dateEstablished?: FlexibleDate;
+    dateDissolved?: FlexibleDate;
     active?: boolean;
     numberOfEmployees?: string;
     postalAddress?: PostalAddress;
@@ -113,8 +113,8 @@ export interface OrganisationUnitResponse {
     superInstitutionName: MultilingualContent[];
     sector?: OrganisationUnitSector;
     startup?: boolean;
-    dateEstablished?: string;
-    dateDissolved?: string;
+    dateEstablished?: FlexibleDate;
+    dateDissolved?: FlexibleDate;
     active?: boolean;
     numberOfEmployees?: string;
     postalAddress?: PostalAddress;
@@ -130,8 +130,8 @@ export interface OrganisationUnitRelationResponse {
     sourceAffiliationStatement: MultilingualContent[];
     targetAffiliationStatement: MultilingualContent[];
     relationType: OrganisationUnitsRelationType;
-    dateFrom: string;
-    dateTo: string;
+    dateFrom?: FlexibleDate;
+    dateTo?: FlexibleDate;
     proofs: DocumentFileResponse[];
     sourceOrganisationUnitName: MultilingualContent[];
     sourceOrganisationUnitId: number;
@@ -144,8 +144,8 @@ export interface OrganisationUnitRelationRequest {
     sourceAffiliationStatement: MultilingualContent[];
     targetAffiliationStatement: MultilingualContent[];
     relationType: OrganisationUnitsRelationType;
-    dateFrom: string;
-    dateTo: string;
+    dateFrom?: FlexibleDate;
+    dateTo?: FlexibleDate;
     sourceOrganisationUnitId: number;
     targetOrganisationUnitId: number;
 }

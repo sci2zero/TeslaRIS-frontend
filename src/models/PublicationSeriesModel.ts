@@ -1,4 +1,4 @@
-import type { MultilingualContent } from "./Common";
+import type { FlexibleDate, MultilingualContent } from "./Common";
 import type { PersonContribution } from "./PersonModel";
 
 export interface PublicationSeries {
@@ -17,8 +17,8 @@ export interface PublicationSeries {
 export interface PersonPublicationSeriesContribution extends PersonContribution {
     contributionType: PublicationSeriesContributionType;
     isMainContributor?: boolean;
-    dateFrom?: string;
-    dateTo?: string;
+    dateFrom?: FlexibleDate | null;
+    dateTo?: FlexibleDate | null;
 }
 
 export enum PublicationSeriesContributionType {

@@ -33,20 +33,19 @@
                     </v-col>
                 </v-row>
                 <v-row>
-                    <v-col cols="6">
-                        <date-picker
+                    <v-col>
+                        <flexible-date-picker
                             v-model="dateOfAcquisition"
                             :label="$t('dateOfAcquisitionLabel')"
-                            color="primary"
-                            persistent
                         />
                     </v-col>
-                    <v-col cols="6">
-                        <date-picker
+                </v-row>
+                <v-row>
+                    <v-col>
+                        <flexible-date-picker
                             v-model="endDate"
                             :label="$t('endDateLabel')"
-                            color="primary"
-                            persistent
+                            :additional-rules="endAfterAcquisitionRules"
                         />
                     </v-col>
                 </v-row>
@@ -101,7 +100,7 @@ import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import { type PrizeResponse, PrizeType } from '@/models/PersonModel';
 import type { Prize } from '@/models/PersonModel';
-import DatePicker from '@/components/core/DatePicker.vue';
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import { useLanguageTags } from '@/composables/useLanguageTags';
 import { getPrizeTypesForGivenLocale, getPrizeTypeTitleFromValueAutoLocale } from '@/i18n/prizeType';
 import ResearchAreasSelection from '@/components/core/ResearchAreasSelection.vue';
@@ -112,7 +111,7 @@ import UiCheckbox from '@/components/ui/checkbox/Checkbox.vue';
 
 export default defineComponent({
     name: "PrizeForm",
-    components: { MultilingualTextInput, DatePicker, ResearchAreasSelection, UiInput, UiCheckbox },
+    components: { MultilingualTextInput, FlexibleDatePicker, ResearchAreasSelection, UiInput, UiCheckbox },
     props: {
         edit: {
             type: Boolean,
@@ -132,10 +131,12 @@ export default defineComponent({
         const isFormValid = ref(false);
         const { languageTags } = useLanguageTags();
 
-        const { requiredFieldRules } = useValidationUtils();
+        const { requiredFieldRules, flexibleDateRangeRules } = useValidationUtils();
 
-        const dateOfAcquisition = ref(props.presetPrize?.date);
-        const endDate = ref(props.presetPrize?.endDate);
+        const dateOfAcquisition = ref(props.presetPrize?.dateFrom ?? undefined);
+        const endDate = ref(props.presetPrize?.dateTo ?? undefined);
+        const endAfterAcquisitionRules = flexibleDateRangeRules(
+            () => dateOfAcquisition.value, () => endDate.value);
         const favorite = ref(props.presetPrize?.favorite);
         const title = ref([]);
         const description = ref([]);
@@ -157,8 +158,8 @@ export default defineComponent({
                 title: title.value,
                 description: description.value,
                 keywords: keywords.value,
-                date: dateOfAcquisition.value as string,
-                endDate: endDate.value as string,
+                dateFrom: dateOfAcquisition.value,
+                dateTo: endDate.value,
                 prizeType: selectedPrizeType.value.value,
                 favorite: favorite.value as boolean,
                 researchAreasId: researchAreaIds.value
@@ -179,7 +180,7 @@ export default defineComponent({
         return {
             isFormValid, toMultilingualTextInput, savePrize,
             languageTags, title, requiredFieldRules, prizeTypes,
-            dateOfAcquisition, description, keywords, endDate,
+            dateOfAcquisition, description, keywords, endDate, endAfterAcquisitionRules,
             selectedPrizeType, favorite, researchAreasSelectionRef,
             presetResearchAreas, researchAreaIds, saveResearchAreas
         };

@@ -59,7 +59,7 @@ import { useI18n } from 'vue-i18n';
 import { onMounted } from 'vue';
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import { removeTrailingPipeRegex } from '@/utils/StringUtil';
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseDate, localiseFlexibleDate } from '@/utils/DateUtil';
 import GenericCrudModal from '../core/GenericCrudModal.vue';
 import PersonSubmissionForm from './PersonSubmissionForm.vue';
 import PersonPublicationsTooltip from './PersonPublicationsTooltip.vue';
@@ -213,7 +213,7 @@ export default defineComponent({
         );
 
         const selectNewlyAddedPerson = (person: BasicPerson) => {
-            const toSelect = {title: `${person.personName.firstname} ${person.personName.otherName} ${person.personName.lastname} | ${person.localBirthDate ? localiseDate(person.localBirthDate) : i18n.t("unknownBirthdateMessage")}` , value: person.id as number};
+            const toSelect = {title: `${person.personName.firstname} ${person.personName.otherName} ${person.personName.lastname} | ${person.birthDate ? localiseFlexibleDate(person.birthDate) : i18n.t("unknownBirthdateMessage")}` , value: person.id as number};
             persons.value.push(toSelect);
 
             if (props.multiple) {

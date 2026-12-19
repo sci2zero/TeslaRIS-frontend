@@ -118,16 +118,15 @@
                     />
                 </div>
             </div>
-            <div v-if="!basic" class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <date-picker
+            <div v-if="!basic" class="mt-3 grid grid-cols-1 gap-3">
+                <flexible-date-picker
                     v-model="dateFrom"
                     :label="$t('fromLabel')"
-                    color="primary"
                 />
-                <date-picker
+                <flexible-date-picker
                     v-model="dateTo"
                     :label="$t('toLabel')"
-                    color="primary"
+                    :additional-rules="dateToAfterDateFromRules"
                 />
             </div>
         </section>
@@ -230,12 +229,12 @@ import lodash from "lodash";
 import { watch } from "vue";
 import type { PersonName } from "@/models/PersonModel";
 import type { PropType } from "vue";
-import type { LanguageTagResponse, MultilingualContent } from "@/models/Common";
+import type { FlexibleDate, LanguageTagResponse, MultilingualContent } from "@/models/Common";
 import { returnCurrentLocaleContent, toMultilingualTextInput } from "@/i18n/MultilingualContentUtil";
 import { onMounted } from "vue";
 import LanguageService from "@/services/LanguageService";
 import InvolvementService from "@/services/InvolvementService";
-import { localiseDate } from "@/utils/DateUtil";
+import { localiseDate, localiseFlexibleDate } from "@/utils/DateUtil";
 import { foldSerbianText, removeTrailingPipeRegex } from "@/utils/StringUtil";
 import GenericCrudModal from "./GenericCrudModal.vue";
 import PersonSubmissionForm from "../person/PersonSubmissionForm.vue";
@@ -247,7 +246,7 @@ import { type AxiosResponse } from "axios";
 import PersonPublicationsTooltip from "../person/PersonPublicationsTooltip.vue";
 import { type ResearchArea } from "@/models/OrganisationUnitModel.js";
 import ResearchAreasSelection from "./ResearchAreasSelection.vue";
-import DatePicker from "./DatePicker.vue";
+import FlexibleDatePicker from "./FlexibleDatePicker.vue";
 import UiInput from "@/components/ui/input/Input.vue";
 import OrganisationUnitAutocompleteSearch from "@/components/organisationUnit/OrganisationUnitAutocompleteSearch.vue";
 import ChoiceCards from "@/components/ui/choice-cards/ChoiceCards.vue";
@@ -255,22 +254,22 @@ import ChoiceCards from "@/components/ui/choice-cards/ChoiceCards.vue";
 
 export default defineComponent({
     name: "PersonContributionBase",
-    components: { MultilingualTextInput, GenericCrudModal, PersonPublicationsTooltip, ResearchAreasSelection, DatePicker, UiInput, OrganisationUnitAutocompleteSearch, ChoiceCards },
+    components: { MultilingualTextInput, GenericCrudModal, PersonPublicationsTooltip, ResearchAreasSelection, FlexibleDatePicker, UiInput, OrganisationUnitAutocompleteSearch, ChoiceCards },
     props: {
         basic: {
             type: Boolean,
             default: false
         },
         presetContributionValue: {
-            type: Object as PropType<{personId: number, description: MultilingualContent[], affiliationStatement: MultilingualContent[], selectedOtherName: string[], institutionIds: number[], researchAreas: ResearchArea[], dateFrom: string, dateTo: string}>,
+            type: Object as PropType<{personId: number, description: MultilingualContent[], affiliationStatement: MultilingualContent[], selectedOtherName: string[], institutionIds: number[], researchAreas: ResearchArea[], dateFrom?: FlexibleDate | null, dateTo?: FlexibleDate | null}>,
             default: () => ({
                 personId: -1,
                 description: [],
                 affiliationStatement: [],
                 selectedOtherName: [],
                 researchAreas: [],
-                dateFrom: "",
-                dateTo: ""
+                dateFrom: undefined,
+                dateTo: undefined
             })
         },
         allowExternalAssociate: {
@@ -317,8 +316,8 @@ export default defineComponent({
         const firstName = ref("");
         const middleName = ref("");
         const lastName = ref("");
-        const dateFrom = ref("");
-        const dateTo = ref("");
+        const dateFrom = ref<FlexibleDate | undefined>();
+        const dateTo = ref<FlexibleDate | undefined>();
 
         const presetResearchAreas = ref<ResearchArea[]>([]);
         const researchAreaIds = ref<number[]>([]);
@@ -334,7 +333,8 @@ export default defineComponent({
         const personAffiliations = ref<{ title: string, value: number }[]>([]);
         const presetAffiliations = ref<number[]>([]);
 
-        const { requiredFieldRules, requiredSelectionRules } = useValidationUtils();
+        const { requiredFieldRules, requiredSelectionRules, flexibleDateRangeRules } = useValidationUtils();
+        const dateToAfterDateFromRules = flexibleDateRangeRules(() => dateFrom.value, () => dateTo.value);
 
         const i18n = useI18n();
         const personOtherNamePlaceholder = ref({title: "", value: -1});
@@ -497,8 +497,8 @@ export default defineComponent({
 
                 presetResearchAreas.value = props.presetContributionValue?.researchAreas as ResearchArea[];
                 researchAreaIds.value = props.presetContributionValue?.researchAreas?.map(researchArea => researchArea.id) as number[];
-                dateFrom.value = props.presetContributionValue.dateFrom;
-                dateTo.value = props.presetContributionValue.dateTo;
+                dateFrom.value = props.presetContributionValue.dateFrom ?? undefined;
+                dateTo.value = props.presetContributionValue.dateTo ?? undefined;
 
                 if (props.presetContributionValue.affiliationStatement?.length > 0) {
                     enterExternalOU.value = true;
@@ -531,7 +531,7 @@ export default defineComponent({
                             if (otherName.dateFrom) {
                                 personOtherNames.value.push(
                                     {
-                                        title: `${constructDisplayName(otherName)} | ${otherName.dateFrom} - ${otherName.dateTo ? otherName.dateTo : "*"}`, 
+                                        title: `${constructDisplayName(otherName)} | ${localiseFlexibleDate(otherName.dateFrom)} - ${otherName.dateTo ? localiseFlexibleDate(otherName.dateTo) : "*"}`, 
                                         value: otherName as PersonName
                                     }
                                 );
@@ -610,7 +610,7 @@ export default defineComponent({
                 response.data.personOtherNames.forEach((otherName) => {
                     personOtherNames.value.push(
                         {
-                            title: `${constructDisplayName(otherName)}` + (otherName.dateFrom ? ` | ${otherName.dateFrom} - ${otherName.dateTo ? otherName.dateTo : "*"}` : ""),
+                            title: `${constructDisplayName(otherName)}` + (otherName.dateFrom ? ` | ${localiseFlexibleDate(otherName.dateFrom)} - ${otherName.dateTo ? localiseFlexibleDate(otherName.dateTo) : "*"}` : ""),
                             value: otherName as PersonName
                         }
                     )
@@ -708,7 +708,7 @@ export default defineComponent({
         };
 
         const sendContentToParent = () => {
-            let otherName = ["", "", "", null, null];
+            let otherName: (string | FlexibleDate | null | undefined)[] = ["", "", "", null, null];
             
             if (selectedOtherName.value && selectedOtherName.value?.value !== -1) {
                 const personOtherName = selectedOtherName.value?.value as PersonName;
@@ -716,8 +716,8 @@ export default defineComponent({
                     personOtherName.firstname,
                     personOtherName.otherName,
                     personOtherName.lastname,
-                    personOtherName.dateFrom as string,
-                    personOtherName.dateTo as string
+                    personOtherName.dateFrom,
+                    personOtherName.dateTo
                 ];
             }
 
@@ -832,7 +832,7 @@ export default defineComponent({
 
         const selectNewlyAddedPerson = (person: BasicPerson) => {
             const toSelect = {
-                title: `${person.personName.firstname} ${person.personName.otherName} ${person.personName.lastname} | ${person.localBirthDate ? localiseDate(person.localBirthDate) : i18n.t("unknownBirthdateMessage")}`, 
+                title: `${person.personName.firstname} ${person.personName.otherName} ${person.personName.lastname} | ${person.birthDate ? localiseFlexibleDate(person.birthDate) : i18n.t("unknownBirthdateMessage")}`, 
                 value: person.id as number
             };
             persons.value.push(toSelect);
@@ -1003,7 +1003,7 @@ export default defineComponent({
             constructExternalCollaboratorFromInput, onAutocompleteBlur, onNamePartUpdate,
             presetPersonNameForCreation, setContributor, selectExistingSelectedPerson,
             externalInstitutionSuggestions, returnCurrentLocaleContent,
-            dateFrom, dateTo, presetResearchAreas, saveResearchAreas
+            dateFrom, dateTo, presetResearchAreas, saveResearchAreas, dateToAfterDateFromRules
         };
     }
 });

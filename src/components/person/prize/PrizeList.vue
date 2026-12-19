@@ -22,8 +22,8 @@
                         <h4 class="text-sm font-semibold text-slate-800">
                             {{ returnCurrentLocaleContent(prize.title) }}
                         </h4>
-                        <p v-if="prize.date" class="mt-1 text-xs text-slate-500">
-                            {{ localiseDate(prize.date) }}
+                        <p v-if="prize.dateFrom" class="mt-1 text-xs text-slate-500">
+                            {{ localiseFlexibleDate(prize.dateFrom) }}
                         </p>
                     </div>
                     <prize-modal
@@ -89,7 +89,7 @@ import LandingSectionCard from '@/components/landing/LandingSectionCard.vue';
 import PrizeModal from './PrizeModal.vue';
 import { ref } from 'vue';
 import PrizeService from '@/services/PrizeService';
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseFlexibleDate } from '@/utils/DateUtil';
 import { VueDraggableNext } from 'vue-draggable-next'
 import { useCrisContextInformation } from '@/composables/useCrisContextInformation.js';
 
@@ -168,7 +168,7 @@ export default defineComponent({
             addPrizeProof, updatePrizeProof,
             deletePrizeProof, menus,
             returnCurrentLocaleContent, createPrize,
-            updatePrize, deletePrize, localiseDate,
+            updatePrize, deletePrize, localiseFlexibleDate,
             isDigitalRepositoryEnabled
         };
     }

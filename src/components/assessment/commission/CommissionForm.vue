@@ -13,19 +13,20 @@
         </v-row>
         <v-row>
             <v-col>
-                <date-picker
+                <flexible-date-picker
                     v-model="dateFrom"
                     :label="$t('fromLabel') + '*'"
-                    color="primary"
                     required
                 />
             </v-col>
+        </v-row>
+        <v-row>
             <v-col>
-                <date-picker
+                <flexible-date-picker
                     v-model="dateTo"
                     :label="$t('toLabel') + '*'"
-                    color="primary"
                     required
+                    :additional-rules="dateToAfterDateFromRules"
                 />
             </v-col>
         </v-row>
@@ -80,12 +81,12 @@
 import { defineComponent, type PropType } from 'vue';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
 import { ref } from 'vue';
-import type { MultilingualContent } from '@/models/Common';
+import type { FlexibleDate, MultilingualContent } from '@/models/Common';
 import { onMounted } from 'vue';
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import { returnCurrentLocaleContent, toMultilingualTextInput } from '@/i18n/MultilingualContentUtil';
 import type { Commission, CommissionResponse } from '@/models/AssessmentModel';
-import DatePicker from '@/components/core/DatePicker.vue';
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import CommissionService from '@/services/assessment/CommissionService';
 import AssessmentResearchAreaService from '@/services/assessment/AssessmentResearchAreaService';
 import { useLanguageTags } from '@/composables/useLanguageTags';
@@ -93,7 +94,7 @@ import { useLanguageTags } from '@/composables/useLanguageTags';
 
 export default defineComponent({
     name: "CommissionForm",
-    components: { MultilingualTextInput, DatePicker },
+    components: { MultilingualTextInput, FlexibleDatePicker },
     props: {
         presetCommission: {
             type: Object as PropType<CommissionResponse | undefined>,
@@ -145,20 +146,21 @@ export default defineComponent({
 
         const name = ref<any>([]);
         const description = ref<any>(props.presetCommission?.description ? props.presetCommission?.description : []);
-        const dateFrom = ref(props.presetCommission?.assessmentDateFrom ? props.presetCommission.assessmentDateFrom : undefined);
-        const dateTo = ref(props.presetCommission?.assessmentDateTo ? props.presetCommission.assessmentDateTo : undefined);
+        const dateFrom = ref(props.presetCommission?.assessmentDateFrom ?? undefined);
+        const dateTo = ref(props.presetCommission?.assessmentDateTo ?? undefined);
         const isDefault = ref(props.presetCommission?.isDefault ? props.presetCommission?.isDefault : false);
         const isReportingCommission = ref(props.presetCommission?.isReportingCommission ? props.presetCommission?.isReportingCommission : false);
 
-        const { requiredFieldRules, requiredSelectionRules, requiredMultiSelectionRules } = useValidationUtils();
+        const { requiredFieldRules, requiredSelectionRules, requiredMultiSelectionRules, flexibleDateRangeRules } = useValidationUtils();
+        const dateToAfterDateFromRules = flexibleDateRangeRules(() => dateFrom.value, () => dateTo.value);
 
         const formalDescriptionOfRule = ref<{ title: string, value: string }>({title: props.presetCommission ? props.presetCommission.formalDescriptionOfRule as string : "", value: props.presetCommission ? props.presetCommission.formalDescriptionOfRule as string : ""});
 
         const submit = () => {
             const commission: Commission = {
                 description: description.value as MultilingualContent[],
-                assessmentDateFrom: dateFrom.value as string,
-                assessmentDateTo: dateTo.value as string,
+                assessmentDateFrom: dateFrom.value as FlexibleDate,
+                assessmentDateTo: dateTo.value as FlexibleDate,
                 formalDescriptionOfRule: formalDescriptionOfRule.value.value,
                 recognisedResearchAreas: selectedResearchAreas.value.map(researchArea => researchArea.value),
                 isDefault: isDefault.value,
@@ -175,7 +177,7 @@ export default defineComponent({
             toMultilingualTextInput,
             languageTags, requiredFieldRules,
             requiredSelectionRules, submit,
-            dateFrom, dateTo, ruleEngines,
+            dateFrom, dateTo, ruleEngines, dateToAfterDateFromRules,
             formalDescriptionOfRule, isDefault,
             researchAreas, selectedResearchAreas,
             requiredMultiSelectionRules,

@@ -78,6 +78,95 @@ export const localiseFlexibleDate = (date: FlexibleDate | undefined) => {
     return `${day}.${month}.${year}.`;
 };
 
+export const isValidFlexibleDate = (date: FlexibleDate | undefined | null): date is FlexibleDate => {
+    if (!date || !date.year || date.year < 1) {
+        return false;
+    }
+
+    if (date.day && !date.month) {
+        return false;
+    }
+
+    return DateTime.fromObject({ year: date.year, month: date.month ?? 1, day: date.day ?? 1 }).isValid;
+};
+
+export const flexibleDateStart = (date: FlexibleDate | undefined | null): string | undefined => {
+    if (!isValidFlexibleDate(date)) {
+        return undefined;
+    }
+
+    return DateTime.fromObject({ year: date.year, month: date.month ?? 1, day: date.day ?? 1 }).toISODate() ?? undefined;
+};
+
+export const flexibleDateEnd = (date: FlexibleDate | undefined | null): string | undefined => {
+    if (!isValidFlexibleDate(date)) {
+        return undefined;
+    }
+
+    if (!date.month) {
+        return DateTime.fromObject({ year: date.year }).endOf("year").toISODate() ?? undefined;
+    }
+
+    if (!date.day) {
+        return DateTime.fromObject({ year: date.year, month: date.month }).endOf("month").toISODate() ?? undefined;
+    }
+
+    return DateTime.fromObject({ year: date.year, month: date.month, day: date.day }).toISODate() ?? undefined;
+};
+
+export const isFlexibleDateRangeOrdered = (from: FlexibleDate | undefined | null, to: FlexibleDate | undefined | null): boolean => {
+    const start = flexibleDateStart(from);
+    const end = flexibleDateEnd(to);
+
+    if (!start || !end) {
+        return true;
+    }
+
+    return start <= end;
+};
+
+export const compareFlexibleDatesByStart = (first: FlexibleDate | undefined | null, second: FlexibleDate | undefined | null): number => {
+    const firstStart = flexibleDateStart(first);
+    const secondStart = flexibleDateStart(second);
+
+    if (firstStart === secondStart) {
+        return 0;
+    }
+
+    if (!firstStart) {
+        return 1;
+    }
+
+    if (!secondStart) {
+        return -1;
+    }
+
+    return firstStart < secondStart ? -1 : 1;
+};
+
+export const localiseFlexibleDateRange = (from: FlexibleDate | undefined | null, to: FlexibleDate | undefined | null): string => {
+    const localisedFrom = localiseFlexibleDate(from ?? undefined);
+    const localisedTo = localiseFlexibleDate(to ?? undefined);
+
+    if (!localisedFrom && !localisedTo) {
+        return "";
+    }
+
+    if (localisedFrom === localisedTo) {
+        return localisedFrom;
+    }
+
+    if (!localisedTo) {
+        return `${localisedFrom} -`;
+    }
+
+    if (!localisedFrom) {
+        return `- ${localisedTo}`;
+    }
+
+    return `${localisedFrom} - ${localisedTo}`;
+};
+
 export const localiseDateRange = (from: string, to: string): string => {
     if(!from || !to) {
         return "";

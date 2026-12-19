@@ -53,13 +53,13 @@
                                     {{ $t("startDateLabel") }}:
                                 </div>
                                 <div v-if="commission?.assessmentDateFrom" class="response">
-                                    {{ localiseDate(commission.assessmentDateFrom) }}
+                                    {{ localiseFlexibleDate(commission.assessmentDateFrom) }}
                                 </div>
                                 <div v-if="commission?.assessmentDateTo">
                                     {{ $t("endDateLabel") }}:
                                 </div>
                                 <div v-if="commission?.assessmentDateTo" class="response">
-                                    {{ localiseDate(commission.assessmentDateTo) }}
+                                    {{ localiseFlexibleDate(commission.assessmentDateTo) }}
                                 </div>
                                 <div v-if="commission?.formalDescriptionOfRule">
                                     {{ $t("classificationRuleLabel") }}:
@@ -123,7 +123,7 @@
 </template>
 
 <script lang="ts">
-import type { LanguageTagResponse, MultilingualContent } from '@/models/Common';
+import type { FlexibleDate, LanguageTagResponse, MultilingualContent } from '@/models/Common';
 import { onMounted } from 'vue';
 import { defineComponent, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -133,7 +133,7 @@ import LanguageService from '@/services/LanguageService';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
 import { type CommissionRelationResponse, type Commission, type CommissionResponse, type AssessmentResearchArea } from '@/models/AssessmentModel';
 import CommissionService from '@/services/assessment/CommissionService';
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseFlexibleDate } from '@/utils/DateUtil';
 import GenericCrudModal from '@/components/core/GenericCrudModal.vue';
 import CommissionForm from '@/components/assessment/commission/CommissionForm.vue';
 import Toast from '@/components/core/Toast.vue';
@@ -233,8 +233,8 @@ export default defineComponent({
         const performUpdate = (reload: boolean) => {
             const updateRequest: Commission = {
                 description: commission.value?.description as MultilingualContent[],
-                assessmentDateFrom: commission.value?.assessmentDateFrom as string,
-                assessmentDateTo: commission.value?.assessmentDateTo as string,
+                assessmentDateFrom: commission.value?.assessmentDateFrom as FlexibleDate,
+                assessmentDateTo: commission.value?.assessmentDateTo as FlexibleDate,
                 formalDescriptionOfRule: commission.value?.formalDescriptionOfRule as string,
                 recognisedResearchAreas: commission.value?.recognisedResearchAreas as string[],
                 isDefault: commission.value?.isDefault as boolean,
@@ -266,7 +266,7 @@ export default defineComponent({
 
         return {
             commission, icon, returnCurrentLocaleContent,
-            updateBasicInfo, localiseDate, snackbarMessage,
+            updateBasicInfo, localiseFlexibleDate, snackbarMessage,
             updateDescription, snackbar, navigateToTargetCommission,
             CommissionForm, commissionRelations, fetchRelations,
             currentTab, getResearchAreaTitle, institutionId

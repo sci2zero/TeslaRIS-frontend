@@ -1,4 +1,4 @@
-import type { MonetaryAmount, MultilingualContent } from "@/models/Common";
+import type { FlexibleDate, MonetaryAmount, MultilingualContent } from "@/models/Common";
 import type { PersonContribution } from "@/models/PersonModel";
 import type { Funding, FundingPart, PrepopulatedFundingMetadata } from "@/models/FundingModel";
 
@@ -111,8 +111,8 @@ export interface OrganisationUnitProjectContribution {
     contributionDescription: MultilingualContent[];
     contributionType: OrganisationUnitProjectContributionType;
     orderNumber: number;
-    dateFrom?: string;
-    dateTo?: string;
+    dateFrom?: FlexibleDate | null;
+    dateTo?: FlexibleDate | null;
     uris?: string[];
     isMainContributor?: boolean;
     fundingParts?: FundingPart[];

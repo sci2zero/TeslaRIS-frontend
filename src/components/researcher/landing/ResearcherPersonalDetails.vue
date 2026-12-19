@@ -35,7 +35,7 @@
                     {{ person?.personName?.lastname }}
                 </landing-detail-field>
                 <landing-detail-field :label="t('birthdateLabel')" class="min-w-0 break-words">
-                    {{ (((isResearcher || isAdmin) && canEdit) || person?.showFullBirthdate) ? formatDate(person?.personalInfo?.localBirthDate) : person?.personalInfo?.localBirthDate?.slice(0, 4) }}
+                    {{ (((isResearcher || isAdmin) && canEdit) || person?.showFullBirthdate) ? formatBirthDate(person?.personalInfo?.birthDate) : person?.personalInfo?.birthDate?.year }}
                 </landing-detail-field>
                 <landing-detail-field :label="t('placeOfBirthLabel')" class="min-w-0 break-words">
                     {{ person?.personalInfo?.placeOfBirth || t("notYetSetMessage") }}
@@ -293,7 +293,8 @@ import { useUserRole } from "@/composables/useUserRole";
 import LandingSectionCard from "@/components/landing/LandingSectionCard.vue";
 import LandingDetailField from "@/components/landing/LandingDetailField.vue";
 import GenericCrudModal from "@/components/core/GenericCrudModal.vue";
-import { ApplicableEntityType } from "@/models/Common";
+import { ApplicableEntityType, type FlexibleDate } from "@/models/Common";
+import { localiseFlexibleDate } from "@/utils/DateUtil";
 import type { EntityIdentifierResponse } from "@/models/IdentifierModel";
 import EntityIdentifiersList from "@/components/core/identifiers/EntityIdentifiersList.vue";
 
@@ -322,14 +323,8 @@ const activeEmployments = computed(() =>
     props.employments.filter(employment => !employment.dateTo)
 );
 
-const formatDate = (dateString: string | null | undefined): string => {
-    if (!dateString) return "-";
-    try {
-        const date = new Date(dateString);
-        return date.toLocaleDateString("sr-RS");
-    } catch {
-        return dateString;
-    }
+const formatBirthDate = (date: FlexibleDate | null | undefined): string => {
+    return localiseFlexibleDate(date ?? undefined) || "-";
 };
 
 const formatSex = (sex: Sex | null | undefined): string => {

@@ -38,8 +38,8 @@
                         {{ returnCurrentLocaleContent(row.item.description) }}
                     </localized-link>
                 </td>
-                <td>{{ displayTextOrPlaceholder(localiseDate(row.item.assessmentDateFrom)) }}</td>
-                <td>{{ displayTextOrPlaceholder(localiseDate(row.item.assessmentDateTo)) }}</td>
+                <td>{{ displayTextOrPlaceholder(localiseFlexibleDate(row.item.assessmentDateFrom)) }}</td>
+                <td>{{ displayTextOrPlaceholder(localiseFlexibleDate(row.item.assessmentDateTo)) }}</td>
                 <td>
                     {{ row.item.formalDescriptionOfRule }}
                 </td>
@@ -76,7 +76,7 @@ import { getTitleFromValueAutoLocale } from '@/i18n/userType';
 import type { Commission, CommissionResponse } from '@/models/AssessmentModel';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
 import CommissionService from '@/services/assessment/CommissionService';
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseFlexibleDate } from '@/utils/DateUtil';
 import LocalizedLink from '@/components/localization/LocalizedLink.vue';
 import GenericCrudModal from '@/components/core/GenericCrudModal.vue';
 import CommissionForm from './CommissionForm.vue';
@@ -177,7 +177,7 @@ export default defineComponent({
         return {headers, snackbar, snackbarText, timeout, refreshTable,
             tableOptions, deleteSelection, displayTextOrPlaceholder,
             getTitleFromValueAutoLocale, returnCurrentLocaleContent,
-            selectedCommissions, notifications, localiseDate,
+            selectedCommissions, notifications, localiseFlexibleDate,
             CommissionForm, createNewCommission, displayPersistentDialog,
             startDeletionProcess
         };

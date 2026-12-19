@@ -90,10 +90,10 @@
                         {{ displayTextOrPlaceholder(getOrganisationUnitProjectContributionTypeTitleFromValueAutoLocale(item.contributionType)) }}
                     </td>
                     <td class="text-sm text-slate-600">
-                        {{ displayTextOrPlaceholder(localiseDate(item.dateFrom)) }}
+                        {{ displayTextOrPlaceholder(localiseFlexibleDate(item.dateFrom ?? undefined)) }}
                     </td>
                     <td class="text-sm text-slate-600">
-                        {{ displayTextOrPlaceholder(localiseDate(item.dateTo)) }}
+                        {{ displayTextOrPlaceholder(localiseFlexibleDate(item.dateTo ?? undefined)) }}
                     </td>
                 </tr>
             </template>
@@ -166,7 +166,7 @@ import ProjectRelationGlance from "./ProjectRelationGlance.vue";
 import { getOrganisationUnitProjectContributionTypeTitleFromValueAutoLocale } from "@/i18n/organisationUnitProjectContributionType";
 import { returnCurrentLocaleContent } from "@/i18n/MultilingualContentUtil";
 import { displayTextOrPlaceholder } from "@/utils/StringUtil";
-import { localiseDate } from "@/utils/DateUtil";
+import { flexibleDateEnd, flexibleDateStart, localiseFlexibleDate } from "@/utils/DateUtil";
 import { useUserRole } from "@/composables/useUserRole";
 
 const props = withDefaults(defineProps<{
@@ -197,14 +197,14 @@ const openGlance = (item: OrganisationUnitProjectContribution) => {
 const recordLink = (item: OrganisationUnitProjectContribution) => item.organisationUnitId && item.organisationUnitId > 0 ? 'organisation-units/' + item.organisationUnitId : undefined;
 const glanceFields = (item: OrganisationUnitProjectContribution) => [
     { label: i18n.t("contributionTypeLabel"), value: getOrganisationUnitProjectContributionTypeTitleFromValueAutoLocale(item.contributionType) },
-    { label: i18n.t("dateFromLabel"), value: localiseDate(item.dateFrom) },
-    { label: i18n.t("dateToLabel"), value: localiseDate(item.dateTo) },
+    { label: i18n.t("dateFromLabel"), value: localiseFlexibleDate(item.dateFrom ?? undefined) },
+    { label: i18n.t("dateToLabel"), value: localiseFlexibleDate(item.dateTo ?? undefined) },
     { label: i18n.t("descriptionLabel"), value: returnCurrentLocaleContent(item.contributionDescription) }
 ];
 
 const { tableOptions, pagedItems, updateTableOptions } = useLocalTable(
     computed(() => props.organisations), i18n.locale,
-    (item, key) => key === "name" ? institutionName(item) : key === "dateFrom" ? item.dateFrom : item.dateTo,
+    (item, key) => key === "name" ? institutionName(item) : key === "dateFrom" ? flexibleDateStart(item.dateFrom) : flexibleDateEnd(item.dateTo),
     (a, b) => a.orderNumber - b.orderNumber
 );
 

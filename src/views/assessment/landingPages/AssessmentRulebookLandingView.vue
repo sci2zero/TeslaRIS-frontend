@@ -64,7 +64,7 @@
                                     {{ $t("issueDateLabel") }}:
                                 </div>
                                 <div v-if="assessmentRulebook?.issueDate" class="response">
-                                    {{ localiseDate(assessmentRulebook.issueDate) }}
+                                    {{ localiseFlexibleDate(assessmentRulebook.issueDate) }}
                                 </div>
                                 <div v-if="assessmentRulebook?.publisherId">
                                     {{ $t("publisherLabel") }}:
@@ -105,7 +105,7 @@
 </template>
 
 <script lang="ts">
-import type { LanguageTagResponse, MultilingualContent, Page } from '@/models/Common';
+import type { FlexibleDate, LanguageTagResponse, MultilingualContent, Page } from '@/models/Common';
 import { onMounted } from 'vue';
 import { defineComponent, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -119,7 +119,7 @@ import LocalizedLink from '@/components/localization/LocalizedLink.vue';
 import type { AssessmentMeasure, AssessmentRulebook, AssessmentRulebookResponse } from '@/models/AssessmentModel';
 import AssessmentRulebookService from '@/services/assessment/AssessmentRulebookService';
 import type { DocumentFile } from '@/models/DocumentFileModel';
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseFlexibleDate } from '@/utils/DateUtil';
 import DocumentFileService from '@/services/DocumentFileService';
 import AssessmentRulebookForm from '@/components/assessment/assessmentRulebook/AssessmentRulebookForm.vue';
 import GenericCrudModal from '@/components/core/GenericCrudModal.vue';
@@ -230,7 +230,7 @@ export default defineComponent({
             const updateRequest: AssessmentRulebook = {
                 name: assessmentRulebook.value?.name as MultilingualContent[],
                 description: assessmentRulebook.value?.description as MultilingualContent[],
-                issueDate: assessmentRulebook.value?.issueDate as string,
+                issueDate: assessmentRulebook.value?.issueDate as FlexibleDate,
                 publisherId: assessmentRulebook.value?.publisherId
             }
 
@@ -270,7 +270,7 @@ export default defineComponent({
         return {
             assessmentRulebook, icon, returnCurrentLocaleContent,
             languageTagMap, updateBasicInfo, updateAttachment,
-            addAttachment, deleteAttachment, localiseDate,
+            addAttachment, deleteAttachment, localiseFlexibleDate,
             updateDescription, snackbar, snackbarMessage,
             AssessmentRulebookForm, assessmentMeasures,
             totalAssessmentMeasures, switchPage, setDefault,

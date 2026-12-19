@@ -2,6 +2,8 @@ import { useI18n } from 'vue-i18n';
 import { computed, type Ref } from 'vue';
 import { crisContextInformationState } from '@/composables/useCrisContextInformation';
 import { ID_PLACEHOLDER } from '@/utils/StringUtil';
+import { type FlexibleDate } from '@/models/Common';
+import { isFlexibleDateRangeOrdered } from '@/utils/DateUtil';
 
 export const useValidationUtils = () => {
     const i18n = useI18n();
@@ -38,6 +40,8 @@ export const useValidationUtils = () => {
     const atLeastOneRequiredMessage = computed(() => i18n.t("atLeastOneRequiredMessage"));
     const invalidUDCMessage = computed(() => i18n.t("udcFormatError"));
     const positiveFieldMessage = computed(() => i18n.t("positiveFieldMessage"));
+    const dateRangeOrderMessage = computed(() => i18n.t("dateRangeFormatError"));
+    const positiveYearMessage = computed(() => i18n.t("positiveYearMessage"));
     const invalidScholarIdMessage = computed(() => i18n.t("scholarIdFormatError"));
     const invalidAuthenticusIdMessage = computed(() => i18n.t("authenticusIdFormatError"));
     const invalidLattesIdMessage = computed(() => i18n.t("lattesIdFormatError"));
@@ -538,6 +542,24 @@ export const useValidationUtils = () => {
         ];
     };
 
+    const optionalPositiveYearRules = [
+        (value: string | number | undefined | null) => {
+            if (value === undefined || value === null || value === "") return true;
+
+            const year = Number(value);
+            return (Number.isInteger(year) && year > 0) || positiveYearMessage.value;
+        }
+    ];
+
+    const flexibleDateRangeRules = (
+        getFrom: () => FlexibleDate | undefined | null,
+        getTo: () => FlexibleDate | undefined | null
+    ) => {
+        return [
+            () => isFlexibleDateRangeOrdered(getFrom(), getTo()) || dateRangeOrderMessage.value
+        ];
+    };
+
     const atLeastOneTrueRule = <T extends Record<string, any>>(formRef: Ref<T>, fields: (keyof T)[]) => {
         return [
             (value: any) => {
@@ -562,7 +584,7 @@ export const useValidationUtils = () => {
         emailFieldRules, nonMandatoryEmailFieldRules, requiredNumericFieldRules,
         dateTodayOrFutureRules, timeTodayOrFutureRules, requiredMultiSelectionRules,
         requiredStringSelectionRules, requiredNumericGreaterThanZeroFieldRules,
-        atLeastOneRequiredRule, atLeastOneTrueRule, personOpenAlexIdValidationRules,
+        atLeastOneRequiredRule, atLeastOneTrueRule, flexibleDateRangeRules, optionalPositiveYearRules, personOpenAlexIdValidationRules,
         institutionOpenAlexIdValidationRules, sourceOpenAlexIdValidationRules,
         rorValidationRules, workOpenAlexIdValidationRules, udcValidationRules,
         personWebOfScienceIdValidationRules, documentWebOfScienceIdValidationRules,

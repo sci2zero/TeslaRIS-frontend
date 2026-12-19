@@ -1,4 +1,4 @@
-import type { ApproveStatus, LanguageResponse, MultilingualContent } from "./Common";
+import type { ApproveStatus, FlexibleDate, LanguageResponse, MultilingualContent } from "./Common";
 import type { DocumentFileResponse } from "./DocumentFileModel";
 import type { ResearchArea } from "./OrganisationUnitModel";
 
@@ -26,7 +26,7 @@ export interface BasicPerson {
     personName: PersonName;
     contactEmail: string;
     sex?: Sex;
-    localBirthDate: string | null;
+    birthDate?: FlexibleDate | null;
     phoneNumber: string;
     orcid?: string | null;
     scopusAuthorId?: string | null;
@@ -47,8 +47,8 @@ export interface PersonName {
     firstname: string;
     otherName: string;
     lastname: string;
-    dateFrom?: string | null;
-    dateTo?: string | null;
+    dateFrom?: FlexibleDate | null;
+    dateTo?: FlexibleDate | null;
     personNameType?: PersonNameType;
 }
 
@@ -87,8 +87,8 @@ export interface PersonContribution {
     displayInstitutionNames?: MultilingualContent[][];
     researchAreasId?: number[];
     researchAreas?: ResearchArea[];
-    dateFrom?: string;
-    dateTo?: string;
+    dateFrom?: FlexibleDate | null;
+    dateTo?: FlexibleDate | null;
 }
 
 export enum EmploymentPosition {
@@ -149,7 +149,7 @@ export interface PersonResponse {
 }
 
 export interface PersonalInfo {
-    localBirthDate: string;
+    birthDate?: FlexibleDate | null;
     placeOfBirth?: string;
     sex: Sex;
     postalAddress?: PostalAddress;
@@ -226,8 +226,8 @@ export interface PrizeResponse {
     description: MultilingualContent[];
     keywords: MultilingualContent[];
     proofs: DocumentFileResponse[];
-    date: string;
-    endDate: string;
+    dateFrom?: FlexibleDate | null;
+    dateTo?: FlexibleDate | null;
     prizeType: PrizeType;
     favorite: boolean;
     researchAreasId: number[];
@@ -239,8 +239,8 @@ export interface Prize {
     title: MultilingualContent[];
     description: MultilingualContent[];
     keywords: MultilingualContent[];
-    date: string;
-    endDate: string;
+    dateFrom?: FlexibleDate | null;
+    dateTo?: FlexibleDate | null;
     prizeType: PrizeType;
     favorite: boolean;
     researchAreasId: number[];

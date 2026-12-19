@@ -10,7 +10,7 @@
             <entity-landing-header
                 :loading="!organisationUnit"
                 :entity-label="$t('organisationUnitLabel')"
-                :year="organisationUnit?.dateEstablished ? organisationUnit.dateEstablished.substring(0, 4) : ''"
+                :year="organisationUnit?.dateEstablished?.year?.toString() ?? ''"
                 icon="mdi-city"
                 visual-shape="circle"
                 :can-edit="canEdit"
@@ -547,8 +547,8 @@
                         <landing-detail-field v-if="isAdmin && organisationUnit?.legalEntity" :label="$t('legalEntityLabel')" :value="$t('legalEntityLabel')" />
                         <landing-detail-field v-if="organisationUnit?.startup" :label="$t('startupLabel')" :value="$t('startupLabel')" />
                         <landing-detail-field v-if="organisationUnit?.sector" :label="$t('organisationUnitSectorLabel')" :value="getOUSectorFromValueAutoLocale(organisationUnit?.sector)" />
-                        <landing-detail-field v-if="organisationUnit?.dateEstablished" :label="$t('dateEstablishedLabel')" :value="localiseDate(organisationUnit?.dateEstablished)" />
-                        <landing-detail-field v-if="organisationUnit?.dateDissolved" :label="$t('dateDissolvedLabel')" :value="localiseDate(organisationUnit?.dateDissolved)" />
+                        <landing-detail-field v-if="organisationUnit?.dateEstablished" :label="$t('dateEstablishedLabel')" :value="localiseFlexibleDate(organisationUnit?.dateEstablished)" />
+                        <landing-detail-field v-if="organisationUnit?.dateDissolved" :label="$t('dateDissolvedLabel')" :value="localiseFlexibleDate(organisationUnit?.dateDissolved)" />
                         <landing-detail-field v-if="organisationUnit?.active != null" :label="$t('statusLabel')" :value="organisationUnit.active ? $t('activeStatusLabel') : $t('inactiveStatusLabel')" />
                         <landing-detail-field v-if="!organisationUnit?.location?.address" :label="$t('addressLabel')" :value="$t('notYetSetMessage')" />
                         <landing-detail-field v-if="!organisationUnit?.contact?.contactEmail" :label="$t('emailLabel')" :value="$t('notYetSetMessage')" />
@@ -827,7 +827,7 @@ import LocalizedLink from '@/components/localization/LocalizedLink.vue';
 import PersistentQuestionDialog from '@/components/core/comparators/PersistentQuestionDialog.vue';
 import ImportService from '@/services/importer/ImportService';
 import { getOUSectorFromValueAutoLocale } from '@/i18n/ouSector';
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseFlexibleDate } from '@/utils/DateUtil';
 import type { EntityIdentifierResponse } from '@/models/IdentifierModel';
 import EntityIdentifiersList from '@/components/core/identifiers/EntityIdentifiersList.vue';
 import EntityIdentifierService from '@/services/EntityIdentifierService';
@@ -1496,7 +1496,7 @@ export default defineComponent({
             returnOnlyNonArchived, canEditDefaultSubmissionContent,
             openMetadataEnrichmentDialog, displayPersistentDialog,
             startMetadataEnrichment, updateDescription,
-            getOUSectorFromValueAutoLocale, localiseDate,
+            getOUSectorFromValueAutoLocale, localiseFlexibleDate,
             organisationUnitIdentifiers, fetchIdentifiers,
             EntityType, fetchOU,
             dataQualityTabsRef, showAssessmentDetails,

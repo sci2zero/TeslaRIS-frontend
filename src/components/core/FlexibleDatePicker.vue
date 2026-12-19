@@ -64,7 +64,7 @@ export default defineComponent({
     setup(props,{emit}){
         const i18n = useI18n();
 
-        const { requiredFieldRules } = useValidationUtils();
+        const { requiredFieldRules, optionalPositiveYearRules } = useValidationUtils();
 
         const fieldRef = ref<typeof VTextField>();
         const isMenuOpen = ref(false);
@@ -95,28 +95,32 @@ export default defineComponent({
             { title: i18n.t("decemberLabel"), value: 12 }
         ]);
 
-        const days = computed(() => {
+        const maxDay = computed(() => {
             if(!month.value) {
-                return [];
+                return 0;
             }
 
-            let max=31;
-            
             if([4,6,9,11].includes(month.value)) {
-                max=30;
-            } else if(month.value===2){
-                const y = year.value ?? 2000;
-                max=((y%4 === 0 && y%100 !== 0) || y%400 === 0) ? 29 : 28;
+                return 30;
             }
 
-            if(day.value && day.value > max) {
-                return undefined;
+            if(month.value===2){
+                const y = year.value ?? 2000;
+                return ((y%4 === 0 && y%100 !== 0) || y%400 === 0) ? 29 : 28;
             }
-            
-            return Array.from({length:max},(_,i)=>i+1);
+
+            return 31;
         });
 
-        const dayItems = computed(() => days.value ?? []);
+        const days = computed(() => Array.from({length:maxDay.value},(_,i)=>i+1));
+
+        const dayItems = computed(() => days.value);
+
+        watch(maxDay, (max) => {
+            if (day.value && day.value > max) {
+                day.value = undefined;
+            }
+        });
 
         const emitValue=()=>{
             if(!year.value){
@@ -169,11 +173,21 @@ export default defineComponent({
                 rules.push(requiredFieldRules[0]);
             }
 
+            rules.push(optionalPositiveYearRules[0]);
             props.additionalRules.forEach(r => rules.push(r));
             return rules;
         };
 
         const validate = () => fieldRef.value?.validate?.();
+
+        const additionalRuleResults = computed(() =>
+            props.additionalRules.map(rule => String(rule(yearString.value))).join("|"));
+
+        watch(additionalRuleResults, () => {
+            if (year.value) {
+                validate();
+            }
+        });
 
         const clearDate = () => {
             year.value = undefined;

@@ -269,8 +269,8 @@ const seedFromMetadata = async (items: PrepopulatedPerson[]) => {
                 affiliationStatement: item.personId ? [] : item.affiliationName,
                 selectedOtherName: [item.givenName, "", item.familyName],
                 institutionIds: [],
-                dateFrom: "",
-                dateTo: "",
+                dateFrom: undefined,
+                dateTo: undefined,
                 researchAreas: []
             }
         });

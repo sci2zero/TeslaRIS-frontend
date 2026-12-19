@@ -282,7 +282,7 @@ export default defineComponent({
 
             bulkTransferFields(person1, person2, [
                 { fieldName: "placeOfBirth", emptyValue: "" },
-                { fieldName: "localBirthDate", emptyValue: "" },
+                { fieldName: "birthDate", emptyValue: null },
                 { fieldName: "orcid", emptyValue: "" },
                 { fieldName: "nationalScienceId", emptyValue: "" },
                 { fieldName: "scholarId", emptyValue: "" },

@@ -80,9 +80,9 @@
                     return-object
                 />
                 <ui-checkbox v-model="startup" :label="$t('startupLabel')" />
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <date-picker v-model="dateEstablished" :label="$t('dateEstablishedLabel')" color="primary" />
-                    <date-picker v-model="dateDissolved" :label="$t('dateDissolvedLabel')" color="primary" />
+                <div class="grid grid-cols-1 gap-4">
+                    <flexible-date-picker v-model="dateEstablished" :label="$t('dateEstablishedLabel')" />
+                    <flexible-date-picker v-model="dateDissolved" :label="$t('dateDissolvedLabel')" :additional-rules="dissolvedAfterEstablishedRules" />
                 </div>
                 <ui-checkbox v-if="isAdmin" v-model="active" :label="$t('activeLabel')" />
                 <ui-checkbox v-if="isAdmin" v-model="legalEntity" :label="$t('legalEntityLabel')" />
@@ -167,12 +167,12 @@ import { useI18n } from 'vue-i18n';
 import UriInput from '../core/UriInput.vue';
 import Toast from '../core/Toast.vue';
 import { useLanguageTags } from '@/composables/useLanguageTags';
-import type { Country, MultilingualContent } from '@/models/Common';
+import type { Country, FlexibleDate, MultilingualContent } from '@/models/Common';
 import { returnCurrentLocaleContent, toMultilingualTextInput } from '@/i18n/MultilingualContentUtil';
 import { getThesisTypesForGivenLocale } from '@/i18n/thesisType';
 import { ThesisType } from '@/models/PublicationModel';
 import { getOUSectorFromValueAutoLocale, getOUSectorsForGivenLocale } from '@/i18n/ouSector';
-import DatePicker from '../core/DatePicker.vue';
+import FlexibleDatePicker from '../core/FlexibleDatePicker.vue';
 import CountryService from '@/services/CountryService';
 import { type AxiosResponse } from 'axios';
 import { detectLanguage } from '@/utils/LanguageDetector.js';
@@ -186,7 +186,7 @@ import { UiButton } from '@/components/ui/button';
 import { useNationalIdentifierLabel } from '@/composables/useCrisContextInformation';
 export default defineComponent({
     name: "SubmitOrganizationUnit",
-    components: { MultilingualTextInput, OpenLayersMap, UriInput, Toast, DatePicker, UiInput, UiCheckbox, FormSection, UiButton },
+    components: { MultilingualTextInput, OpenLayersMap, UriInput, Toast, FlexibleDatePicker, UiInput, UiCheckbox, FormSection, UiButton },
     props: {
         inModal: {
             type: Boolean,
@@ -269,8 +269,10 @@ export default defineComponent({
         const institutionEmailDomainDl = ref("");
         const legalEntity = ref(false);
         const startup = ref(false);
-        const dateEstablished = ref();
-        const dateDissolved = ref();
+        const dateEstablished = ref<FlexibleDate>();
+        const dateDissolved = ref<FlexibleDate>();
+        const dissolvedAfterEstablishedRules = flexibleDateRangeRules(
+            () => dateEstablished.value, () => dateDissolved.value);
         const active = ref(true);
 
         const cityRef = ref<typeof MultilingualTextInput>();
@@ -331,7 +333,7 @@ export default defineComponent({
             fundrefValidationRules, isniValidationRules,
             fctIdValidationRules, taxNumberValidationRules,
             gridValidationRules, wikidataValidationRules,
-            organisationUnitNationalIdValidationRules
+            organisationUnitNationalIdValidationRules, flexibleDateRangeRules
         } = useValidationUtils();
 
         const submit = (stayOnPage: boolean) => {
@@ -430,8 +432,8 @@ export default defineComponent({
                     institutionEmailDomainDl.value = "";
                     legalEntity.value = false;
                     startup.value = false;
-                    dateEstablished.value = "";
-                    dateDissolved.value = "";
+                    dateEstablished.value = undefined;
+                    dateDissolved.value = undefined;
                     cityRef.value?.clearInput();
                     streetAndNumberRef.value?.clearInput();
                     stateRef.value?.clearInput();
@@ -476,7 +478,7 @@ export default defineComponent({
             stateRef, countries, selectedCountry, active,
             postalNumber, taxNumberValidationRules,
             grid, wikidata, nationalId, dateDissolved,
-            gridValidationRules, wikidataValidationRules,
+            dissolvedAfterEstablishedRules, gridValidationRules, wikidataValidationRules,
             organisationUnitNationalIdValidationRules
         };
     }

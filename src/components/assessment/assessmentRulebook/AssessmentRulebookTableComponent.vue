@@ -39,7 +39,7 @@
                     </localized-link>
                 </td>
                 <td>{{ displayTextOrPlaceholder(returnCurrentLocaleContent(row.item.description) as string) }}</td>
-                <td>{{ localiseDate(row.item.issueDate) }}</td>
+                <td>{{ localiseFlexibleDate(row.item.issueDate) }}</td>
                 <td>
                     <localized-link v-if="row.item.publisherId" :to="'publishers/' + row.item.publisherId">
                         {{ returnCurrentLocaleContent(row.item.publisherName) }}
@@ -90,7 +90,7 @@ import { getTitleFromValueAutoLocale } from '@/i18n/userType';
 import type { AssessmentRulebook, AssessmentRulebookResponse } from '@/models/AssessmentModel';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
 import AssessmentRulebookService from '@/services/assessment/AssessmentRulebookService';
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseFlexibleDate } from '@/utils/DateUtil';
 import LocalizedLink from '@/components/localization/LocalizedLink.vue';
 import GenericCrudModal from '@/components/core/GenericCrudModal.vue';
 import AssessmentRulebookForm from './AssessmentRulebookForm.vue';
@@ -208,7 +208,7 @@ export default defineComponent({
             tableOptions, deleteSelection, displayTextOrPlaceholder,
             getTitleFromValueAutoLocale, returnCurrentLocaleContent, setDefault,
             selectedAssessmentRulebooks, notifications, createNewAssessmentRulebook,
-            updateAssessmentRulebook, localiseDate, AssessmentRulebookForm,
+            updateAssessmentRulebook, localiseFlexibleDate, AssessmentRulebookForm,
             displayPersistentDialog, startDeletionProcess
         };
     }

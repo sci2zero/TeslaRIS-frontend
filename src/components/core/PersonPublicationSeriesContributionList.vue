@@ -27,7 +27,7 @@
                 </strong>
             </h4>
             
-            <p>{{ contribution.dateFrom ? `${localiseDate(contribution.dateFrom)} - ${contribution.dateTo ? localiseDate(contribution.dateTo) : $t("presentLabel")}` : $t("currentLabel") }}</p>
+            <p>{{ contribution.dateFrom ? `${localiseFlexibleDate(contribution.dateFrom)} - ${contribution.dateTo ? localiseFlexibleDate(contribution.dateTo) : $t("presentLabel")}` : $t("currentLabel") }}</p>
             <div v-if="contribution.institutionIds?.length === 0">
                 <em>
                     {{ returnCurrentLocaleContent(contribution.displayAffiliationStatement) }}
@@ -53,7 +53,7 @@ import { defineComponent, type PropType } from 'vue';
 import LocalizedLink from '../localization/LocalizedLink.vue';
 import type { PersonPublicationSeriesContribution } from '@/models/PublicationSeriesModel';
 import { getTitleFromValueAutoLocale } from '@/i18n/publicationSeriesContributionType';
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseFlexibleDate } from '@/utils/DateUtil';
 import { VueDraggableNext } from 'vue-draggable-next'
 import PublicationSeriesService from '@/services/PublicationSeriesService';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
@@ -105,7 +105,7 @@ export default defineComponent({
 
         return {
             getTitleFromValueAutoLocale,
-            localiseDate, reorderContributors,
+            localiseFlexibleDate, reorderContributors,
             returnCurrentLocaleContent,
             displayContributionType
         };

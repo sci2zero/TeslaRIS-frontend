@@ -1,4 +1,4 @@
-import type { ApproveStatus, MultilingualContent } from "./Common";
+import type { ApproveStatus, FlexibleDate, MultilingualContent } from "./Common";
 import type { UserResponse } from "./UserModel";
 
 export interface PersonIndex {
@@ -21,7 +21,7 @@ export interface BasicPerson {
     personName: PersonName;
     contactEmail: string;
     sex?: Sex;
-    localBirthDate: string | null;
+    birthDate?: FlexibleDate | null;
     phoneNumber: string;
     orcid?: string | null;
     scopusAuthorId?: string | null;
@@ -33,8 +33,8 @@ export interface PersonName {
     firstname: string;
     otherName: string;
     lastname: string;
-    dateFrom?: string | null;
-    dateTo?: string | null;
+    dateFrom?: FlexibleDate | null;
+    dateTo?: FlexibleDate | null;
 }
   
 interface PostalAddress {
@@ -121,7 +121,7 @@ export interface PersonUserResponse {
 }
 
 interface PersonalInfo {
-    localBirthDate: string;
+    birthDate?: FlexibleDate | null;
     placeOfBirth?: string;
     sex: Sex;
     postalAddress?: PostalAddress;

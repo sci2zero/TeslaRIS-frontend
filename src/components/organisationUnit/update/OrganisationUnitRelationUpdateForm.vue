@@ -82,8 +82,8 @@ export default defineComponent({
                     data.value.push({
                         id: relation.id,
                         relationType: {title: getTitleFromValueAutoLocale(relation.relationType), value: relation.relationType},
-                        dateFrom: "",
-                        dateTo: "",
+                        dateFrom: relation.dateFrom,
+                        dateTo: relation.dateTo,
                         targetOrganisationUnit: {title: returnCurrentLocaleContent(relation.targetOrganisationUnitName), value: relation.targetOrganisationUnitId}
                     });
                 });
@@ -108,8 +108,8 @@ export default defineComponent({
                 updatedOURelations.push({
                     id: relation.id,
                     relationType: relation.relationType.value,
-                    dateFrom: "",
-                    dateTo: "",
+                    dateFrom: relation.dateFrom,
+                    dateTo: relation.dateTo,
                     sourceAffiliationStatement: [],
                     targetAffiliationStatement: [],
                     sourceOrganisationUnitId: props.sourceOU?.id as number,

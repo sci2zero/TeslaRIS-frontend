@@ -16,10 +16,9 @@
         </v-row>
         <v-row>
             <v-col cols="10">
-                <date-picker
+                <flexible-date-picker
                     v-model="issueDate"
                     :label="$t('issueDateLabel') + '*'"
-                    color="primary"
                     required
                 />
             </v-col>
@@ -42,20 +41,20 @@
 import { defineComponent, type PropType } from 'vue';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
 import { ref } from 'vue';
-import type { MultilingualContent } from '@/models/Common';
+import type { FlexibleDate, MultilingualContent } from '@/models/Common';
 import { onMounted } from 'vue';
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import { returnCurrentLocaleContent, toMultilingualTextInput } from '@/i18n/MultilingualContentUtil';
 import type { AssessmentRulebook, AssessmentRulebookResponse } from '@/models/AssessmentModel';
 import PublisherService from '@/services/PublisherService';
-import DatePicker from '@/components/core/DatePicker.vue';
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import PublisherAutocompleteSearch from '@/components/publisher/PublisherAutocompleteSearch.vue';
 import { useLanguageTags } from '@/composables/useLanguageTags';
 
 
 export default defineComponent({
     name: "AssessmentRulebookForm",
-    components: { MultilingualTextInput, DatePicker, PublisherAutocompleteSearch },
+    components: { MultilingualTextInput, FlexibleDatePicker, PublisherAutocompleteSearch },
     props: {
         presetAssessmentRulebook: {
             type: Object as PropType<AssessmentRulebookResponse | undefined>,
@@ -92,7 +91,7 @@ export default defineComponent({
 
         const name = ref<any>([]);
         const description = ref<any>([]);
-        const issueDate = ref(props.presetAssessmentRulebook?.issueDate ? props.presetAssessmentRulebook.issueDate : undefined);
+        const issueDate = ref(props.presetAssessmentRulebook?.issueDate ?? undefined);
 
         const { requiredFieldRules, requiredSelectionRules } = useValidationUtils();
 
@@ -100,7 +99,7 @@ export default defineComponent({
             const assessmentRulebook: AssessmentRulebook = {
                 name: name.value as MultilingualContent[],
                 description: description.value as MultilingualContent[],
-                issueDate: issueDate.value as string,
+                issueDate: issueDate.value as FlexibleDate,
                 publisherId: selectedPublisher.value.value < 1 ? undefined : selectedPublisher.value.value as number
             };
 

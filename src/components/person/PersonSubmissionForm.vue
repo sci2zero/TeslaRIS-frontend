@@ -60,7 +60,7 @@
                     <ui-input v-model="phoneNumber" :label="$t('phoneNumberLabel')" />
                 </div>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <date-picker v-model="birthdate" :label="$t('birthdateLabel')" color="primary" />
+                    <flexible-date-picker v-model="birthdate" :label="$t('birthdateLabel')" />
                     <ui-input v-if="canBeUpdated(ApplicableEntityType.PERSON, 'orcid')" v-model="orcid" label="ORCID" :rules="orcidValidationRules" />
                 </div>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -107,7 +107,7 @@
 
 <script lang="ts">
 import { useIdentifierConfiguration } from '@/composables/useCrisContextInformation';
-import { ApplicableEntityType } from '@/models/Common';
+import { ApplicableEntityType, type FlexibleDate } from '@/models/Common';
 import { defineComponent, onMounted, watch, type PropType } from 'vue';
 import { ref } from 'vue';
 import { computed } from 'vue';
@@ -118,7 +118,7 @@ import OrganisationUnitAutocompleteSearch from "../organisationUnit/Organisation
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import { getSexForGivenLocale } from '@/i18n/sex';
 import { getEmploymentPositionsForGivenLocale } from '@/i18n/employmentPosition';
-import DatePicker from '../core/DatePicker.vue';
+import FlexibleDatePicker from '../core/FlexibleDatePicker.vue';
 import { getErrorMessageForErrorKey } from '@/i18n';
 import { useI18n } from 'vue-i18n';
 import PersonDeduplicationTable from './PersonDeduplicationTable.vue';
@@ -135,7 +135,7 @@ import ResearchAreasSelection from '@/components/core/ResearchAreasSelection.vue
 import { useNationalIdentifierLabel } from '@/composables/useCrisContextInformation';
 export default defineComponent({
     name: "PersonSubmissionForm",
-    components: { OrganisationUnitAutocompleteSearch, DatePicker, PersonDeduplicationTable, Toast, MultilingualTextInput, UiInput, FormSection, UiButton, ResearchAreasSelection },
+    components: { OrganisationUnitAutocompleteSearch, FlexibleDatePicker, PersonDeduplicationTable, Toast, MultilingualTextInput, UiInput, FormSection, UiButton, ResearchAreasSelection },
     props: {
         inModal: {
             type: Boolean,
@@ -191,7 +191,7 @@ export default defineComponent({
 
         const email = ref("");
         const phoneNumber = ref("");
-        const birthdate = ref("");
+        const birthdate = ref<FlexibleDate>();
         const orcid = ref("");
         const scopus = ref("");
         const openAlex = ref("");
@@ -249,7 +249,7 @@ export default defineComponent({
                 authenticusId: authenticusId.value,
                 lattesId: lattesId.value,
                 sex: selectedSex.value.value,
-                localBirthDate: birthdate.value,
+                birthDate: birthdate.value,
                 organisationUnitId: selectedOrganisationUnit.value.value > 0 ? selectedOrganisationUnit.value.value : undefined,
                 employmentPosition: selectedEmploymentPosition.value.value,
                 displayTitle: displayTitle.value,
@@ -266,7 +266,7 @@ export default defineComponent({
                     firstName.value = "";
                     middleName.value = "";
                     lastName.value = "";
-                    birthdate.value = "";
+                    birthdate.value = undefined;
                     email.value = "";
                     phoneNumber.value = "";
                     orcid.value = "";

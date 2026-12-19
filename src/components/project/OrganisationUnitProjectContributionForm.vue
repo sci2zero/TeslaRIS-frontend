@@ -55,19 +55,20 @@
         </v-row>
 
         <v-row>
-            <v-col cols="6">
-                <date-picker
+            <v-col>
+                <flexible-date-picker
                     v-model="input.dateFrom"
                     :label="$t('fromLabel')"
-                    color="primary"
                     @update:model-value="sendContentToParent"
                 />
             </v-col>
-            <v-col cols="6">
-                <date-picker
+        </v-row>
+        <v-row>
+            <v-col>
+                <flexible-date-picker
                     v-model="input.dateTo"
                     :label="$t('toLabel')"
-                    color="primary"
+                    :additional-rules="flexibleDateRangeRules(() => input.dateFrom, () => input.dateTo)"
                     @update:model-value="sendContentToParent"
                 />
             </v-col>
@@ -102,7 +103,8 @@
 <script setup lang="ts">
 import UiInput from "@/components/ui/input/Input.vue";
 import { computed, nextTick, ref } from "vue";
-import DatePicker from "@/components/core/DatePicker.vue";
+import FlexibleDatePicker from "@/components/core/FlexibleDatePicker.vue";
+import { useValidationUtils } from "@/utils/ValidationUtils";
 import MultilingualTextInput from "@/components/core/MultilingualTextInput.vue";
 import OrganisationUnitAutocompleteSearch from "@/components/organisationUnit/OrganisationUnitAutocompleteSearch.vue";
 import { returnCurrentLocaleContent, toMultilingualTextInput } from "@/i18n/MultilingualContentUtil";
@@ -113,7 +115,7 @@ import {
     type OrganisationUnitProjectContribution,
     type PrepopulatedOrganisation
 } from "@/models/ProjectModel";
-import type { MonetaryAmount, MultilingualContent } from "@/models/Common";
+import type { FlexibleDate, MonetaryAmount, MultilingualContent } from "@/models/Common";
 
 withDefaults(defineProps<{
     single?: boolean;
@@ -132,13 +134,14 @@ type ConsortiumInput = {
     displayOrganisationUnit: MultilingualContent[];
     contributionDescription: MultilingualContent[];
     contributionType: OrganisationUnitProjectContributionType;
-    dateFrom: string;
-    dateTo: string;
+    dateFrom?: FlexibleDate;
+    dateTo?: FlexibleDate;
     uris: string[];
     netContribution?: MonetaryAmount;
 };
 
 const { languageTags } = useLanguageTags();
+const { flexibleDateRangeRules } = useValidationUtils();
 
 const contributionTypes = computed(() => getOrganisationUnitProjectContributionTypesForGivenLocale());
 
@@ -155,8 +158,8 @@ const blankInput = (): ConsortiumInput => ({
     displayOrganisationUnit: [],
     contributionDescription: [],
     contributionType: OrganisationUnitProjectContributionType.PARTNER,
-    dateFrom: "",
-    dateTo: "",
+    dateFrom: undefined,
+    dateTo: undefined,
     uris: [],
     netContribution: undefined
 });

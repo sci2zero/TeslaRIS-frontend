@@ -20,10 +20,9 @@
                 </v-row>
                 <v-row>
                     <v-col>
-                        <date-picker
+                        <flexible-date-picker
                             v-model="birthdate"
                             :label="$t('birthdateLabel')"
-                            color="primary"
                         />
                     </v-col>
                 </v-row>
@@ -300,7 +299,7 @@ import type { PersonalInfo, PersonResponse, Sex } from '@/models/PersonModel';
 import { getSexForGivenLocale, getTitleFromValueAutoLocale } from '@/i18n/sex';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
 import CountryService from '@/services/CountryService';
-import DatePicker from '@/components/core/DatePicker.vue';
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import UriInput from '@/components/core/UriInput.vue';
 import { useI18n } from 'vue-i18n';
@@ -316,7 +315,7 @@ import type { ResearchArea } from '@/models/OrganisationUnitModel';
 import { useNationalIdentifierLabel } from '@/composables/useCrisContextInformation';
 export default defineComponent({
     name: "PersonUpdateForm",
-    components: { MultilingualTextInput, DatePicker, UriInput, Toast, UiInput, ResearchAreasSelection },
+    components: { MultilingualTextInput, FlexibleDatePicker, UriInput, Toast, UiInput, ResearchAreasSelection },
     props: {
         presetPerson: {
             type: Object as PropType<PersonResponse | undefined>,
@@ -398,7 +397,7 @@ export default defineComponent({
         const faxNumberPrivate = ref(props.presetPerson?.personalInfo.privateContact?.faxNumber);
         const mobilePhoneNumberPrivate = ref(props.presetPerson?.personalInfo.privateContact?.mobilePhoneNumber);
 
-        const birthdate = ref(props.presetPerson?.personalInfo.localBirthDate);
+        const birthdate = ref(props.presetPerson?.personalInfo.birthDate ?? undefined);
         const orcid = ref(props.presetPerson?.personalInfo.orcid);
         const scopus = ref(props.presetPerson?.personalInfo.scopusAuthorId);
         const openAlex = ref(props.presetPerson?.personalInfo.openAlexId);
@@ -487,7 +486,7 @@ export default defineComponent({
                     faxNumber: faxNumberPrivate.value,
                     mobilePhoneNumber: mobilePhoneNumberPrivate.value
                 },
-                localBirthDate: birthdate.value || "",
+                birthDate: birthdate.value,
                 sex: selectedSex.value.value as Sex,
                 orcid: orcid.value,
                 placeOfBirth: placeOfBirth.value,
@@ -557,7 +556,7 @@ export default defineComponent({
             faxNumberPrivate.value = props.presetPerson?.personalInfo.privateContact?.faxNumber;
             mobilePhoneNumberPrivate.value = props.presetPerson?.personalInfo.privateContact?.mobilePhoneNumber;
 
-            birthdate.value = props.presetPerson?.personalInfo.localBirthDate;
+            birthdate.value = props.presetPerson?.personalInfo.birthDate ?? undefined;
             orcid.value = props.presetPerson?.personalInfo.orcid;
             scopus.value = props.presetPerson?.personalInfo.scopusAuthorId;
             openAlex.value = props.presetPerson?.personalInfo.openAlexId;

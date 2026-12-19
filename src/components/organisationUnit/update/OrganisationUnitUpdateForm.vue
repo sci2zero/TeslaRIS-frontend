@@ -142,10 +142,18 @@
                 </v-row>
                 <v-row>
                     <v-col>
-                        <date-picker
+                        <flexible-date-picker
                             v-model="dateEstablished"
                             :label="$t('dateEstablishedLabel')"
-                            color="primary"
+                        />
+                    </v-col>
+                </v-row>
+                <v-row>
+                    <v-col>
+                        <flexible-date-picker
+                            v-model="dateDissolved"
+                            :label="$t('dateDissolvedLabel')"
+                            :additional-rules="dissolvedAfterEstablishedRules"
                         />
                     </v-col>
                 </v-row>
@@ -330,7 +338,7 @@ import { ThesisType } from '@/models/PublicationModel';
 import { useUserRole } from '@/composables/useUserRole';
 import { getOUSectorFromValueAutoLocale, getOUSectorsForGivenLocale } from '@/i18n/ouSector';
 import CountryService from '@/services/CountryService';
-import DatePicker from '@/components/core/DatePicker.vue';
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import { type AxiosResponse } from 'axios';
 import UiInput from '@/components/ui/input/Input.vue';
 import UiCheckbox from '@/components/ui/checkbox/Checkbox.vue';
@@ -339,7 +347,7 @@ import UiCheckbox from '@/components/ui/checkbox/Checkbox.vue';
 import { useNationalIdentifierLabel } from '@/composables/useCrisContextInformation';
 export default defineComponent({
     name: "OrganisationUnitUpdateForm",
-    components: { MultilingualTextInput, OpenLayersMap, UriInput, Toast, DatePicker, UiInput, UiCheckbox },
+    components: { MultilingualTextInput, OpenLayersMap, UriInput, Toast, FlexibleDatePicker, UiInput, UiCheckbox },
     props: {
         presetOU: {
             type: Object as PropType<OrganisationUnitResponse | undefined>,
@@ -446,8 +454,11 @@ export default defineComponent({
             requiredSelectionRules, ringgoldValidationRules, fundrefValidationRules,
             isniValidationRules, fctIdValidationRules, taxNumberValidationRules,
             gridValidationRules, wikidataValidationRules,
-            organisationUnitNationalIdValidationRules
+            organisationUnitNationalIdValidationRules, flexibleDateRangeRules
         } = useValidationUtils();
+
+        const dissolvedAfterEstablishedRules = flexibleDateRangeRules(
+            () => dateEstablished.value, () => dateDissolved.value);
 
         const fetchCountries = () => {
             CountryService.readAllCountries().then((response: AxiosResponse<Country[]>) => {
@@ -627,7 +638,8 @@ export default defineComponent({
             state, stateRef, countries, selectedCountry, grid,
             postalNumber, gridValidationRules, wikidataValidationRules,
             wikidata, nationalId, numberOfEmployees, dateDissolved,
-            active, organisationUnitNationalIdValidationRules
+            active, organisationUnitNationalIdValidationRules,
+            dissolvedAfterEstablishedRules
         };
     }
 });
