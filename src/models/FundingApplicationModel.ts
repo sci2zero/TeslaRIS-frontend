@@ -1,4 +1,4 @@
-import type { MonetaryAmount, MultilingualContent } from "@/models/Common";
+import type { FlexibleDate, MonetaryAmount, MultilingualContent } from "@/models/Common";
 import type { FundingPart } from "@/models/FundingModel";
 import type { DocumentFileResponse } from "@/models/DocumentFileModel";
 
@@ -19,11 +19,11 @@ export interface FundingApplication {
     requestedAmount?: MonetaryAmount;
     description: MultilingualContent[];
     responseSummary: MultilingualContent[];
-    submissionDate?: string;
-    reviewDateFrom?: string;
-    reviewDateTo?: string;
-    decisionDate?: string;
-    revisedProposalOrNextRoundDeadlineDate?: string;
+    submissionDate?: FlexibleDate | null;
+    reviewDateFrom?: FlexibleDate | null;
+    reviewDateTo?: FlexibleDate | null;
+    decisionDate?: FlexibleDate | null;
+    revisedProposalOrNextRoundDeadlineDate?: FlexibleDate | null;
     result?: FundingApplicationResult;
     documents: DocumentFileResponse[];
     submitterId?: number;
@@ -45,6 +45,8 @@ export interface FundingApplicationIndex {
     descriptionSr: string;
     descriptionOther: string;
     submissionDate?: string;
+    submissionDateDisplay?: string;
     decisionDate?: string;
+    decisionDateDisplay?: string;
     result?: FundingApplicationResult;
 }

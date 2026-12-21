@@ -11,8 +11,8 @@
             {{ getProjectStatusTitleFromValueAutoLocale(item.status) }}
         </v-chip>
         <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
-            <span>{{ $t('dateFromLabel') }}: {{ displayTextOrPlaceholder(localiseDate(item.dateFrom)) }}</span>
-            <span>{{ $t('dateToLabel') }}: {{ displayTextOrPlaceholder(localiseDate(item.dateTo)) }}</span>
+            <span>{{ $t('dateFromLabel') }}: {{ displayTextOrPlaceholder(localiseIsoDate(item.dateFromDisplay ?? item.dateFrom)) }}</span>
+            <span>{{ $t('dateToLabel') }}: {{ displayTextOrPlaceholder(localiseIsoDate(item.dateToDisplay ?? item.dateTo)) }}</span>
         </div>
     </div>
 </template>
@@ -23,7 +23,7 @@ import { useI18n } from 'vue-i18n';
 import type { ProjectIndex } from '@/models/ProjectModel';
 import LocalizedLink from '../localization/LocalizedLink.vue';
 import { displayTextOrPlaceholder } from '@/utils/StringUtil';
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseIsoDate } from '@/utils/DateUtil';
 import { getProjectStatusColor, getProjectStatusTitleFromValueAutoLocale } from '@/i18n/projectStatus';
 const props = defineProps<{ item: ProjectIndex }>();
 const { locale } = useI18n();

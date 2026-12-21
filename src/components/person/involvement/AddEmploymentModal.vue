@@ -87,8 +87,9 @@ export default defineComponent({
         const { requiredSelectionRules } = useValidationUtils();
 
         const saveEmployment = () => {
+            const today = new Date();
             const involvement: Employment = {
-                dateFrom: new Date().toJSON().slice(0, 10), // today's date
+                dateFrom: { year: today.getFullYear(), month: today.getMonth() + 1, day: today.getDate() },
                 dateTo: undefined,
                 involvementType: InvolvementType.EMPLOYED_AT,
                 displayOrganisationUnit: [],

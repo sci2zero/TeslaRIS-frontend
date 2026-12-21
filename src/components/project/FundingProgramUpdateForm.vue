@@ -49,19 +49,11 @@
         </v-row>
 
         <v-row>
-            <v-col cols="6">
-                <date-picker
-                    v-model="dateFrom"
-                    :label="$t('dateFromLabel')"
-                    color="primary"
-                />
+            <v-col cols="12">
+                <flexible-date-picker v-model="dateFrom" :label="$t('dateFromLabel')" />
             </v-col>
-            <v-col cols="6">
-                <date-picker
-                    v-model="dateTo"
-                    :label="$t('dateToLabel')"
-                    color="primary"
-                />
+            <v-col cols="12">
+                <flexible-date-picker v-model="dateTo" :label="$t('dateToLabel')" :additional-rules="dateToAfterDateFromRules" />
             </v-col>
         </v-row>
 
@@ -111,13 +103,13 @@ import UiCheckbox from "@/components/ui/checkbox/Checkbox.vue";
 import { ref, computed, watch } from 'vue';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
 import UriInput from '@/components/core/UriInput.vue';
-import DatePicker from '@/components/core/DatePicker.vue';
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import MonetaryAmountInput from '@/components/core/MonetaryAmountInput.vue';
 import OrganisationUnitAutocompleteSearch from '@/components/organisationUnit/OrganisationUnitAutocompleteSearch.vue';
 import { useLanguageTags } from '@/composables/useLanguageTags';
 import type { FundingProgram, FundingType } from '@/models/FundingModel';
 import { getFundingTypesForGivenLocale } from '@/i18n/fundingType';
-import type { MonetaryAmount, MultilingualContent } from '@/models/Common';
+import type { FlexibleDate, MonetaryAmount, MultilingualContent } from '@/models/Common';
 import { returnCurrentLocaleContent, toMultilingualTextInput } from '@/i18n/MultilingualContentUtil';
 import { useValidationUtils } from '@/utils/ValidationUtils';
 
@@ -132,7 +124,8 @@ const emit = defineEmits<{
 const isFormValid = ref(false);
 const { languageTags } = useLanguageTags();
 
-const { requiredFieldRules } = useValidationUtils();
+const { requiredFieldRules, flexibleDateRangeRules } = useValidationUtils();
+const dateToAfterDateFromRules = flexibleDateRangeRules(() => dateFrom.value, () => dateTo.value);
 
 const nameRef = ref<typeof MultilingualTextInput>();
 const nameAbbreviationRef = ref<typeof MultilingualTextInput>();
@@ -141,8 +134,8 @@ const totalAmountRef = ref<typeof MonetaryAmountInput>();
 
 const name = ref<any>([]);
 const nameAbbreviation = ref<any>([]);
-const dateFrom = ref(props.presetFundingProgram?.dateFrom as string);
-const dateTo = ref(props.presetFundingProgram?.dateTo as string);
+const dateFrom = ref<FlexibleDate | undefined>(props.presetFundingProgram?.dateFrom ?? undefined);
+const dateTo = ref<FlexibleDate | undefined>(props.presetFundingProgram?.dateTo ?? undefined);
 const uris = ref<string[]>(props.presetFundingProgram?.uris as string[] ?? []);
 const oaMandated = ref<boolean>(props.presetFundingProgram?.oaMandated ?? false);
 const oaMandateUrl = ref(props.presetFundingProgram?.oaMandateUrl);
@@ -164,8 +157,8 @@ watch(() => props.presetFundingProgram, () => {
 });
 
 const refreshForm = () => {
-    dateFrom.value = props.presetFundingProgram?.dateFrom as string;
-    dateTo.value = props.presetFundingProgram?.dateTo as string;
+    dateFrom.value = props.presetFundingProgram?.dateFrom ?? undefined;
+    dateTo.value = props.presetFundingProgram?.dateTo ?? undefined;
     oaMandated.value = props.presetFundingProgram?.oaMandated ?? false;
     oaMandateUrl.value = props.presetFundingProgram?.oaMandateUrl;
     selectedFundingTypes.value = props.presetFundingProgram?.fundingTypes ?? [];

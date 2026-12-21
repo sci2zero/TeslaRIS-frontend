@@ -27,21 +27,11 @@
                     {{ $t("tookPlaceLabel") }}
                 </h3>
                 <v-row v-if="!serialEvent">
-                    <v-col v-if="timePeriodInput" cols="3">
-                        <date-picker
-                            v-model="dateFrom"
-                            :label="$t('fromLabel') + '*'"
-                            color="primary"
-                            required
-                        />
+                    <v-col v-if="timePeriodInput" cols="12">
+                        <flexible-date-picker v-model="dateFrom" :label="$t('fromLabel') + '*'" required />
                     </v-col>
-                    <v-col v-if="timePeriodInput" cols="3">
-                        <date-picker
-                            v-model="dateTo"
-                            :label="$t('toLabel') + '*'"
-                            color="primary"
-                            required
-                        />
+                    <v-col v-if="timePeriodInput" cols="12">
+                        <flexible-date-picker v-model="dateTo" :label="$t('toLabel') + '*'" required />
                     </v-col>
                     <v-col v-if="!timePeriodInput" cols="6">
                         <v-text-field
@@ -127,17 +117,18 @@
 </template>
 
 <script lang="ts">
+import { isFlexibleDateRangeOrdered, isYearOnlyPeriod } from '@/utils/DateUtil';
 import { computed, defineComponent, watch, type PropType } from 'vue';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
 import { ref } from 'vue';
-import type { Country, ExternalValidation, MultilingualContent } from '@/models/Common';
+import type { Country, ExternalValidation, FlexibleDate, MultilingualContent } from '@/models/Common';
 import { onMounted } from 'vue';
 import type { AxiosResponse } from 'axios';
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import type { Exhibition } from '@/models/EventModel';
 import { useI18n } from 'vue-i18n';
 import { returnCurrentLocaleContent, toMultilingualTextInput } from '@/i18n/MultilingualContentUtil';
-import DatePicker from '@/components/core/DatePicker.vue';
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import CountryService from '@/services/CountryService';
 import UriInput from '@/components/core/UriInput.vue';
 import { useLanguageTags } from '@/composables/useLanguageTags';
@@ -147,7 +138,7 @@ import { useIdentifierCheck } from '@/composables/useIdentifierCheck';
 
 export default defineComponent({
     name: "ExhibitionUpdateForm",
-    components: { MultilingualTextInput, DatePicker, UriInput, Toast },
+    components: { MultilingualTextInput, FlexibleDatePicker, UriInput, Toast },
     props: {
         presetEvent: {
             type: Object as PropType<Exhibition | undefined>,
@@ -223,8 +214,8 @@ export default defineComponent({
 
         const dateFrom = ref(props.presetEvent?.dateFrom);
         const dateTo = ref(props.presetEvent?.dateTo);
-        const eventYear = ref(props.presetEvent?.dateFrom.split("-")[0]);
-        const timePeriodInput = ref(!((new Date(dateTo.value as string).getTime() - new Date(dateFrom.value as string).getTime()) > (30 * 24 * 60 * 60 * 1000)));
+        const eventYear = ref(props.presetEvent?.dateFrom?.year?.toString());
+        const timePeriodInput = ref(!isYearOnlyPeriod(dateFrom.value, dateTo.value));
         
         const countries = ref<{title: string, value: number}[]>([]);
         const selectedCountry = ref<{title: string, value: number}>({ title: "", value: -1});
@@ -261,7 +252,7 @@ export default defineComponent({
                 return;
             }
 
-            if (from > to) {
+            if (!isFlexibleDateRangeOrdered(from, to)) {
                 dateRangeError.value = true;
                 manualValidationsPassed.value = false;
                 return;
@@ -287,8 +278,8 @@ export default defineComponent({
             // }
 
             if (!timePeriodInput.value) {
-                dateFrom.value = new Date(parseInt(eventYear.value as string), 1, 1).toISOString();
-                dateTo.value = new Date(parseInt(eventYear.value as string), 11, 31).toISOString();
+                dateFrom.value = { year: parseInt(eventYear.value as string) };
+                dateTo.value = { year: parseInt(eventYear.value as string) };
             }
 
             const updatedEvent: Exhibition = {
@@ -296,8 +287,8 @@ export default defineComponent({
                 nameAbbreviation: nameAbbreviation.value,
                 description: props.presetEvent?.description as MultilingualContent[],
                 keywords: props.presetEvent?.keywords as MultilingualContent[],
-                dateFrom: dateFrom.value as string,
-                dateTo: dateTo.value as string,
+                dateFrom: dateFrom.value as FlexibleDate,
+                dateTo: dateTo.value as FlexibleDate,
                 countryId: selectedCountry.value?.value === -1 ? undefined : selectedCountry.value?.value as number,
                 place: place.value,
                 serialEvent: serialEvent.value as boolean,
@@ -329,7 +320,7 @@ export default defineComponent({
             uris.value = props.presetEvent?.uris as string[];
             dateFrom.value = props.presetEvent?.dateFrom;
             dateTo.value = props.presetEvent?.dateTo;
-            eventYear.value = props.presetEvent?.dateFrom.split("-")[0];
+            eventYear.value = props.presetEvent?.dateFrom?.year?.toString();
             serialEvent.value = props.presetEvent?.serialEvent;
             exhibitionNumber.value = props.presetEvent?.number;
             entryFee.value = props.presetEvent?.fee;

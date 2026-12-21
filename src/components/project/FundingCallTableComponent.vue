@@ -106,10 +106,10 @@
                         <span v-else>{{ displayTextOrPlaceholder("") }}</span>
                     </td>
                     <td>
-                        {{ displayTextOrPlaceholder(localiseDate(row.item.dateFrom)) }}
+                        {{ displayTextOrPlaceholder(localiseIsoDate(row.item.dateFromDisplay ?? row.item.dateFrom)) }}
                     </td>
                     <td>
-                        {{ displayTextOrPlaceholder(localiseDate(row.item.dateTo)) }}
+                        {{ displayTextOrPlaceholder(localiseIsoDate(row.item.dateToDisplay ?? row.item.dateTo)) }}
                     </td>
                     <td class="text-right">
                         <span class="amount-cell">
@@ -149,7 +149,7 @@ import FundingCallService from '@/services/project/FundingCallService';
 import LocalizedLink from '../localization/LocalizedLink.vue';
 import TableToolbar from '@/components/core/TableToolbar.vue';
 import { displayTextOrPlaceholder } from '@/utils/StringUtil';
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseIsoDate } from '@/utils/DateUtil';
 import { useUserRole } from '@/composables/useUserRole';
 import { isEqual } from 'lodash';
 import PersistentQuestionDialog from '../core/comparators/PersistentQuestionDialog.vue';

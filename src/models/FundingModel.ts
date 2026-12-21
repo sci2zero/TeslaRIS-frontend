@@ -1,4 +1,4 @@
-import type {MonetaryAmount, MultilingualContent} from "@/models/Common";
+import type { FlexibleDate, MonetaryAmount, MultilingualContent } from "@/models/Common";
 import type {DocumentFileResponse} from "@/models/DocumentFileModel";
 import type {ResearchArea} from "@/models/OrganisationUnitModel";
 
@@ -28,10 +28,10 @@ export interface Funding {
     amount?: MonetaryAmount;
     competitive?: boolean;
     renewable?: boolean;
-    dateSubmitted?: string;
-    dateAwarded?: string;
-    dateFrom?: string;
-    dateTo?: string;
+    dateSubmitted?: FlexibleDate | null;
+    dateAwarded?: FlexibleDate | null;
+    dateFrom?: FlexibleDate | null;
+    dateTo?: FlexibleDate | null;
     oaMandated?: boolean;
     oaMandateUrl?: string;
     internalInvestment?: boolean;
@@ -48,7 +48,9 @@ export interface FundingIndex {
     projectId?: number;
     fundingCallId?: number;
     dateFrom?: string;
+    dateFromDisplay?: string;
     dateTo?: string;
+    dateToDisplay?: string;
 }
 
 export interface FundingProgramIndex {
@@ -62,7 +64,9 @@ export interface FundingProgramIndex {
     funderNameOther: string;
     funderId?: number;
     dateFrom?: string;
+    dateFromDisplay?: string;
     dateTo?: string;
+    dateToDisplay?: string;
     totalAmount: number;
     currencySymbol: string;
 }
@@ -112,8 +116,8 @@ export interface FundingProgram {
     funderId: number;
     fundingTypes: FundingType[];
     totalAmount?: MonetaryAmount;
-    dateFrom?: string;
-    dateTo?: string;
+    dateFrom?: FlexibleDate | null;
+    dateTo?: FlexibleDate | null;
     uris: string[];
     oaMandated?: boolean;
     oaMandateUrl?: string;

@@ -66,28 +66,28 @@
                                 <div v-if="funding.dateFrom" class="info-item">
                                     <div>{{ $t("dateFromLabel") }}:</div>
                                     <div class="response">
-                                        {{ localiseDate(funding.dateFrom) }}
+                                        {{ localiseFlexibleDate(funding.dateFrom) }}
                                     </div>
                                 </div>
 
                                 <div v-if="funding.dateTo" class="info-item">
                                     <div>{{ $t("dateToLabel") }}:</div>
                                     <div class="response">
-                                        {{ localiseDate(funding.dateTo) }}
+                                        {{ localiseFlexibleDate(funding.dateTo) }}
                                     </div>
                                 </div>
 
                                 <div v-if="funding.dateSubmitted" class="info-item">
                                     <div>{{ $t("dateSubmittedLabel") }}:</div>
                                     <div class="response">
-                                        {{ localiseDate(funding.dateSubmitted) }}
+                                        {{ localiseFlexibleDate(funding.dateSubmitted) }}
                                     </div>
                                 </div>
 
                                 <div v-if="funding.dateAwarded" class="info-item">
                                     <div>{{ $t("dateAwardedLabel") }}:</div>
                                     <div class="response">
-                                        {{ localiseDate(funding.dateAwarded) }}
+                                        {{ localiseFlexibleDate(funding.dateAwarded) }}
                                     </div>
                                 </div>
 
@@ -369,7 +369,7 @@ import DescriptionSection from "@/components/core/DescriptionSection.vue";
 import FundingPartList from "@/components/project/FundingPartList.vue";
 import { formatAmount } from "@/utils/MonetaryUtil";
 import FundingPartService from "@/services/project/FundingPartService";
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseFlexibleDate } from '@/utils/DateUtil';
 import GenericCrudModal from "@/components/core/GenericCrudModal.vue";
 import FundingUpdateForm from "@/components/project/FundingUpdateForm.vue";
 import LocalizedLink from "@/components/localization/LocalizedLink.vue";

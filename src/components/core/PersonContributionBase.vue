@@ -234,7 +234,7 @@ import { returnCurrentLocaleContent, toMultilingualTextInput } from "@/i18n/Mult
 import { onMounted } from "vue";
 import LanguageService from "@/services/LanguageService";
 import InvolvementService from "@/services/InvolvementService";
-import { localiseDate, localiseFlexibleDate } from "@/utils/DateUtil";
+import { localiseFlexibleDate, localiseIsoDate } from "@/utils/DateUtil";
 import { foldSerbianText, removeTrailingPipeRegex } from "@/utils/StringUtil";
 import GenericCrudModal from "./GenericCrudModal.vue";
 import PersonSubmissionForm from "../person/PersonSubmissionForm.vue";
@@ -431,11 +431,11 @@ export default defineComponent({
                     response.data.content.forEach((person: PersonIndex) => {
                         if (i18n.locale.value.startsWith("sr")) {
                             listOfPersons.push(
-                                {title: removeTrailingPipeRegex(`${person.name} | ${person.birthdate ? localiseDate(person.birthdate) : i18n.t("unknownBirthdateMessage")} | ${person.employmentsSr}`), value: person.databaseId}
+                                {title: removeTrailingPipeRegex(`${person.name} | ${person.birthdate ? localiseIsoDate(person.birthdate) : i18n.t("unknownBirthdateMessage")} | ${person.employmentsSr}`), value: person.databaseId}
                             );
                         } else {
                             listOfPersons.push(
-                                {title: removeTrailingPipeRegex(`${person.name} | ${person.birthdate ? localiseDate(person.birthdate) : i18n.t("unknownBirthdateMessage")} | ${person.employmentsOther}`), value: person.databaseId}
+                                {title: removeTrailingPipeRegex(`${person.name} | ${person.birthdate ? localiseIsoDate(person.birthdate) : i18n.t("unknownBirthdateMessage")} | ${person.employmentsOther}`), value: person.databaseId}
                             );
                         }
                     });

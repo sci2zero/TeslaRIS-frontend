@@ -58,26 +58,26 @@
         </v-row>
 
         <v-row>
-            <v-col cols="6">
-                <ui-input v-model="submissionDate" type="date" :label="$t('submissionDateLabel')" />
+            <v-col cols="12">
+                <flexible-date-picker v-model="submissionDate" :label="$t('submissionDateLabel')" />
             </v-col>
-            <v-col cols="6">
-                <ui-input v-model="decisionDate" type="date" :label="$t('dateOfDecisionLabel')" />
-            </v-col>
-        </v-row>
-
-        <v-row>
-            <v-col cols="6">
-                <ui-input v-model="reviewDateFrom" type="date" :label="$t('reviewStartedLabel')" />
-            </v-col>
-            <v-col cols="6">
-                <ui-input v-model="reviewDateTo" type="date" :label="$t('reviewEndedLabel')" />
+            <v-col cols="12">
+                <flexible-date-picker v-model="decisionDate" :label="$t('dateOfDecisionLabel')" />
             </v-col>
         </v-row>
 
         <v-row>
-            <v-col cols="6">
-                <ui-input v-model="revisedProposalOrNextRoundDeadlineDate" type="date" :label="$t('deadlineForRequestedChangesLabel')" />
+            <v-col cols="12">
+                <flexible-date-picker v-model="reviewDateFrom" :label="$t('reviewStartedLabel')" />
+            </v-col>
+            <v-col cols="12">
+                <flexible-date-picker v-model="reviewDateTo" :label="$t('reviewEndedLabel')" :additional-rules="reviewDateToAfterReviewDateFromRules" />
+            </v-col>
+        </v-row>
+
+        <v-row>
+            <v-col cols="12">
+                <flexible-date-picker v-model="revisedProposalOrNextRoundDeadlineDate" :label="$t('deadlineForRequestedChangesLabel')" />
             </v-col>
             <v-col cols="6">
                 <ui-input
@@ -122,6 +122,8 @@
 </template>
 
 <script setup lang="ts">
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
+import { useValidationUtils } from '@/utils/ValidationUtils';
 import { ref, computed } from 'vue';
 import UiInput from '@/components/ui/input/Input.vue';
 import { useRouter } from 'vue-router';
@@ -137,7 +139,7 @@ import Toast from '@/components/core/Toast.vue';
 import FundingApplicationService from '@/services/project/FundingApplicationService';
 import { FundingApplicationResult, type FundingApplication } from '@/models/FundingApplicationModel';
 import { getFundingApplicationResultsForGivenLocale } from '@/i18n/fundingApplicationResult';
-import type { MonetaryAmount } from '@/models/Common';
+import type { FlexibleDate, MonetaryAmount } from '@/models/Common';
 import type { AxiosError } from 'axios';
 import type { ErrorResponse } from '@/models/Common';
 
@@ -178,11 +180,13 @@ const requestedAmount = ref<MonetaryAmount | undefined>(undefined);
 const description = ref<any[]>([]);
 const responseSummary = ref<any[]>([]);
 
-const submissionDate = ref("");
-const reviewDateFrom = ref("");
-const reviewDateTo = ref("");
-const decisionDate = ref("");
-const revisedProposalOrNextRoundDeadlineDate = ref("");
+const submissionDate = ref<FlexibleDate>();
+const reviewDateFrom = ref<FlexibleDate>();
+const reviewDateTo = ref<FlexibleDate>();
+const { flexibleDateRangeRules } = useValidationUtils();
+const reviewDateToAfterReviewDateFromRules = flexibleDateRangeRules(() => reviewDateFrom.value, () => reviewDateTo.value);
+const decisionDate = ref<FlexibleDate>();
+const revisedProposalOrNextRoundDeadlineDate = ref<FlexibleDate>();
 
 const result = ref<FundingApplicationResult | undefined>(undefined);
 const resultOptions = computed(() => getFundingApplicationResultsForGivenLocale());
@@ -193,7 +197,7 @@ const submitFundingApplication = (stayOnPage: boolean) => {
         fundingCallId: props.presetFundingCallId ?? selectedFundingCall.value.value,
         revisedFundingApplicationId: selectedRevisedFundingApplication.value.value > 0 ? selectedRevisedFundingApplication.value.value : undefined,
         fundingId: selectedFunding.value.value > 0 ? selectedFunding.value.value : undefined,
-        submitterId: submitter.value?.value,
+        submitterId: submitter.value?.value && submitter.value.value > 0 ? submitter.value.value : undefined,
         requestedAmount: requestedAmount.value,
         description: description.value,
         responseSummary: responseSummary.value,
@@ -220,11 +224,11 @@ const submitFundingApplication = (stayOnPage: boolean) => {
             requestedAmount.value = undefined;
             descriptionRef.value?.clearInput();
             responseSummaryRef.value?.clearInput();
-            submissionDate.value = "";
-            reviewDateFrom.value = "";
-            reviewDateTo.value = "";
-            decisionDate.value = "";
-            revisedProposalOrNextRoundDeadlineDate.value = "";
+            submissionDate.value = undefined;
+            reviewDateFrom.value = undefined;
+            reviewDateTo.value = undefined;
+            decisionDate.value = undefined;
+            revisedProposalOrNextRoundDeadlineDate.value = undefined;
             result.value = undefined;
             error.value = false;
             snackbar.value = true;

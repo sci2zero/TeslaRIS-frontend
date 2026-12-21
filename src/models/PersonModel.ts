@@ -261,6 +261,7 @@ export interface PrizeIndex {
     descriptionSr: string;
     descriptionOther: string;
     dateOfAcquisition: string;
+    dateOfAcquisitionDisplay?: string;
     personId: number;
     personName: string;
     databaseId: number;

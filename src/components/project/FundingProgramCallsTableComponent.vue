@@ -67,10 +67,10 @@
                         </localized-link>
                     </td>
                     <td>
-                        {{ displayTextOrPlaceholder(localiseDate(row.item.dateFrom)) }}
+                        {{ displayTextOrPlaceholder(localiseIsoDate(row.item.dateFromDisplay ?? row.item.dateFrom)) }}
                     </td>
                     <td>
-                        {{ displayTextOrPlaceholder(localiseDate(row.item.dateTo)) }}
+                        {{ displayTextOrPlaceholder(localiseIsoDate(row.item.dateToDisplay ?? row.item.dateTo)) }}
                     </td>
                 </tr>
             </template>
@@ -105,6 +105,7 @@
 </template>
 
 <script setup lang="ts">
+import type { FlexibleDate } from '@/models/Common';
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { AxiosError } from "axios";
@@ -117,18 +118,18 @@ import Toast from "@/components/core/Toast.vue";
 import TableToolbar from "@/components/core/TableToolbar.vue";
 import SearchBarComponent from "@/components/core/SearchBarComponent.vue";
 import { displayTextOrPlaceholder } from "@/utils/StringUtil";
-import { localiseDate } from "@/utils/DateUtil";
+import { localiseIsoDate } from "@/utils/DateUtil";
 
 const props = withDefaults(defineProps<{
     fundingProgramId: number;
     presetKeywords?: MultilingualContent[];
-    presetDateFrom?: string;
-    presetDateTo?: string;
+    presetDateFrom?: FlexibleDate | null;
+    presetDateTo?: FlexibleDate | null;
     canEdit?: boolean;
 }>(), {
     presetKeywords: () => [],
-    presetDateFrom: "",
-    presetDateTo: "",
+    presetDateFrom: undefined,
+    presetDateTo: undefined,
     canEdit: false
 });
 

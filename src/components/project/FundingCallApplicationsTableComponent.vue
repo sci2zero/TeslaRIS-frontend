@@ -78,10 +78,10 @@
                         </span>
                     </td>
                     <td>
-                        {{ displayTextOrPlaceholder(localiseDate(row.item.submissionDate)) }}
+                        {{ displayTextOrPlaceholder(localiseIsoDate(row.item.submissionDateDisplay ?? row.item.submissionDate)) }}
                     </td>
                     <td>
-                        {{ displayTextOrPlaceholder(localiseDate(row.item.decisionDate)) }}
+                        {{ displayTextOrPlaceholder(localiseIsoDate(row.item.decisionDateDisplay ?? row.item.decisionDate)) }}
                     </td>
                     <td>
                         <v-chip
@@ -144,7 +144,7 @@ import Toast from "@/components/core/Toast.vue";
 import TableToolbar from "@/components/core/TableToolbar.vue";
 import SearchBarComponent from "@/components/core/SearchBarComponent.vue";
 import { displayTextOrPlaceholder } from "@/utils/StringUtil";
-import { localiseDate } from "@/utils/DateUtil";
+import { localiseIsoDate } from "@/utils/DateUtil";
 import { getFundingApplicationResultColor, getFundingApplicationResultTitleFromValueAutoLocale } from "@/i18n/fundingApplicationResult";
 
 const props = defineProps({

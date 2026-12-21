@@ -122,16 +122,15 @@ export default defineComponent({
             }
         });
 
+        let lastEmitted: FlexibleDate | undefined | null = null;
+
         const emitValue=()=>{
-            if(!year.value){
-                emit("update:modelValue", undefined);
-                return;
-            }
-            emit("update:modelValue", {
+            lastEmitted = year.value ? {
                 year:year.value,
                 month:month.value,
                 day:day.value
-            });
+            } : undefined;
+            emit("update:modelValue", lastEmitted);
         };
         
         const pickerDate = computed<Date | undefined>({
@@ -159,6 +158,9 @@ export default defineComponent({
         });
 
         watch(()=>props.modelValue,v=>{
+            if (v === lastEmitted) {
+                return;
+            }
             year.value=v?.year;
             month.value=v?.month;
             day.value=v?.day;

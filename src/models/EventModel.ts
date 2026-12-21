@@ -1,4 +1,4 @@
-import type { MultilingualContent } from "./Common";
+import type { FlexibleDate, MultilingualContent } from "./Common";
 import type { PersonContribution } from "./PersonModel";
 
 export enum EventType {
@@ -76,8 +76,8 @@ export interface Event {
     description: MultilingualContent[];
     keywords: MultilingualContent[];
     serialEvent: boolean;
-    dateFrom: string;
-    dateTo: string;
+    dateFrom?: FlexibleDate | null;
+    dateTo?: FlexibleDate | null;
     place: MultilingualContent[];
     contributions?: PersonEventContribution[];
     countryId?: number;

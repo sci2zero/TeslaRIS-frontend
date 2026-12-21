@@ -494,7 +494,7 @@ import type { DocumentFile } from '@/models/DocumentFileModel';
 import DocumentFileService from '@/services/DocumentFileService';
 import GenericCrudModal from '@/components/core/GenericCrudModal.vue';
 import PersonOtherNameModal from '@/components/person/otherName/PersonOtherNameModal.vue';
-import { localiseDate } from '@/utils/DateUtil';
+import { compareFlexibleDatesByStart, localiseDate } from '@/utils/DateUtil';
 import { getTitleFromValueAutoLocale } from '@/i18n/sex';
 import { getErrorMessageForErrorKey } from '@/i18n';
 import PersistentQuestionDialog from '@/components/core/comparators/PersistentQuestionDialog.vue';
@@ -669,7 +669,7 @@ export default defineComponent({
                     (!b.dateFrom ? b : !a.dateFrom ? a :
                      (!b.dateTo && a.dateTo) ? b :
                      (b.dateTo && !a.dateTo) ? a :
-                     new Date(b.dateFrom || 0) > new Date(a.dateFrom || 0) ? b : a)
+                     compareFlexibleDatesByStart(b.dateFrom, a.dateFrom) > 0 ? b : a)
                 )
                 : null
         );

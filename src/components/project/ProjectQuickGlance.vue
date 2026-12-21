@@ -25,10 +25,10 @@
                 <span v-else>{{ displayTextOrPlaceholder('') }}</span>
             </entity-detail-field>
             <entity-detail-field :label="$t('dateFromLabel')">
-                {{ displayTextOrPlaceholder(localiseDate(item.dateFrom)) }}
+                {{ displayTextOrPlaceholder(localiseIsoDate(item.dateFromDisplay ?? item.dateFrom)) }}
             </entity-detail-field>
             <entity-detail-field :label="$t('dateToLabel')">
-                {{ displayTextOrPlaceholder(localiseDate(item.dateTo)) }}
+                {{ displayTextOrPlaceholder(localiseIsoDate(item.dateToDisplay ?? item.dateTo)) }}
             </entity-detail-field>
         </div>
     </entity-details-sheet>
@@ -42,7 +42,7 @@ import EntityDetailsSheet from '../core/EntityDetailsSheet.vue';
 import EntityDetailField from '../core/EntityDetailField.vue';
 import LocalizedLink from '../localization/LocalizedLink.vue';
 import { displayTextOrPlaceholder } from '@/utils/StringUtil';
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseIsoDate } from '@/utils/DateUtil';
 import { getProjectStatusColor, getProjectStatusTitleFromValueAutoLocale } from '@/i18n/projectStatus';
 const props = defineProps<{ modelValue: boolean; item: ProjectIndex | null }>();
 defineEmits<{ 'update:modelValue': [value: boolean] }>();

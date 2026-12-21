@@ -8,7 +8,7 @@
             <entity-landing-header
                 :loading="!conference"
                 :entity-label="$t('conferenceLabel')"
-                :year="!conference?.serialEvent && conference?.dateFrom ? conference.dateFrom.substring(0, 4) : ''"
+                :year="!conference?.serialEvent && conference?.dateFrom ? conference.dateFrom.year.toString() : ''"
                 icon="mdi-presentation"
                 :can-edit="canEdit"
                 :edit-label="$t('updateConferenceLabel')"
@@ -35,7 +35,7 @@
                 </template>
                 <template #meta>
                     <landing-meta-item v-if="!conference?.serialEvent && (conference?.dateFrom || conference?.dateTo)" :label="$t('eventDateLabel')" icon="mdi-calendar" tone="slate">
-                        {{ localiseDateRange(conference?.dateFrom as string, conference?.dateTo as string) }}
+                        {{ localiseEventPeriod(conference?.dateFrom, conference?.dateTo) }}
                     </landing-meta-item>
                     <landing-meta-item v-if="conference?.countryId" :label="$t('stateLabel')" icon="mdi-flag-outline" tone="emerald">
                         {{ returnCurrentLocaleContent(country?.name) }}
@@ -260,7 +260,7 @@ import EventService from '@/services/EventService';
 import PersonEventContributionTabs from '@/components/core/PersonEventContributionTabs.vue';
 import { ApplicableEntityType, ExportableEndpointType, type Country, type MultilingualContent } from '@/models/Common';
 import GenericCrudModal from '@/components/core/GenericCrudModal.vue';
-import { localiseDateRange } from '@/utils/DateUtil';
+import { localiseEventPeriod } from '@/utils/DateUtil';
 import ProceedingsList from '@/components/proceedings/ProceedingsList.vue';
 import EventsRelationList from '@/components/event/EventsRelationList.vue';
 import { getErrorMessageForErrorKey } from '@/i18n';
@@ -506,7 +506,7 @@ export default defineComponent({
         return {
             conference, publications, canAssessDataQuality, canReviewDataQuality,
             totalPublications, switchPublicationsPage,
-            keywords, localiseDateRange, updateBasicInfo,
+            keywords, localiseEventPeriod, updateBasicInfo,
             canEdit, returnCurrentLocaleContent,
             updateContributions, updateKeywords,
             snackbar, snackbarMessage, updateDescription,

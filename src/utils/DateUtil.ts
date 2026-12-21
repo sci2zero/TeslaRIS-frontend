@@ -67,15 +67,21 @@ export const localiseFlexibleDate = (date: FlexibleDate | undefined) => {
         return "";
     }
 
+    const pad = (value: number) => String(value).padStart(2, "0");
+
     if (!month) {
         return `${year}.`;
     }
 
     if (!day) {
-        return `${month}.${year}.`;
+        return `${pad(month)}.${year}.`;
     }
 
-    return `${day}.${month}.${year}.`;
+    return `${pad(day)}.${pad(month)}.${year}.`;
+};
+
+export const localiseIsoDate = (value: string | undefined | null): string => {
+    return localiseFlexibleDate(flexibleDateFromIso(value));
 };
 
 export const isValidFlexibleDate = (date: FlexibleDate | undefined | null): date is FlexibleDate => {
@@ -88,6 +94,25 @@ export const isValidFlexibleDate = (date: FlexibleDate | undefined | null): date
     }
 
     return DateTime.fromObject({ year: date.year, month: date.month ?? 1, day: date.day ?? 1 }).isValid;
+};
+
+export const flexibleDateFromIso = (value: string | undefined | null): FlexibleDate | undefined => {
+    if (!value) {
+        return undefined;
+    }
+
+    const match = value.trim().split("T")[0].match(/^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/);
+    if (!match) {
+        return undefined;
+    }
+
+    const date: FlexibleDate = {
+        year: Number(match[1]),
+        month: match[2] ? Number(match[2]) : undefined,
+        day: match[3] ? Number(match[3]) : undefined
+    };
+
+    return isValidFlexibleDate(date) ? date : undefined;
 };
 
 export const flexibleDateStart = (date: FlexibleDate | undefined | null): string | undefined => {
@@ -123,6 +148,18 @@ export const isFlexibleDateRangeOrdered = (from: FlexibleDate | undefined | null
     }
 
     return start <= end;
+};
+
+export const isYearOnlyPeriod = (from: FlexibleDate | undefined | null, to: FlexibleDate | undefined | null): boolean => {
+    if (!isValidFlexibleDate(from) || !isValidFlexibleDate(to) || from.year !== to.year) {
+        return false;
+    }
+
+    if (!from.month && !to.month) {
+        return true;
+    }
+
+    return flexibleDateStart(from) === `${from.year}-01-01` && flexibleDateEnd(to) === `${to.year}-12-31`;
 };
 
 export const compareFlexibleDatesByStart = (first: FlexibleDate | undefined | null, second: FlexibleDate | undefined | null): number => {
@@ -165,6 +202,14 @@ export const localiseFlexibleDateRange = (from: FlexibleDate | undefined | null,
     }
 
     return `${localisedFrom} - ${localisedTo}`;
+};
+
+export const localiseEventPeriod = (from: FlexibleDate | undefined | null, to: FlexibleDate | undefined | null): string => {
+    if (isYearOnlyPeriod(from, to)) {
+        return `${from!.year}.`;
+    }
+
+    return localiseFlexibleDateRange(from, to);
 };
 
 export const localiseDateRange = (from: string, to: string): string => {

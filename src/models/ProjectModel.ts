@@ -16,8 +16,8 @@ export interface Project {
     keywords: MultilingualContent[];
     researchAreasId: number[];
     uris: string[];
-    dateFrom?: string;
-    dateTo?: string;
+    dateFrom?: FlexibleDate | null;
+    dateTo?: FlexibleDate | null;
     status: ProjectStatus;
     collaborationType: ProjectCollaborationType;
     researchType: ProjectResearchType;
@@ -91,7 +91,9 @@ export interface ProjectIndex {
     coordinatorNameOther: string;
     coordinatorId?: number;
     dateFrom?: string;
+    dateFromDisplay?: string;
     dateTo?: string;
+    dateToDisplay?: string;
     status?: ProjectStatus;
 }
 

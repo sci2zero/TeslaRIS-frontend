@@ -47,7 +47,7 @@ import { useI18n } from 'vue-i18n';
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import GenericCrudModal from '../core/GenericCrudModal.vue';
 import ConferenceSubmissionForm from './ConferenceSubmissionForm.vue';
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseEventPeriod } from '@/utils/DateUtil';
 import UiInput from '@/components/ui/input/Input.vue';
 
 
@@ -214,17 +214,7 @@ export default defineComponent({
                 return i18n.t("serialEventLabel");
             }
 
-            const dateFrom = new Date(Date.parse(event.dateFrom));
-            const dateTo = new Date(Date.parse(event.dateTo));
-            if (monthDiff(dateFrom, dateTo) > 2) {
-                return `${dateFrom.getFullYear()}`;
-            }
-
-            return `${localiseDate(event.dateFrom)} - ${localiseDate(event.dateTo)}`
-        };
-
-        const monthDiff = (dateFrom: Date, dateTo: Date) => {
-            return dateTo.getMonth() - dateFrom.getMonth() + (12 * (dateTo.getFullYear() - dateFrom.getFullYear()))
+            return localiseEventPeriod(event.dateFrom, event.dateTo);
         };
 
         return {

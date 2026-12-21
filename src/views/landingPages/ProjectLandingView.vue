@@ -10,7 +10,7 @@
                 :loading="!project"
                 :entity-label="$t('projectLabel')"
                 :badge="project ? getProjectStatusTitleFromValueAutoLocale(project.status) : ''"
-                :year="project?.dateFrom ? project.dateFrom.substring(0, 4) : ''"
+                :year="project?.dateFrom?.year?.toString() ?? ''"
                 :icon="icon"
                 :can-edit="canEdit"
                 :edit-label="$t('updateProjectLabel')"
@@ -38,10 +38,10 @@
 
                 <template #meta>
                     <landing-meta-item v-if="project?.dateFrom" :label="$t('dateFromLabel')" icon="mdi-calendar-start" tone="slate">
-                        {{ localiseDate(project.dateFrom) }}
+                        {{ localiseFlexibleDate(project.dateFrom) }}
                     </landing-meta-item>
                     <landing-meta-item v-if="project?.dateTo" :label="$t('dateToLabel')" icon="mdi-calendar-end" tone="amber">
-                        {{ localiseDate(project.dateTo) }}
+                        {{ localiseFlexibleDate(project.dateTo) }}
                     </landing-meta-item>
                     <featured-identifiers
                         :entity-type="ApplicableEntityType.PROJECT"
@@ -312,7 +312,7 @@ import { getProjectStatusTitleFromValueAutoLocale } from "@/i18n/projectStatus";
 import { getProjectCollaborationTypeTitleFromValueAutoLocale } from "@/i18n/projectCollaborationType";
 import { getProjectResearchTypeTitleFromValueAutoLocale } from "@/i18n/projectResearchType";
 import { formatAmount } from "@/utils/MonetaryUtil";
-import { localiseDate } from "@/utils/DateUtil";
+import { localiseFlexibleDate } from "@/utils/DateUtil";
 import GenericCrudModal from "@/components/core/GenericCrudModal.vue";
 import ProjectUpdateForm from "@/components/project/ProjectUpdateForm.vue";
 import ProjectFundingsTableComponent from "@/components/project/ProjectFundingsTableComponent.vue";

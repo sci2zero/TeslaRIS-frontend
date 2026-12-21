@@ -78,10 +78,10 @@
                         </span>
                     </td>
                     <td>
-                        {{ displayTextOrPlaceholder(localiseDate(row.item.dateFrom)) }}
+                        {{ displayTextOrPlaceholder(localiseIsoDate(row.item.dateFromDisplay ?? row.item.dateFrom)) }}
                     </td>
                     <td>
-                        {{ displayTextOrPlaceholder(localiseDate(row.item.dateTo)) }}
+                        {{ displayTextOrPlaceholder(localiseIsoDate(row.item.dateToDisplay ?? row.item.dateTo)) }}
                     </td>
                 </tr>
             </template>
@@ -123,7 +123,7 @@ import Toast from "@/components/core/Toast.vue";
 import TableToolbar from "@/components/core/TableToolbar.vue";
 import SearchBarComponent from "@/components/core/SearchBarComponent.vue";
 import { displayTextOrPlaceholder } from "@/utils/StringUtil";
-import { localiseDate } from "@/utils/DateUtil";
+import { localiseIsoDate } from "@/utils/DateUtil";
 
 const props = defineProps({
     fundingCallId: {

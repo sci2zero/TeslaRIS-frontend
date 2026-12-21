@@ -54,17 +54,9 @@
                     :rules="requiredSelectionValueRules"
                 />
             </div>
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <date-picker
-                    v-model="dateFrom"
-                    :label="$t('dateFromLabel')"
-                    color="primary"
-                />
-                <date-picker
-                    v-model="dateTo"
-                    :label="$t('dateToLabel')"
-                    color="primary"
-                />
+            <div class="grid grid-cols-1 gap-4">
+                <flexible-date-picker v-model="dateFrom" :label="$t('dateFromLabel')" />
+                <flexible-date-picker v-model="dateTo" :label="$t('dateToLabel')" :additional-rules="dateToAfterDateFromRules" />
             </div>
         </form-section>
 
@@ -147,6 +139,7 @@
 </template>
 
 <script setup lang="ts">
+import { flexibleDateFromIso, isFlexibleDateRangeOrdered } from '@/utils/DateUtil';
 import { useIdentifierConfiguration } from '@/composables/useCrisContextInformation';
 import { ApplicableEntityType } from '@/models/Common';
 import { useNationalIdentifierLabel } from '@/composables/useCrisContextInformation';
@@ -159,7 +152,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
 import UriInput from '@/components/core/UriInput.vue';
-import DatePicker from '@/components/core/DatePicker.vue';
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import MonetaryAmountInput from '@/components/core/MonetaryAmountInput.vue';
 import Toast from '@/components/core/Toast.vue';
 import IDFProjectMetadataPrepopulator from '@/components/project/IDFProjectMetadataPrepopulator.vue';
@@ -177,7 +170,7 @@ import { getProjectStatusesForGivenLocale } from '@/i18n/projectStatus';
 import { getProjectCollaborationTypesForGivenLocale } from '@/i18n/projectCollaborationType';
 import { getProjectResearchTypesForGivenLocale } from '@/i18n/projectResearchType';
 import type { AxiosError } from 'axios';
-import type { ErrorResponse, MonetaryAmount, MultilingualContent } from '@/models/Common';
+import type { ErrorResponse, FlexibleDate, MonetaryAmount, MultilingualContent } from '@/models/Common';
 
 const { canBeUpdated } = useIdentifierConfiguration();
 const { configuredNationalIdentifierLabel } = useNationalIdentifierLabel(ApplicableEntityType.PROJECT);
@@ -210,8 +203,8 @@ const uris = ref<string[]>([]);
 const doi = ref("");
 const raid = ref("");
 const nationalId = ref("");
-const dateFrom = ref("");
-const dateTo = ref("");
+const dateFrom = ref<FlexibleDate>();
+const dateTo = ref<FlexibleDate>();
 const notFunded = ref(false);
 const costs = ref<MonetaryAmount | undefined>(undefined);
 const relations = ref<ProjectsRelation[]>([]);
@@ -227,11 +220,8 @@ const projectStatusOptions = computed(() => getProjectStatusesForGivenLocale());
 const projectCollaborationTypeOptions = computed(() => getProjectCollaborationTypesForGivenLocale());
 const projectResearchTypeOptions = computed(() => getProjectResearchTypesForGivenLocale());
 
-const {
-    requiredFieldRules,
-    uriValidationRules,
-    projectNationalIdValidationRules
-} = useValidationUtils();
+const { requiredFieldRules, uriValidationRules, projectNationalIdValidationRules, flexibleDateRangeRules } = useValidationUtils();
+const dateToAfterDateFromRules = flexibleDateRangeRules(() => dateFrom.value, () => dateTo.value);
 
 const { languageTags } = useLanguageTags();
 
@@ -246,7 +236,9 @@ const buildFundingFromMetadata = (metadata: PrepopulatedFundingMetadata): Fundin
         }
     });
 
-    const invertedRange = !!metadata.dateFrom && !!metadata.dateTo && metadata.dateTo < metadata.dateFrom;
+    const metadataFrom = flexibleDateFromIso(metadata.dateFrom);
+    const metadataTo = flexibleDateFromIso(metadata.dateTo);
+    const invertedRange = !isFlexibleDateRangeOrdered(metadataFrom, metadataTo);
 
     return {
         name: metadata.name,
@@ -257,9 +249,9 @@ const buildFundingFromMetadata = (metadata: PrepopulatedFundingMetadata): Fundin
         doi: metadata.doi || undefined,
         grantAgreementId: metadata.grantAgreementId || undefined,
         fundingTypes: [FundingType.GRANT],
-        dateFrom: invertedRange ? undefined : (metadata.dateFrom || undefined),
-        dateTo: invertedRange ? undefined : (metadata.dateTo || undefined),
-        dateAwarded: metadata.dateAwarded || undefined,
+        dateFrom: invertedRange ? undefined : metadataFrom,
+        dateTo: invertedRange ? undefined : metadataTo,
+        dateAwarded: flexibleDateFromIso(metadata.dateAwarded),
         amount: metadata.monetaryAmount,
         displayCall: metadata.displayCall,
         displayProgram: metadata.displayProgram,
@@ -299,8 +291,8 @@ const populateMetadata = async (metadata: PrepopulatedProjectMetadata) => {
         }
     });
 
-    dateFrom.value = dateFrom.value ? dateFrom.value : (metadata.dateFrom ?? "");
-    dateTo.value = dateTo.value ? dateTo.value : (metadata.dateTo ?? "");
+    dateFrom.value = dateFrom.value ?? flexibleDateFromIso(metadata.dateFrom);
+    dateTo.value = dateTo.value ?? flexibleDateFromIso(metadata.dateTo);
 
     status.value = status.value ? status.value : metadata.status;
 
@@ -388,8 +380,8 @@ const submitProject = (stayOnPage: boolean) => {
             doi.value = "";
             raid.value = "";
             nationalId.value = "";
-            dateFrom.value = "";
-            dateTo.value = "";
+            dateFrom.value = undefined;
+            dateTo.value = undefined;
             notFunded.value = false;
             costs.value = undefined;
             costsRef.value?.clearInput();

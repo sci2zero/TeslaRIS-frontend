@@ -30,17 +30,9 @@
                 multiple
                 return-object
             />
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <ui-input
-                    v-model="dateFrom"
-                    :label="$t('dateFromLabel')"
-                    type="date"
-                />
-                <ui-input
-                    v-model="dateTo"
-                    :label="$t('dateToLabel')"
-                    type="date"
-                />
+            <div class="grid grid-cols-1 gap-4">
+                <flexible-date-picker v-model="dateFrom" :label="$t('dateFromLabel')" />
+                <flexible-date-picker v-model="dateTo" :label="$t('dateToLabel')" :additional-rules="dateToAfterDateFromRules" />
             </div>
             <monetary-amount-input
                 ref="totalAmountRef"
@@ -110,6 +102,7 @@
 </template>
 
 <script setup lang="ts">
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import UiInput from '@/components/ui/input/Input.vue';
 import ChoiceCards from '@/components/ui/choice-cards/ChoiceCards.vue';
 import FormSection from '@/components/ui/form-section/FormSection.vue';
@@ -127,7 +120,7 @@ import { useValidationUtils } from '@/utils/ValidationUtils';
 import FundingProgramService from '@/services/project/FundingProgramService';
 import { getFundingTypesForGivenLocale } from '@/i18n/fundingType';
 import type { AxiosError } from 'axios';
-import type { ErrorResponse, MonetaryAmount } from '@/models/Common';
+import type { ErrorResponse, FlexibleDate, MonetaryAmount } from '@/models/Common';
 import type { FundingProgram, FundingType } from '@/models/FundingModel';
 
 const emit = defineEmits<{
@@ -159,8 +152,8 @@ const description = ref<any[]>([]);
 const objectives = ref<any[]>([]);
 const keywords = ref<any[]>([]);
 const uris = ref<string[]>([]);
-const dateFrom = ref("");
-const dateTo = ref("");
+const dateFrom = ref<FlexibleDate>();
+const dateTo = ref<FlexibleDate>();
 const oaMandated = ref(false);
 const oaMandateUrl = ref("");
 const totalAmount = ref<MonetaryAmount | undefined>(undefined);
@@ -170,7 +163,8 @@ const researchAreasId = ref<number[]>([]);
 
 const fundingTypes = computed(() => getFundingTypesForGivenLocale());
 
-const { requiredFieldRules, requiredMultiSelectionRules } = useValidationUtils();
+const { requiredFieldRules, requiredMultiSelectionRules, flexibleDateRangeRules } = useValidationUtils();
+const dateToAfterDateFromRules = flexibleDateRangeRules(() => dateFrom.value, () => dateTo.value);
 
 const submitFundingProgram = (stayOnPage: boolean) => {
     const newFundingProgram: FundingProgram = {
@@ -203,8 +197,8 @@ const submitFundingProgram = (stayOnPage: boolean) => {
             objectivesRef.value?.clearInput();
             keywordsRef.value?.clearInput();
             urisRef.value?.clearInput();
-            dateFrom.value = "";
-            dateTo.value = "";
+            dateFrom.value = undefined;
+            dateTo.value = undefined;
             totalAmountRef.value?.clearInput();
             totalAmount.value = undefined;
             oaMandated.value = false;

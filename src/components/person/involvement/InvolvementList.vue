@@ -24,10 +24,10 @@
                     </p>
                     <p class="mt-1 text-xs text-slate-500">
                         <span v-if="involvement.dateFrom">
-                            {{ `${localiseDate(involvement.dateFrom)} - ${involvement.dateTo ? localiseDate(involvement.dateTo) : $t("presentLabel")}` }}
+                            {{ `${localiseFlexibleDate(involvement.dateFrom)} - ${involvement.dateTo ? localiseFlexibleDate(involvement.dateTo) : $t("presentLabel")}` }}
                         </span>
                         <span v-else>
-                            {{ involvement.dateTo ? `${$t("unknownDateMessage")} - ${localiseDate(involvement.dateTo)}` : $t("currentLabel") }}
+                            {{ involvement.dateTo ? `${$t("unknownDateMessage")} - ${localiseFlexibleDate(involvement.dateTo)}` : $t("currentLabel") }}
                         </span>
                     </p>
                 </div>
@@ -136,7 +136,7 @@ import InvolvementService from '@/services/InvolvementService';
 import { ref } from 'vue';
 import { watch } from 'vue';
 import LocalizedLink from '@/components/localization/LocalizedLink.vue';
-import { localiseDate } from '@/utils/DateUtil';
+import { compareFlexibleDatesByStart, localiseFlexibleDate } from '@/utils/DateUtil';
 import { VueDraggableNext } from 'vue-draggable-next'
 import { getEmploymentPositionTitleFromValueAutoLocale } from '@/i18n/employmentPosition';
 import { getEducationStatusTitleFromValueAutoLocale } from '@/i18n/educationStatus';
@@ -238,11 +238,11 @@ export default defineComponent({
             if (!props.involvements) return [];
             
             return [...props.involvements].sort((a, b) => {
-                if (a.dateFrom === null && b.dateFrom === null) return 0;
-                if (a.dateFrom === null) return -1;
-                if (b.dateFrom === null) return 1;
+                if (!a.dateFrom && !b.dateFrom) return 0;
+                if (!a.dateFrom) return -1;
+                if (!b.dateFrom) return 1;
                 
-                return b.dateFrom.localeCompare(a.dateFrom);
+                return compareFlexibleDatesByStart(b.dateFrom, a.dateFrom);
             });
         });
 
@@ -250,7 +250,7 @@ export default defineComponent({
             returnCurrentLocaleContent, addInvolvementProof, menus,
             deleteInvolvementProof, updateInvolvementProof, deleteInvolvement,
             getInvolvementTypeTitleFromValueAutoLocale, updateInvolvement,
-            localiseDate, getEmploymentPositionTitleFromValueAutoLocale,
+            localiseFlexibleDate, getEmploymentPositionTitleFromValueAutoLocale,
             EmploymentPosition, sortedInvolvements, EducationStatus,
             getEducationStatusTitleFromValueAutoLocale,
             isDigitalRepositoryEnabled

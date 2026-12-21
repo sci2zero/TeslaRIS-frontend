@@ -1,4 +1,4 @@
-import type { MonetaryAmount, MultilingualContent } from "@/models/Common";
+import type { FlexibleDate, MonetaryAmount, MultilingualContent } from "@/models/Common";
 import type { DocumentFileResponse } from "@/models/DocumentFileModel";
 import type { ResearchArea } from "@/models/OrganisationUnitModel";
 import type { PersonContribution } from "@/models/PersonModel";
@@ -14,8 +14,8 @@ export interface FundingCall {
     researchAreasId: number[];
     researchAreas: ResearchArea[];
     uris: string[];
-    dateFrom?: string;
-    dateTo?: string;
+    dateFrom?: FlexibleDate | null;
+    dateTo?: FlexibleDate | null;
     funderId?: number;
     fundingProgramId?: number;
     fundingProgramName: MultilingualContent[];
@@ -35,7 +35,9 @@ export interface FundingCallIndex {
     programId?: number;
     funderId?: number;
     dateFrom?: string;
+    dateFromDisplay?: string;
     dateTo?: string;
+    dateToDisplay?: string;
 }
 
 export enum FundingCallContributionType {
@@ -67,7 +69,9 @@ export interface FundingCallIndex {
     programId?: number;
     funderId?: number;
     dateFrom?: string;
+    dateFromDisplay?: string;
     dateTo?: string;
+    dateToDisplay?: string;
     amount: number;
     currencySymbol: string;
     types: FundingType[];

@@ -105,19 +105,11 @@
 
                 <!-- Start Date / End Date -->
                 <v-row>
-                    <v-col cols="12" sm="6">
-                        <ui-input
-                            v-model="dateFrom"
-                            :label="$t('dateFromLabel')"
-                            type="date"
-                        />
+                    <v-col cols="12">
+                        <flexible-date-picker v-model="dateFrom" :label="$t('dateFromLabel')" />
                     </v-col>
-                    <v-col cols="12" sm="6">
-                        <ui-input
-                            v-model="dateTo"
-                            :label="$t('dateToLabel')"
-                            type="date"
-                        />
+                    <v-col cols="12">
+                        <flexible-date-picker v-model="dateTo" :label="$t('dateToLabel')" :additional-rules="dateToAfterDateFromRules" />
                     </v-col>
                 </v-row>
 
@@ -169,19 +161,11 @@
 
                     <!-- Submitted On / Awarded On -->
                     <v-row>
-                        <v-col cols="12" sm="6">
-                            <ui-input
-                                v-model="dateSubmitted"
-                                :label="$t('dateSubmittedLabel')"
-                                type="date"
-                            />
+                        <v-col cols="12">
+                            <flexible-date-picker v-model="dateSubmitted" :label="$t('dateSubmittedLabel')" />
                         </v-col>
-                        <v-col cols="12" sm="6">
-                            <ui-input
-                                v-model="dateAwarded"
-                                :label="$t('dateAwardedLabel')"
-                                type="date"
-                            />
+                        <v-col cols="12">
+                            <flexible-date-picker v-model="dateAwarded" :label="$t('dateAwardedLabel')" />
                         </v-col>
                     </v-row>
 
@@ -226,6 +210,8 @@
 </template>
 
 <script setup lang="ts">
+import { flexibleDateFromIso } from '@/utils/DateUtil';
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import UiInput from "@/components/ui/input/Input.vue";
 import UiCheckbox from "@/components/ui/checkbox/Checkbox.vue";
 import {ref, computed, nextTick, type PropType} from 'vue';
@@ -240,7 +226,7 @@ import FundingService from '@/services/project/FundingService';
 import { getFundingTypesForGivenLocale } from '@/i18n/fundingType';
 import { getFundingLocationTypesForGivenLocale } from '@/i18n/fundingLocationType';
 import type { AxiosError } from 'axios';
-import type { ErrorResponse } from '@/models/Common';
+import type { ErrorResponse, FlexibleDate } from '@/models/Common';
 import type {Funding, FundingLocationType, FundingType, PrepopulatedFundingMetadata} from "@/models/FundingModel";
 import MonetaryAmountInput from "@/components/core/MonetaryAmountInput.vue";
 import { useIdentifierConfiguration } from '@/composables/useCrisContextInformation';
@@ -294,10 +280,10 @@ const searchPlaceholder = { title: "", value: -1 };
 const selectedProject = ref<{ title: string, value: number }>({ ...searchPlaceholder });
 const selectedFundingCall = ref<{ title: string, value: number }>({ ...searchPlaceholder });
 const selectedFunder = ref<{ title: string, value: number }>({ ...searchPlaceholder });
-const dateFrom = ref(props.presetProject?.dateFrom ?? "");
-const dateTo = ref(props.presetProject?.dateTo ?? "");
-const dateSubmitted = ref("");
-const dateAwarded = ref("");
+const dateFrom = ref<FlexibleDate | undefined>(props.presetProject?.dateFrom ?? undefined);
+const dateTo = ref<FlexibleDate | undefined>(props.presetProject?.dateTo ?? undefined);
+const dateSubmitted = ref<FlexibleDate>();
+const dateAwarded = ref<FlexibleDate>();
 const competitive = ref(false);
 const renewable = ref(false);
 const internalInvestment = ref(false);
@@ -316,10 +302,8 @@ const funderRef = ref<InstanceType<typeof OrganisationUnitAutocompleteSearch>>()
 const fundingTypes = computed(() => getFundingTypesForGivenLocale());
 const fundingLocationTypes = computed(() => getFundingLocationTypesForGivenLocale());
 
-const {
-    requiredFieldRules,
-    uriValidationRules
-} = useValidationUtils();
+const { requiredFieldRules, uriValidationRules, flexibleDateRangeRules } = useValidationUtils();
+const dateToAfterDateFromRules = flexibleDateRangeRules(() => dateFrom.value, () => dateTo.value);
 
 const { canBeUpdated } = useIdentifierConfiguration();
 
@@ -358,9 +342,9 @@ const populateMetadata = async (metadata: PrepopulatedFundingMetadata) => {
         }
     });
 
-    dateFrom.value = dateFrom.value ? dateFrom.value : (metadata.dateFrom ?? "");
-    dateTo.value = dateTo.value ? dateTo.value : (metadata.dateTo ?? "");
-    dateAwarded.value = dateAwarded.value ? dateAwarded.value : (metadata.dateAwarded ?? "");
+    dateFrom.value = dateFrom.value ?? flexibleDateFromIso(metadata.dateFrom);
+    dateTo.value = dateTo.value ?? flexibleDateFromIso(metadata.dateTo);
+    dateAwarded.value = dateAwarded.value ?? flexibleDateFromIso(metadata.dateAwarded);
 
     if (!amount.value && metadata.monetaryAmount) {
         monetaryAmountRef.value?.setValue(metadata.monetaryAmount);
@@ -449,10 +433,10 @@ const submitFunding = (stayOnPage: boolean) => {
             displayCall.value = [];
             displayProgram.value = [];
             displayFunder.value = [];
-            dateFrom.value = props.presetProject?.dateFrom ?? "";
-            dateTo.value = props.presetProject?.dateTo ?? "";
-            dateSubmitted.value = "";
-            dateAwarded.value = "";
+            dateFrom.value = props.presetProject?.dateFrom ?? undefined;
+            dateTo.value = props.presetProject?.dateTo ?? undefined;
+            dateSubmitted.value = undefined;
+            dateAwarded.value = undefined;
             amount.value = undefined;
             competitive.value = false;
             renewable.value = false;

@@ -36,21 +36,11 @@
                     </v-col>
                 </v-row>
                 <v-row>
-                    <v-col cols="6">
-                        <date-picker
-                            v-model="dateFrom"
-                            :label="$t('fromLabel')"
-                            color="primary"
-                            persistent
-                        />
+                    <v-col cols="12">
+                        <flexible-date-picker v-model="dateFrom" :label="$t('fromLabel')" />
                     </v-col>
-                    <v-col cols="6">
-                        <date-picker
-                            v-model="dateTo"
-                            :label="$t('toLabel')"
-                            color="primary"
-                            persistent
-                        />
+                    <v-col cols="12">
+                        <flexible-date-picker v-model="dateTo" :label="$t('toLabel')" :additional-rules="dateToAfterDateFromRules" />
                     </v-col>
                 </v-row>
                 <v-row>
@@ -118,7 +108,7 @@
                                 presetThesisType: getThesisTypeFromDegreeType(selectedDegreeType.value),
                                 presetInstitutionId: selectedOrganisationUnit.value,
                                 presetInstitutionName: externalOUName,
-                                presetYear: dateTo ? dateTo.split('-')[0] : null
+                                presetYear: dateTo?.year ? dateTo.year.toString() : null
                             }"
                             allow-manual-clearing
                             allow-creation
@@ -336,7 +326,8 @@ import { useValidationUtils } from '@/utils/ValidationUtils';
 import OrganisationUnitAutocompleteSearch from '@/components/organisationUnit/OrganisationUnitAutocompleteSearch.vue';
 import { getEmploymentPositionsForGivenLocale, getEmploymentPositionTitleFromValueAutoLocale } from '@/i18n/employmentPosition';
 import type { EmploymentPosition } from '@/models/PersonModel';
-import DatePicker from '@/components/core/DatePicker.vue';
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
+import type { FlexibleDate } from '@/models/Common';
 import { useLanguageTags } from '@/composables/useLanguageTags';
 import { getDegreeTypesForGivenLocale, getDegreeTypeTitleFromValueAutoLocale, getThesisTypeFromDegreeType } from '@/i18n/degreeType';
 import { getEducationStatusesForGivenLocale, getEducationStatusTitleFromValueAutoLocale } from '@/i18n/educationStatus';
@@ -354,7 +345,7 @@ import UiCheckbox from '@/components/ui/checkbox/Checkbox.vue';
 
 export default defineComponent({
     name: "PersonInvolvementForm",
-    components: { MultilingualTextInput, OrganisationUnitAutocompleteSearch, DatePicker, ResearchAreasSelection, UriInput, PublicationAutocompleteSearch, PersonAutocompleteSearch, EmploymentPositionSelection, UiInput, UiCheckbox },
+    components: { MultilingualTextInput, OrganisationUnitAutocompleteSearch, FlexibleDatePicker, ResearchAreasSelection, UriInput, PublicationAutocompleteSearch, PersonAutocompleteSearch, EmploymentPositionSelection, UiInput, UiCheckbox },
     props: {
         edit: {
             type: Boolean,
@@ -439,10 +430,11 @@ export default defineComponent({
             }
         });
 
-        const { requiredFieldRules, requiredSelectionRules } = useValidationUtils();
+        const { requiredFieldRules, requiredSelectionRules, flexibleDateRangeRules } = useValidationUtils();
 
-        const dateFrom = ref(props.presetInvolvement?.dateFrom);
-        const dateTo = ref(props.presetInvolvement?.dateTo);
+        const dateFrom = ref<FlexibleDate | undefined>(props.presetInvolvement?.dateFrom ?? undefined);
+        const dateTo = ref<FlexibleDate | undefined>(props.presetInvolvement?.dateTo ?? undefined);
+        const dateToAfterDateFromRules = flexibleDateRangeRules(() => dateFrom.value, () => dateTo.value);
         const contributionDescription = ref([]);
         const role = ref([]);
         const title = ref([]);
@@ -503,8 +495,8 @@ export default defineComponent({
         const saveInvolvement = () => {
             const involvement: Involvement = {
                 id: props.presetInvolvement?.id,
-                dateFrom: dateFrom.value as string,
-                dateTo: dateTo.value as string,
+                dateFrom: dateFrom.value,
+                dateTo: dateTo.value,
                 involvementType: selectedInvolvementType.value?.value as InvolvementType,
                 displayOrganisationUnit: externalOUName.value,
                 organisationUnitId: (!enterExternalOU.value && selectedOrganisationUnit.value.value > 0) ? selectedOrganisationUnit.value.value : undefined,
@@ -578,7 +570,7 @@ export default defineComponent({
 
         return {
             isFormValid, toMultilingualTextInput, involvementTypes,
-            dateFrom, dateTo, saveInvolvement, enterExternalOU, favorite,
+            dateFrom, dateTo, dateToAfterDateFromRules, saveInvolvement, enterExternalOU, favorite,
             languageTags, selectedInvolvementType, requiredSelectionRules,
             ouAutocompleteRef, selectedOrganisationUnit, contributionDescription,
             role, title, abbreviationTitle, displaySupervisors, employmentPositions,

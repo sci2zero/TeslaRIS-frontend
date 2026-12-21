@@ -56,41 +56,26 @@
         </v-row>
 
         <v-row>
-            <v-col cols="6">
-                <date-picker
-                    v-model="submissionDate"
-                    :label="$t('submissionDateLabel')"
-                    color="primary" />
+            <v-col cols="12">
+                <flexible-date-picker v-model="submissionDate" :label="$t('submissionDateLabel')" />
             </v-col>
-            <v-col cols="6">
-                <date-picker
-                    v-model="decisionDate"
-                    :label="$t('dateOfDecisionLabel')"
-                    color="primary" />
+            <v-col cols="12">
+                <flexible-date-picker v-model="decisionDate" :label="$t('dateOfDecisionLabel')" />
             </v-col>
         </v-row>
 
         <v-row>
-            <v-col cols="6">
-                <date-picker
-                    v-model="reviewDateFrom"
-                    :label="$t('reviewStartedLabel')"
-                    color="primary" />
+            <v-col cols="12">
+                <flexible-date-picker v-model="reviewDateFrom" :label="$t('reviewStartedLabel')" />
             </v-col>
-            <v-col cols="6">
-                <date-picker
-                    v-model="reviewDateTo"
-                    :label="$t('reviewEndedLabel')"
-                    color="primary" />
+            <v-col cols="12">
+                <flexible-date-picker v-model="reviewDateTo" :label="$t('reviewEndedLabel')" :additional-rules="reviewDateToAfterReviewDateFromRules" />
             </v-col>
         </v-row>
 
         <v-row>
-            <v-col cols="6">
-                <date-picker
-                    v-model="revisedProposalOrNextRoundDeadlineDate"
-                    :label="$t('deadlineForRequestedChangesLabel')"
-                    color="primary" />
+            <v-col cols="12">
+                <flexible-date-picker v-model="revisedProposalOrNextRoundDeadlineDate" :label="$t('deadlineForRequestedChangesLabel')" />
             </v-col>
             <v-col cols="6">
                 <ui-input
@@ -131,10 +116,11 @@
 </template>
 
 <script setup lang="ts">
+import { useValidationUtils } from '@/utils/ValidationUtils';
 import UiInput from "@/components/ui/input/Input.vue";
 import {computed, ref, watch} from 'vue';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
-import DatePicker from '@/components/core/DatePicker.vue';
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import MonetaryAmountInput from '@/components/core/MonetaryAmountInput.vue';
 import PersonAutocompleteSearch from '@/components/person/PersonAutocompleteSearch.vue';
 import ProjectAutocompleteSearch from '@/components/project/ProjectAutocompleteSearch.vue';
@@ -143,7 +129,7 @@ import FundingAutocompleteSearch from '@/components/project/FundingAutocompleteS
 import FundingApplicationAutocompleteSearch from '@/components/project/FundingApplicationAutocompleteSearch.vue';
 import {returnCurrentLocaleContent, toMultilingualTextInput} from '@/i18n/MultilingualContentUtil';
 import {useLanguageTags} from '@/composables/useLanguageTags';
-import type {MonetaryAmount, MultilingualContent} from '@/models/Common';
+import type { FlexibleDate, MonetaryAmount, MultilingualContent } from '@/models/Common';
 import {type FundingApplication, FundingApplicationResult} from '@/models/FundingApplicationModel';
 import {getFundingApplicationResultsForGivenLocale} from '@/i18n/fundingApplicationResult';
 import PersonService from '@/services/PersonService';
@@ -181,11 +167,13 @@ const requestedAmount = ref<MonetaryAmount | undefined>(props.presetFundingAppli
 const description = ref<MultilingualContent[]>([]);
 const responseSummary = ref<MultilingualContent[]>([]);
 
-const submissionDate = ref(props.presetFundingApplication?.submissionDate as string);
-const reviewDateFrom = ref(props.presetFundingApplication?.reviewDateFrom as string);
-const reviewDateTo = ref(props.presetFundingApplication?.reviewDateTo as string);
-const decisionDate = ref(props.presetFundingApplication?.decisionDate as string);
-const revisedProposalOrNextRoundDeadlineDate = ref(props.presetFundingApplication?.revisedProposalOrNextRoundDeadlineDate as string);
+const submissionDate = ref<FlexibleDate | undefined>(props.presetFundingApplication?.submissionDate ?? undefined);
+const reviewDateFrom = ref<FlexibleDate | undefined>(props.presetFundingApplication?.reviewDateFrom ?? undefined);
+const reviewDateTo = ref<FlexibleDate | undefined>(props.presetFundingApplication?.reviewDateTo ?? undefined);
+const { flexibleDateRangeRules } = useValidationUtils();
+const reviewDateToAfterReviewDateFromRules = flexibleDateRangeRules(() => reviewDateFrom.value, () => reviewDateTo.value);
+const decisionDate = ref<FlexibleDate | undefined>(props.presetFundingApplication?.decisionDate ?? undefined);
+const revisedProposalOrNextRoundDeadlineDate = ref<FlexibleDate | undefined>(props.presetFundingApplication?.revisedProposalOrNextRoundDeadlineDate ?? undefined);
 
 const result = ref<FundingApplicationResult | undefined>(props.presetFundingApplication?.result);
 const resultOptions = computed(() => getFundingApplicationResultsForGivenLocale());
@@ -242,7 +230,8 @@ const resolvePresetSelections = () => {
 resolvePresetSelections();
 
 watch(submitter, () => {
-    submitterId.value = submitter.value?.value;
+    const selectedId = submitter.value?.value;
+    submitterId.value = selectedId && selectedId > 0 ? selectedId : undefined;
 });
 
 watch(() => props.presetFundingApplication, () => {
@@ -255,11 +244,11 @@ const refreshForm = () => {
     resolvePresetSelections();
     submitterId.value = props.presetFundingApplication?.submitterId;
 
-    submissionDate.value = props.presetFundingApplication?.submissionDate as string;
-    reviewDateFrom.value = props.presetFundingApplication?.reviewDateFrom as string;
-    reviewDateTo.value = props.presetFundingApplication?.reviewDateTo as string;
-    decisionDate.value = props.presetFundingApplication?.decisionDate as string;
-    revisedProposalOrNextRoundDeadlineDate.value = props.presetFundingApplication?.revisedProposalOrNextRoundDeadlineDate as string;
+    submissionDate.value = props.presetFundingApplication?.submissionDate ?? undefined;
+    reviewDateFrom.value = props.presetFundingApplication?.reviewDateFrom ?? undefined;
+    reviewDateTo.value = props.presetFundingApplication?.reviewDateTo ?? undefined;
+    decisionDate.value = props.presetFundingApplication?.decisionDate ?? undefined;
+    revisedProposalOrNextRoundDeadlineDate.value = props.presetFundingApplication?.revisedProposalOrNextRoundDeadlineDate ?? undefined;
 
     result.value = props.presetFundingApplication?.result;
 

@@ -27,17 +27,9 @@
                 chips
                 closable-chips
             />
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <date-picker
-                    v-model="dateFrom"
-                    :label="$t('dateFromLabel')"
-                    color="primary"
-                />
-                <date-picker
-                    v-model="dateTo"
-                    :label="$t('dateToLabel')"
-                    color="primary"
-                />
+            <div class="grid grid-cols-1 gap-4">
+                <flexible-date-picker v-model="dateFrom" :label="$t('dateFromLabel')" />
+                <flexible-date-picker v-model="dateTo" :label="$t('dateToLabel')" :additional-rules="dateToAfterDateFromRules" />
             </div>
             <organisation-unit-autocomplete-search
                 v-model:model-value="selectedFunder"
@@ -111,7 +103,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
 import UriInput from '@/components/core/UriInput.vue';
-import DatePicker from '@/components/core/DatePicker.vue';
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import MonetaryAmountInput from '@/components/core/MonetaryAmountInput.vue';
 import OrganisationUnitAutocompleteSearch from '@/components/organisationUnit/OrganisationUnitAutocompleteSearch.vue';
 import FundingProgramAutocompleteSearch from '@/components/project/FundingProgramAutocompleteSearch.vue';
@@ -120,7 +112,7 @@ import { useValidationUtils } from '@/utils/ValidationUtils';
 import FundingCallService from '@/services/project/FundingCallService';
 import { getFundingTypesForGivenLocale } from '@/i18n/fundingType';
 import type { AxiosError } from 'axios';
-import type { ErrorResponse, MonetaryAmount } from '@/models/Common';
+import type { ErrorResponse, FlexibleDate, MonetaryAmount } from '@/models/Common';
 import type { FundingCall } from '@/models/FundingCallModel';
 import type { MultilingualContent } from '@/models/Common';
 import { FundingType } from '@/models/FundingModel';
@@ -130,13 +122,13 @@ import { useLanguageTags } from '@/composables/useLanguageTags';
 const props = withDefaults(defineProps<{
     presetFundingProgramId?: number;
     presetKeywords?: MultilingualContent[];
-    presetDateFrom?: string;
-    presetDateTo?: string;
+    presetDateFrom?: FlexibleDate | null;
+    presetDateTo?: FlexibleDate | null;
 }>(), {
     presetFundingProgramId: undefined,
     presetKeywords: () => [],
-    presetDateFrom: "",
-    presetDateTo: ""
+    presetDateFrom: undefined,
+    presetDateTo: undefined
 });
 
 const emit = defineEmits<{
@@ -168,8 +160,8 @@ const description = ref<any[]>([]);
 const objectives = ref<any[]>([]);
 const keywords = ref<any[]>(props.presetKeywords);
 const uris = ref<string[]>([]);
-const dateFrom = ref(props.presetDateFrom);
-const dateTo = ref(props.presetDateTo);
+const dateFrom = ref<FlexibleDate | undefined>(props.presetDateFrom ?? undefined);
+const dateTo = ref<FlexibleDate | undefined>(props.presetDateTo ?? undefined);
 const oaMandated = ref(false);
 const oaMandateUrl = ref("");
 const selectedFundingProgram = ref<{ title: string, value: number }>({ title: "", value: -1 });
@@ -179,7 +171,8 @@ const selectedFunder = ref<{ title: string, value: number }>({ title: "", value:
 
 const fundingTypeOptions = computed(() => getFundingTypesForGivenLocale());
 
-const { requiredFieldRules } = useValidationUtils();
+const { requiredFieldRules, flexibleDateRangeRules } = useValidationUtils();
+const dateToAfterDateFromRules = flexibleDateRangeRules(() => dateFrom.value, () => dateTo.value);
 
 const requiredMultiSelectionRules = [(v: any[]) => v.length > 0 || i18n.t("requiredFieldMessage")];
 
@@ -217,8 +210,8 @@ const submitFundingCall = (stayOnPage: boolean) => {
             keywordsRef.value?.clearInput();
             keywords.value = props.presetKeywords;
             urisRef.value?.clearInput();
-            dateFrom.value = props.presetDateFrom;
-            dateTo.value = props.presetDateTo;
+            dateFrom.value = props.presetDateFrom ?? undefined;
+            dateTo.value = props.presetDateTo ?? undefined;
             oaMandated.value = false;
             oaMandateUrl.value = "";
             selectedFundingProgram.value = { title: "", value: -1 };

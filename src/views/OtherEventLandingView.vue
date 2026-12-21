@@ -9,7 +9,7 @@
                 :loading="!otherEvent"
                 :entity-label="$t('otherEventLabel')"
                 :badge="otherEvent?.type ? getOtherEventTypeTitleFromValueAutoLocale(otherEvent.type) : ''"
-                :year="!otherEvent?.serialEvent && otherEvent?.dateFrom ? otherEvent.dateFrom.substring(0, 4) : ''"
+                :year="!otherEvent?.serialEvent && otherEvent?.dateFrom ? otherEvent.dateFrom.year.toString() : ''"
                 icon="mdi-presentation"
                 :can-edit="canEdit"
                 :edit-label="$t('updateLabel')"
@@ -36,7 +36,7 @@
                 </template>
                 <template #meta>
                     <landing-meta-item v-if="!otherEvent?.serialEvent && (otherEvent?.dateFrom || otherEvent?.dateTo)" :label="$t('eventDateLabel')" icon="mdi-calendar" tone="slate">
-                        {{ localiseDateRange(otherEvent?.dateFrom as string, otherEvent?.dateTo as string) }}
+                        {{ localiseEventPeriod(otherEvent?.dateFrom, otherEvent?.dateTo) }}
                     </landing-meta-item>
                     <landing-meta-item v-if="otherEvent?.countryId" :label="$t('stateLabel')" icon="mdi-flag-outline" tone="emerald">
                         {{ returnCurrentLocaleContent(country?.name) }}
@@ -177,7 +177,7 @@ import EventService from '@/services/EventService';
 import PersonEventContributionTabs from '@/components/core/PersonEventContributionTabs.vue';
 import { ApplicableEntityType, type Country, type MultilingualContent } from '@/models/Common';
 import GenericCrudModal from '@/components/core/GenericCrudModal.vue';
-import { localiseDateRange } from '@/utils/DateUtil';
+import { localiseEventPeriod } from '@/utils/DateUtil';
 import EventsRelationList from '@/components/event/EventsRelationList.vue';
 import { getErrorMessageForErrorKey } from '@/i18n';
 import CountryService from '@/services/CountryService';
@@ -383,7 +383,7 @@ export default defineComponent({
 
         return {
             canReviewDataQuality,
-            keywords, localiseDateRange, updateBasicInfo,
+            keywords, localiseEventPeriod, updateBasicInfo,
             canEdit, returnCurrentLocaleContent, otherEvent,
             updateContributions, updateKeywords,
             snackbar, snackbarMessage, updateDescription,

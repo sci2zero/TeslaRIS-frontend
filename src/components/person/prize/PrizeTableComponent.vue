@@ -57,7 +57,7 @@
                     </span>
                 </td>
                 <td>
-                    {{ displayTextOrPlaceholder(localiseDate(row.item.dateOfAcquisition)) }}
+                    {{ displayTextOrPlaceholder(localiseIsoDate(row.item.dateOfAcquisitionDisplay ?? row.item.dateOfAcquisition)) }}
                 </td>
                 <td>
                     <entity-classification-modal-content
@@ -110,7 +110,7 @@ import { ApplicableEntityType } from '@/models/Common';
 import EntityClassificationModalContent from '@/components/assessment/classifications/EntityClassificationModalContent.vue';
 import PersistentQuestionDialog from '@/components/core/comparators/PersistentQuestionDialog.vue';
 import LocalizedLink from '@/components/localization/LocalizedLink.vue';
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseIsoDate } from '@/utils/DateUtil';
 
 
 export default defineComponent({
@@ -301,7 +301,7 @@ export default defineComponent({
             setSortAndPageOption, isCommission, loggedInUser,
             ApplicableEntityType, prizeClassified,
             displayPersistentDialog, startDeletionProcess,
-            localiseDate, isLongDescription, isExpanded,
+            localiseIsoDate, isLongDescription, isExpanded,
             displayDescription, toggleRow
         };
     }

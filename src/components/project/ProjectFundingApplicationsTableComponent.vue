@@ -101,10 +101,10 @@
                         </span>
                     </td>
                     <td class="text-sm text-slate-600">
-                        {{ displayTextOrPlaceholder(localiseDate(item.submissionDate)) }}
+                        {{ displayTextOrPlaceholder(localiseIsoDate(item.submissionDateDisplay ?? item.submissionDate)) }}
                     </td>
                     <td class="text-sm text-slate-600">
-                        {{ displayTextOrPlaceholder(localiseDate(item.decisionDate)) }}
+                        {{ displayTextOrPlaceholder(localiseIsoDate(item.decisionDateDisplay ?? item.decisionDate)) }}
                     </td>
                     <td class="text-sm text-slate-600">
                         <v-chip
@@ -173,7 +173,7 @@ import EntityListCard from "@/components/core/EntityListCard.vue";
 import ProjectRelationGlance from "./ProjectRelationGlance.vue";
 import SearchBarComponent from "@/components/core/SearchBarComponent.vue";
 import { displayTextOrPlaceholder } from "@/utils/StringUtil";
-import { localiseDate } from "@/utils/DateUtil";
+import { localiseIsoDate } from "@/utils/DateUtil";
 import { getFundingApplicationResultColor, getFundingApplicationResultTitleFromValueAutoLocale } from "@/i18n/fundingApplicationResult";
 import { useUserRole } from "@/composables/useUserRole";
 
@@ -204,8 +204,8 @@ const openGlance = (item: FundingApplicationIndex) => {
 const recordLink = (item: FundingApplicationIndex) => isAdmin.value ? 'funding-application/' + item.databaseId : undefined;
 const glanceFields = (item: FundingApplicationIndex) => [
     { label: i18n.t("funderLabel"), value: funderName(item) },
-    { label: i18n.t("submissionDateLabel"), value: localiseDate(item.submissionDate) },
-    { label: i18n.t("dateOfDecisionLabel"), value: localiseDate(item.decisionDate) },
+    { label: i18n.t("submissionDateLabel"), value: localiseIsoDate(item.submissionDateDisplay ?? item.submissionDate) },
+    { label: i18n.t("dateOfDecisionLabel"), value: localiseIsoDate(item.decisionDateDisplay ?? item.decisionDate) },
     { label: i18n.t("resultLabel"), value: item.result ? getFundingApplicationResultTitleFromValueAutoLocale(item.result) : undefined }
 ];
 

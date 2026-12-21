@@ -101,10 +101,10 @@
                         </span>
                     </td>
                     <td class="text-sm text-slate-600">
-                        {{ displayTextOrPlaceholder(localiseDate(item.dateFrom)) }}
+                        {{ displayTextOrPlaceholder(localiseIsoDate(item.dateFromDisplay ?? item.dateFrom)) }}
                     </td>
                     <td class="text-sm text-slate-600">
-                        {{ displayTextOrPlaceholder(localiseDate(item.dateTo)) }}
+                        {{ displayTextOrPlaceholder(localiseIsoDate(item.dateToDisplay ?? item.dateTo)) }}
                     </td>
                 </tr>
             </template>
@@ -169,7 +169,7 @@ import EntityListCard from "@/components/core/EntityListCard.vue";
 import ProjectRelationGlance from "./ProjectRelationGlance.vue";
 import SearchBarComponent from "@/components/core/SearchBarComponent.vue";
 import { displayTextOrPlaceholder } from "@/utils/StringUtil";
-import { localiseDate } from "@/utils/DateUtil";
+import { localiseIsoDate } from "@/utils/DateUtil";
 
 const props = defineProps({
     project: {
@@ -197,8 +197,8 @@ const openGlance = (item: FundingIndex) => {
 const recordLink = (item: FundingIndex) => 'funding/' + item.databaseId;
 const glanceFields = (item: FundingIndex) => [
     { label: i18n.t("funderLabel"), value: funderName(item) },
-    { label: i18n.t("dateFromLabel"), value: localiseDate(item.dateFrom) },
-    { label: i18n.t("dateToLabel"), value: localiseDate(item.dateTo) }
+    { label: i18n.t("dateFromLabel"), value: localiseIsoDate(item.dateFromDisplay ?? item.dateFrom) },
+    { label: i18n.t("dateToLabel"), value: localiseIsoDate(item.dateToDisplay ?? item.dateTo) }
 ];
 
 const tableSortBy = ref<{ key: string; order: string }[]>([]);

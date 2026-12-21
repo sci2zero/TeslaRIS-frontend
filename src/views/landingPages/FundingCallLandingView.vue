@@ -43,14 +43,14 @@
                                 <div v-if="fundingCall.dateFrom" class="info-item">
                                     <div>{{ $t("dateFromLabel") }}:</div>
                                     <div class="response">
-                                        {{ localiseDate(fundingCall.dateFrom) }}
+                                        {{ localiseFlexibleDate(fundingCall.dateFrom) }}
                                     </div>
                                 </div>
 
                                 <div v-if="fundingCall.dateTo" class="info-item">
                                     <div>{{ $t("dateToLabel") }}:</div>
                                     <div class="response">
-                                        {{ localiseDate(fundingCall.dateTo) }}
+                                        {{ localiseFlexibleDate(fundingCall.dateTo) }}
                                     </div>
                                 </div>
 
@@ -273,7 +273,7 @@ import PersonFundingCallContributionTabs from "@/components/project/PersonFundin
 import FundingCallFundingsTableComponent from "@/components/project/FundingCallFundingsTableComponent.vue";
 import FundingCallApplicationsTableComponent from "@/components/project/FundingCallApplicationsTableComponent.vue";
 import { formatAmount } from "@/utils/MonetaryUtil";
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseFlexibleDate } from '@/utils/DateUtil';
 import GenericCrudModal from "@/components/core/GenericCrudModal.vue";
 import FundingCallUpdateForm from "@/components/project/FundingCallUpdateForm.vue";
 import LocalizedLink from "@/components/localization/LocalizedLink.vue";

@@ -76,19 +76,11 @@
         </v-row>
 
         <v-row>
-            <v-col cols="6">
-                <date-picker
-                    v-model="dateFrom"
-                    :label="$t('dateFromLabel')"
-                    color="primary"
-                />
+            <v-col cols="12">
+                <flexible-date-picker v-model="dateFrom" :label="$t('dateFromLabel')" />
             </v-col>
-            <v-col cols="6">
-                <date-picker
-                    v-model="dateTo"
-                    :label="$t('dateToLabel')"
-                    color="primary"
-                />
+            <v-col cols="12">
+                <flexible-date-picker v-model="dateTo" :label="$t('dateToLabel')" :additional-rules="dateToAfterDateFromRules" />
             </v-col>
         </v-row>
 
@@ -147,12 +139,12 @@ import UiCheckbox from "@/components/ui/checkbox/Checkbox.vue";
 import { ref, computed, watch } from 'vue';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
 import UriInput from '@/components/core/UriInput.vue';
-import DatePicker from '@/components/core/DatePicker.vue';
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import MonetaryAmountInput from '@/components/core/MonetaryAmountInput.vue';
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import { toMultilingualTextInput } from '@/i18n/MultilingualContentUtil';
 import { useLanguageTags } from '@/composables/useLanguageTags';
-import type { MonetaryAmount, MultilingualContent } from '@/models/Common';
+import type { FlexibleDate, MonetaryAmount, MultilingualContent } from '@/models/Common';
 import { ProjectCollaborationType, ProjectResearchType, ProjectStatus, type Project } from '@/models/ProjectModel';
 import { getProjectStatusesForGivenLocale } from '@/i18n/projectStatus';
 import { getProjectCollaborationTypesForGivenLocale } from '@/i18n/projectCollaborationType';
@@ -171,7 +163,8 @@ const emit = defineEmits<{
 const isFormValid = ref(false);
 const { languageTags } = useLanguageTags();
 
-const { requiredFieldRules, doiValidationRules, projectNationalIdValidationRules } = useValidationUtils();
+const { requiredFieldRules, doiValidationRules, projectNationalIdValidationRules, flexibleDateRangeRules } = useValidationUtils();
+const dateToAfterDateFromRules = flexibleDateRangeRules(() => dateFrom.value, () => dateTo.value);
 
 const nameRef = ref<typeof MultilingualTextInput>();
 const nameAbbreviationRef = ref<typeof MultilingualTextInput>();
@@ -183,8 +176,8 @@ const nameAbbreviation = ref<any>([]);
 const doi = ref(props.presetProject?.doi);
 const raid = ref(props.presetProject?.raid);
 const nationalId = ref(props.presetProject?.nationalId);
-const dateFrom = ref(props.presetProject?.dateFrom as string);
-const dateTo = ref(props.presetProject?.dateTo as string);
+const dateFrom = ref<FlexibleDate | undefined>(props.presetProject?.dateFrom ?? undefined);
+const dateTo = ref<FlexibleDate | undefined>(props.presetProject?.dateTo ?? undefined);
 const uris = ref<string[]>(props.presetProject?.uris as string[] ?? []);
 const notFunded = ref<boolean>(props.presetProject?.notFunded ?? false);
 
@@ -208,8 +201,8 @@ const refreshForm = () => {
     doi.value = props.presetProject?.doi;
     raid.value = props.presetProject?.raid;
     nationalId.value = props.presetProject?.nationalId;
-    dateFrom.value = props.presetProject?.dateFrom as string;
-    dateTo.value = props.presetProject?.dateTo as string;
+    dateFrom.value = props.presetProject?.dateFrom ?? undefined;
+    dateTo.value = props.presetProject?.dateTo ?? undefined;
     notFunded.value = props.presetProject?.notFunded ?? false;
     status.value = props.presetProject?.status ?? ProjectStatus.SUBMITTED;
     collaborationType.value = props.presetProject?.collaborationType ?? ProjectCollaborationType.INTERNAL;

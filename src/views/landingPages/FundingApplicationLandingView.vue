@@ -66,7 +66,7 @@
                                 <div v-if="fundingApplication.submissionDate" class="info-item">
                                     <div>{{ $t("submissionDateLabel") }}:</div>
                                     <div class="response">
-                                        {{ localiseDate(fundingApplication.submissionDate) }}
+                                        {{ localiseFlexibleDate(fundingApplication.submissionDate) }}
                                     </div>
                                 </div>
 
@@ -80,21 +80,21 @@
                                 <div v-if="fundingApplication.reviewDateFrom" class="info-item">
                                     <div>{{ $t("reviewStartedLabel") }}:</div>
                                     <div class="response">
-                                        {{ localiseDate(fundingApplication.reviewDateFrom) }}
+                                        {{ localiseFlexibleDate(fundingApplication.reviewDateFrom) }}
                                     </div>
                                 </div>
 
                                 <div v-if="fundingApplication.reviewDateTo" class="info-item">
                                     <div>{{ $t("reviewEndedLabel") }}:</div>
                                     <div class="response">
-                                        {{ localiseDate(fundingApplication.reviewDateTo) }}
+                                        {{ localiseFlexibleDate(fundingApplication.reviewDateTo) }}
                                     </div>
                                 </div>
 
                                 <div v-if="fundingApplication.decisionDate" class="info-item">
                                     <div>{{ $t("dateOfDecisionLabel") }}:</div>
                                     <div class="response">
-                                        {{ localiseDate(fundingApplication.decisionDate) }}
+                                        {{ localiseFlexibleDate(fundingApplication.decisionDate) }}
                                     </div>
                                 </div>
 
@@ -108,7 +108,7 @@
                                 <div v-if="fundingApplication.revisedProposalOrNextRoundDeadlineDate" class="info-item">
                                     <div>{{ $t("deadlineForRequestedChangesLabel") }}:</div>
                                     <div class="response">
-                                        {{ localiseDate(fundingApplication.revisedProposalOrNextRoundDeadlineDate) }}
+                                        {{ localiseFlexibleDate(fundingApplication.revisedProposalOrNextRoundDeadlineDate) }}
                                     </div>
                                 </div>
 
@@ -199,7 +199,7 @@ import { useUploadStore } from "@/stores/uploadStore";
 import type { DocumentFile } from "@/models/DocumentFileModel";
 import FundingPartList from "@/components/project/FundingPartList.vue";
 import { formatAmount } from "@/utils/MonetaryUtil";
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseFlexibleDate } from '@/utils/DateUtil';
 import GenericCrudModal from "@/components/core/GenericCrudModal.vue";
 import FundingApplicationUpdateForm from "@/components/project/FundingApplicationUpdateForm.vue";
 

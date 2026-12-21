@@ -27,21 +27,9 @@
                     ]"
                     @update:model-value="timePeriodInput = $event === 'known'"
                 />
-                <div v-if="timePeriodInput" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <date-picker
-                        ref="fromRef"
-                        v-model="dateFrom"
-                        :label="$t('fromLabel') + '*'"
-                        color="primary"
-                        required
-                    />
-                    <date-picker
-                        ref="toRef"
-                        v-model="dateTo"
-                        :label="$t('toLabel') + '*'"
-                        color="primary"
-                        required
-                    />
+                <div v-if="timePeriodInput" class="grid grid-cols-1 gap-4">
+                    <flexible-date-picker v-model="dateFrom" :label="$t('fromLabel') + '*'" required />
+                    <flexible-date-picker v-model="dateTo" :label="$t('toLabel') + '*'" required />
                 </div>
                 <ui-input
                     v-else
@@ -139,6 +127,7 @@
 </template>
 
 <script lang="ts">
+import { isFlexibleDateRangeOrdered } from '@/utils/DateUtil';
 import { computed, defineComponent, watch } from 'vue';
 import { ref } from 'vue';
 import MultilingualTextInput from '../core/MultilingualTextInput.vue';
@@ -150,7 +139,7 @@ import { useRouter } from 'vue-router';
 import { onMounted } from 'vue';
 import type { AxiosResponse } from 'axios';
 import { useValidationUtils } from '@/utils/ValidationUtils';
-import DatePicker from '../core/DatePicker.vue';
+import FlexibleDatePicker from '../core/FlexibleDatePicker.vue';
 import CountryService from '@/services/CountryService';
 import { returnCurrentLocaleContent, toMultilingualTextInput } from '@/i18n/MultilingualContentUtil';
 import UriInput from '../core/UriInput.vue';
@@ -167,7 +156,7 @@ import { detectLanguage } from '@/utils/LanguageDetector.js';
 
 export default defineComponent({
     name: "CourseSubmissionForm",
-    components: {MultilingualTextInput, DatePicker, UriInput, Toast, UiInput, UiCheckbox, ChoiceCards, FormSection, UiButton},
+    components: {MultilingualTextInput, FlexibleDatePicker, UriInput, Toast, UiInput, UiCheckbox, ChoiceCards, FormSection, UiButton},
     props: {
         inModal: {
             type: Boolean,
@@ -285,7 +274,7 @@ export default defineComponent({
                 return;
             }
 
-            if (from > to) {
+            if (!isFlexibleDateRangeOrdered(from, to)) {
                 dateRangeError.value = true;
                 manualValidationsPassed.value = false;
                 return;
@@ -297,8 +286,8 @@ export default defineComponent({
 
         const submit = (stayOnPage: boolean) => {
             if (!timePeriodInput.value) {
-                dateFrom.value = new Date(eventYear.value, 1, 1);
-                dateTo.value = new Date(eventYear.value, 11, 31);
+                dateFrom.value = { year: Number(eventYear.value) };
+                dateTo.value = { year: Number(eventYear.value) };
             }
 
             const newCourse: Course = {

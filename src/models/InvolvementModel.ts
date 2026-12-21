@@ -1,4 +1,4 @@
-import type { MultilingualContent } from "./Common";
+import type { FlexibleDate, MultilingualContent } from "./Common";
 import type { DocumentFileResponse } from "./DocumentFileModel";
 import type { ResearchArea } from "./OrganisationUnitModel";
 
@@ -46,8 +46,8 @@ enum EmploymentPosition {
 
 export interface Involvement {
     id?: number;
-    dateFrom: string;
-    dateTo?: string;
+    dateFrom?: FlexibleDate | null;
+    dateTo?: FlexibleDate | null;
     proofs?: DocumentFileResponse[];
     involvementType: InvolvementType;
     displayOrganisationUnit?: MultilingualContent[];

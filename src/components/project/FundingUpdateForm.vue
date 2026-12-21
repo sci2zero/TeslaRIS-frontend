@@ -71,36 +71,20 @@
         </v-row>
 
         <v-row>
-            <v-col cols="6">
-                <date-picker
-                    v-model="dateFrom"
-                    :label="$t('dateFromLabel')"
-                    color="primary"
-                />
+            <v-col cols="12">
+                <flexible-date-picker v-model="dateFrom" :label="$t('dateFromLabel')" />
             </v-col>
-            <v-col cols="6">
-                <date-picker
-                    v-model="dateTo"
-                    :label="$t('dateToLabel')"
-                    color="primary"
-                />
+            <v-col cols="12">
+                <flexible-date-picker v-model="dateTo" :label="$t('dateToLabel')" :additional-rules="dateToAfterDateFromRules" />
             </v-col>
         </v-row>
 
         <v-row>
-            <v-col cols="6">
-                <date-picker
-                    v-model="dateSubmitted"
-                    :label="$t('dateSubmittedLabel')"
-                    color="primary"
-                />
+            <v-col cols="12">
+                <flexible-date-picker v-model="dateSubmitted" :label="$t('dateSubmittedLabel')" />
             </v-col>
-            <v-col cols="6">
-                <date-picker
-                    v-model="dateAwarded"
-                    :label="$t('dateAwardedLabel')"
-                    color="primary"
-                />
+            <v-col cols="12">
+                <flexible-date-picker v-model="dateAwarded" :label="$t('dateAwardedLabel')" />
             </v-col>
         </v-row>
 
@@ -207,14 +191,14 @@ import UiCheckbox from "@/components/ui/checkbox/Checkbox.vue";
 import { ref, computed, watch } from 'vue';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
 import UriInput from '@/components/core/UriInput.vue';
-import DatePicker from '@/components/core/DatePicker.vue';
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import MonetaryAmountInput from '@/components/core/MonetaryAmountInput.vue';
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import { toMultilingualTextInput } from '@/i18n/MultilingualContentUtil';
 import { useLanguageTags } from '@/composables/useLanguageTags';
 import { useIdentifierConfiguration } from '@/composables/useCrisContextInformation';
 import { ApplicableEntityType } from '@/models/Common';
-import type { MonetaryAmount, MultilingualContent } from '@/models/Common';
+import type { FlexibleDate, MonetaryAmount, MultilingualContent } from '@/models/Common';
 import type {Funding, FundingLocationType, FundingType} from '@/models/FundingModel';
 import { getFundingTypesForGivenLocale } from '@/i18n/fundingType';
 import { getFundingLocationTypesForGivenLocale } from '@/i18n/fundingLocationType';
@@ -230,7 +214,8 @@ const emit = defineEmits<{
 const isFormValid = ref(false);
 const { languageTags } = useLanguageTags();
 
-const { requiredFieldRules, doiValidationRules } = useValidationUtils();
+const { requiredFieldRules, doiValidationRules, flexibleDateRangeRules } = useValidationUtils();
+const dateToAfterDateFromRules = flexibleDateRangeRules(() => dateFrom.value, () => dateTo.value);
 const { canBeUpdated } = useIdentifierConfiguration();
 
 const nameRef = ref<typeof MultilingualTextInput>();
@@ -243,10 +228,10 @@ const amountRef = ref<typeof MonetaryAmountInput>();
 
 const doi = ref(props.presetFunding?.doi);
 const grantAgreementId = ref(props.presetFunding?.grantAgreementId);
-const dateFrom = ref(props.presetFunding?.dateFrom as string);
-const dateTo = ref(props.presetFunding?.dateTo as string);
-const dateSubmitted = ref(props.presetFunding?.dateSubmitted as string);
-const dateAwarded = ref(props.presetFunding?.dateAwarded as string);
+const dateFrom = ref<FlexibleDate | undefined>(props.presetFunding?.dateFrom ?? undefined);
+const dateTo = ref<FlexibleDate | undefined>(props.presetFunding?.dateTo ?? undefined);
+const dateSubmitted = ref<FlexibleDate | undefined>(props.presetFunding?.dateSubmitted ?? undefined);
+const dateAwarded = ref<FlexibleDate | undefined>(props.presetFunding?.dateAwarded ?? undefined);
 const uris = ref<string[]>(props.presetFunding?.uris as string[] ?? []);
 const oaMandated = ref<boolean>(props.presetFunding?.oaMandated ?? false);
 const oaMandateUrl = ref(props.presetFunding?.oaMandateUrl);
@@ -276,10 +261,10 @@ watch(() => props.presetFunding, () => {
 const refreshForm = () => {
     doi.value = props.presetFunding?.doi;
     grantAgreementId.value = props.presetFunding?.grantAgreementId;
-    dateFrom.value = props.presetFunding?.dateFrom as string;
-    dateTo.value = props.presetFunding?.dateTo as string;
-    dateSubmitted.value = props.presetFunding?.dateSubmitted as string;
-    dateAwarded.value = props.presetFunding?.dateAwarded as string;
+    dateFrom.value = props.presetFunding?.dateFrom ?? undefined;
+    dateTo.value = props.presetFunding?.dateTo ?? undefined;
+    dateSubmitted.value = props.presetFunding?.dateSubmitted ?? undefined;
+    dateAwarded.value = props.presetFunding?.dateAwarded ?? undefined;
     oaMandated.value = props.presetFunding?.oaMandated ?? false;
     oaMandateUrl.value = props.presetFunding?.oaMandateUrl;
     competitive.value = props.presetFunding?.competitive ?? false;

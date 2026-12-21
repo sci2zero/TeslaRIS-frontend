@@ -8,7 +8,7 @@
             <entity-landing-header
                 :loading="!course"
                 :entity-label="$t('courseLabel')"
-                :year="course?.academicYear || (!course?.serialEvent && course?.dateFrom ? course.dateFrom.substring(0, 4) : '')"
+                :year="course?.academicYear || (!course?.serialEvent && course?.dateFrom ? course.dateFrom.year.toString() : '')"
                 icon="mdi-presentation"
                 :can-edit="canEdit"
                 :edit-label="$t('updateLabel')"
@@ -35,7 +35,7 @@
                 </template>
                 <template #meta>
                     <landing-meta-item v-if="!course?.serialEvent && (course?.dateFrom || course?.dateTo)" :label="$t('eventDateLabel')" icon="mdi-calendar" tone="slate">
-                        {{ localiseDateRange(course?.dateFrom as string, course?.dateTo as string) }}
+                        {{ localiseEventPeriod(course?.dateFrom, course?.dateTo) }}
                     </landing-meta-item>
                     <landing-meta-item v-if="course?.countryId" :label="$t('stateLabel')" icon="mdi-flag-outline" tone="emerald">
                         {{ returnCurrentLocaleContent(country?.name) }}
@@ -191,7 +191,7 @@ import DataQualityService from '@/services/revision/DataQualityService';
 import PersonEventContributionTabs from '@/components/core/PersonEventContributionTabs.vue';
 import { ApplicableEntityType, type Country, type MultilingualContent } from '@/models/Common';
 import GenericCrudModal from '@/components/core/GenericCrudModal.vue';
-import { localiseDateRange } from '@/utils/DateUtil';
+import { localiseEventPeriod } from '@/utils/DateUtil';
 import EventsRelationList from '@/components/event/EventsRelationList.vue';
 import { getErrorMessageForErrorKey } from '@/i18n';
 import CountryService from '@/services/CountryService';
@@ -400,7 +400,7 @@ export default defineComponent({
         return {
             canAssessDataQuality,
             canReviewDataQuality,
-            keywords, localiseDateRange, updateBasicInfo,
+            keywords, localiseEventPeriod, updateBasicInfo,
             canEdit, returnCurrentLocaleContent, course,
             updateContributions, updateKeywords,
             snackbar, snackbarMessage, updateDescription,

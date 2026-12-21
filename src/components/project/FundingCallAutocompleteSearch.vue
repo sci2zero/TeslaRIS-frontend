@@ -34,6 +34,7 @@
 </template>
 
 <script setup lang="ts">
+import type { FlexibleDate } from '@/models/Common';
 import { onMounted, ref, watch } from "vue";
 import lodash from "lodash";
 import { useI18n } from "vue-i18n";
@@ -54,8 +55,8 @@ const props = withDefaults(defineProps<{
     // callers use this to attach a call that is not linked to them yet.
     presetFundingProgramId?: number;
     presetKeywords?: MultilingualContent[];
-    presetDateFrom?: string;
-    presetDateTo?: string;
+    presetDateFrom?: FlexibleDate | null;
+    presetDateTo?: FlexibleDate | null;
     required?: boolean;
     readOnly?: boolean;
     disableSubmission?: boolean;
@@ -64,8 +65,8 @@ const props = withDefaults(defineProps<{
     label: "",
     presetFundingProgramId: undefined,
     presetKeywords: () => [],
-    presetDateFrom: "",
-    presetDateTo: "",
+    presetDateFrom: undefined,
+    presetDateTo: undefined,
     required: false,
     readOnly: false,
     disableSubmission: false

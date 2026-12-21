@@ -114,10 +114,10 @@
                     <span v-else>{{ displayTextOrPlaceholder("") }}</span>
                 </td>
                 <td>
-                    {{ displayTextOrPlaceholder(localiseDate(item.dateFrom)) }}
+                    {{ displayTextOrPlaceholder(localiseIsoDate(item.dateFromDisplay ?? item.dateFrom)) }}
                 </td>
                 <td>
-                    {{ displayTextOrPlaceholder(localiseDate(item.dateTo)) }}
+                    {{ displayTextOrPlaceholder(localiseIsoDate(item.dateToDisplay ?? item.dateTo)) }}
                 </td>
             </tr>
         </template>
@@ -162,7 +162,7 @@ import EntityRowIdentity from '@/components/core/EntityRowIdentity.vue';
 import ProjectQuickGlance from './ProjectQuickGlance.vue';
 import ProjectSummary from './ProjectSummary.vue';
 import { displayTextOrPlaceholder } from '@/utils/StringUtil';
-import { localiseDate } from '@/utils/DateUtil';
+import { localiseIsoDate } from '@/utils/DateUtil';
 import { useUserRole } from '@/composables/useUserRole';
 import { isEqual } from 'lodash';
 import PersistentQuestionDialog from '../core/comparators/PersistentQuestionDialog.vue';
