@@ -8,6 +8,7 @@
         <template v-if="canEdit" #action>
             <generic-crud-modal
                 :form-component="ResearchInfrastructureProjectForm"
+                :form-props="{ researchInfrastructureId }"
                 entity-name="ProjectResearchInfrastructure"
                 @create="addLink"
             >
@@ -162,7 +163,7 @@
         ref="updateModalRef"
         hide-activator
         :form-component="ResearchInfrastructureProjectForm"
-        :form-props="{ presetLink: editedLink }"
+        :form-props="{ presetLink: editedLink, researchInfrastructureId }"
         entity-name="ProjectResearchInfrastructure"
         is-update
         @update="updateLink(editedLink.id!, $event)"

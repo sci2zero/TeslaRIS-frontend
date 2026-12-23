@@ -20,6 +20,21 @@
             allow-manual-clearing
             disable-submission
         />
+        <ui-input
+            v-model="fundingPartIds"
+            control="select"
+            :label="$t('fundingPartsLabel')"
+            :items="fundingPartOptions"
+            item-title="title"
+            item-value="value"
+            :disabled="!selectedProjectId"
+            :hint="selectedProjectId ? undefined : $t('selectProjectForFundingPartsMessage')"
+            :no-data-text="$t('noFundingPartsMessage')"
+            persistent-hint
+            multiple
+            chips
+            closable-chips
+        />
         <flexible-date-picker
             v-model="dateFrom"
             :label="$t('dateFromLabel')"
@@ -38,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import UiInput from '@/components/ui/input/Input.vue';
 import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
@@ -47,11 +62,15 @@ import ProjectAutocompleteSearch from '@/components/project/ProjectAutocompleteS
 import OrganisationUnitAutocompleteSearch from '@/components/organisationUnit/OrganisationUnitAutocompleteSearch.vue';
 import { useLanguageTags } from '@/composables/useLanguageTags';
 import { returnCurrentLocaleContent, toMultilingualTextInput } from '@/i18n/MultilingualContentUtil';
+import ResearchInfrastructureService from '@/services/ResearchInfrastructureService';
+import { formatAmount } from '@/utils/MonetaryUtil';
 import { getProjectResearchInfrastructureTypesForGivenLocale } from '@/i18n/projectResearchInfrastructureType';
 import type { ProjectResearchInfrastructure, ProjectResearchInfrastructureType } from '@/models/ResearchInfrastructureModel';
 import type { FlexibleDate } from '@/models/Common';
+import type { FundingPart } from '@/models/FundingModel';
 
 const props = defineProps<{
+    researchInfrastructureId: number;
     presetLink?: ProjectResearchInfrastructure;
 }>();
 
@@ -79,7 +98,43 @@ const dateFrom = ref<FlexibleDate | undefined>(props.presetLink?.dateFrom);
 const dateTo = ref<FlexibleDate | undefined>(props.presetLink?.dateTo);
 const relationDescription = ref<any>([]);
 
+const fundingPartIds = ref<number[]>(props.presetLink?.fundingPartIds ?? []);
+const availableFundingParts = ref<FundingPart[]>([]);
+
 const relationTypes = computed(() => getProjectResearchInfrastructureTypesForGivenLocale());
+
+const selectedProjectId = computed(() =>
+    project.value?.value && project.value.value > 0 ? project.value.value : undefined
+);
+
+const fundingPartOptions = computed(() => availableFundingParts.value.map(fundingPart => ({
+    title: `${formatAmount(fundingPart.amount?.amount, i18n.locale.value)} ${fundingPart.amount?.currencyCode ?? ""} · ${returnCurrentLocaleContent(fundingPart.description) ?? ""}`,
+    value: fundingPart.id as number
+})));
+
+const loadFundingParts = () => {
+    availableFundingParts.value = [];
+    if (!selectedProjectId.value) {
+        return;
+    }
+
+    ResearchInfrastructureService.readAvailableFundingParts(
+        props.researchInfrastructureId, selectedProjectId.value, props.presetLink?.id
+    ).then(response => {
+        availableFundingParts.value = response.data;
+    });
+};
+
+onMounted(loadFundingParts);
+
+watch(selectedProjectId, (newProjectId, oldProjectId) => {
+    if (newProjectId === oldProjectId) {
+        return;
+    }
+
+    fundingPartIds.value = [];
+    loadFundingParts();
+});
 
 const submit = () => {
     const link: ProjectResearchInfrastructure = {
@@ -89,7 +144,7 @@ const submit = () => {
         dateTo: dateTo.value,
         relationDescription: relationDescription.value,
         providedById: providedBy.value?.value > 0 ? providedBy.value.value : undefined,
-        fundingPartIds: props.presetLink?.fundingPartIds ?? []
+        fundingPartIds: fundingPartIds.value
     };
 
     if (props.presetLink) {
