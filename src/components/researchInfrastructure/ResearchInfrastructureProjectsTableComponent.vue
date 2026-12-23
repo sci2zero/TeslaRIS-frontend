@@ -78,6 +78,23 @@
                             <p class="mt-1 text-sm text-slate-600">
                                 {{ linkPeriod(item) }}
                             </p>
+                            <p v-if="item.providedById" class="mt-1 text-sm text-slate-600" @click.stop>
+                                {{ $t("providedByLabel") }}:
+                                <localized-link class="text-primary" :to="'organisation-units/' + item.providedById">
+                                    {{ providedByTitle(item) }}
+                                </localized-link>
+                            </p>
+                            <div v-if="item.fundingParts?.length" class="mt-1 flex flex-col gap-1 text-sm" @click.stop>
+                                <div v-for="fundingPart in item.fundingParts" :key="fundingPart.id" class="flex items-center gap-2">
+                                    <v-icon size="16" class="shrink-0 text-slate-500">
+                                        mdi-cash-multiple
+                                    </v-icon>
+                                    <localized-link class="text-primary" :to="'funding/' + fundingPart.fundingId">
+                                        {{ fundingPartAmount(fundingPart) }}
+                                    </localized-link>
+                                    <span class="text-slate-600">{{ returnCurrentLocaleContent(fundingPart.description) }}</span>
+                                </div>
+                            </div>
                             <div v-if="isDigitalRepositoryEnabled" class="mt-1 flex flex-wrap gap-1">
                                 <ui-button
                                     variant="ghost"
@@ -125,6 +142,28 @@
                     </td>
                     <td class="text-sm text-slate-600">
                         {{ linkPeriod(item) }}
+                    </td>
+                    <td class="text-sm text-slate-600">
+                        <localized-link v-if="item.providedById" class="text-primary" :to="'organisation-units/' + item.providedById">
+                            {{ providedByTitle(item) }}
+                        </localized-link>
+                        <template v-else>
+                            {{ displayTextOrPlaceholder("") }}
+                        </template>
+                    </td>
+                    <td class="py-2 text-sm">
+                        <div v-if="item.fundingParts?.length" class="flex flex-col gap-1">
+                            <div v-for="fundingPart in item.fundingParts" :key="fundingPart.id" class="flex items-center gap-2">
+                                <v-icon size="16" class="shrink-0 text-slate-500">
+                                    mdi-cash-multiple
+                                </v-icon>
+                                <localized-link class="shrink-0 text-primary" :to="'funding/' + fundingPart.fundingId">
+                                    {{ fundingPartAmount(fundingPart) }}
+                                </localized-link>
+                                <span class="min-w-0 text-slate-600">{{ returnCurrentLocaleContent(fundingPart.description) }}</span>
+                            </div>
+                        </div>
+                        <span v-else class="text-slate-600">{{ displayTextOrPlaceholder("") }}</span>
                     </td>
                     <td v-if="isDigitalRepositoryEnabled" class="text-right">
                         <v-menu location="bottom end">
@@ -252,6 +291,7 @@ import { UiButton } from '@/components/ui/button';
 import AttachmentList from '@/components/core/AttachmentList.vue';
 import DocumentFileSubmissionModal from '@/components/documentFile/DocumentFileSubmissionModal.vue';
 import ProjectRelationGlance from '@/components/project/ProjectRelationGlance.vue';
+import LocalizedLink from '@/components/localization/LocalizedLink.vue';
 import ResearchInfrastructureProjectForm from './ResearchInfrastructureProjectForm.vue';
 import ResearchInfrastructureService from '@/services/ResearchInfrastructureService';
 import { useLocalTable } from '@/composables/useLocalTable';
@@ -262,8 +302,10 @@ import { getErrorMessageForErrorKey } from '@/i18n';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
 import { getProjectResearchInfrastructureTypeTitleFromValueAutoLocale } from '@/i18n/projectResearchInfrastructureType';
 import { displayTextOrPlaceholder } from '@/utils/StringUtil';
+import { formatAmount } from '@/utils/MonetaryUtil';
 import type { ProjectResearchInfrastructure } from '@/models/ResearchInfrastructureModel';
 import type { FlexibleDate } from '@/models/Common';
+import type { FundingPart } from '@/models/FundingModel';
 import type { DocumentFile } from '@/models/DocumentFileModel';
 
 const props = defineProps<{
@@ -297,6 +339,12 @@ const projectTitle = (item: ProjectResearchInfrastructure) =>
 
 const projectLink = (item: ProjectResearchInfrastructure) => "/project/" + item.projectId;
 
+const providedByTitle = (item: ProjectResearchInfrastructure) =>
+    displayTextOrPlaceholder(returnCurrentLocaleContent(item.providedByName) ?? "");
+
+const fundingPartAmount = (fundingPart: FundingPart) =>
+    `${formatAmount(fundingPart.amount?.amount, i18n.locale.value)} ${fundingPart.amount?.currencyCode ?? ""}`;
+
 const linkPeriod = (item: ProjectResearchInfrastructure) => {
     if (!item.dateFrom?.year && !item.dateTo?.year) {
         return displayTextOrPlaceholder("");
@@ -326,6 +374,8 @@ const headers = computed(() => [
     { title: i18n.t("projectLabel"), align: "start", sortable: true, key: "project" },
     { title: i18n.t("relationTypeLabel"), align: "start", sortable: true, key: "relationType" },
     { title: i18n.t("contributionPeriodLabel"), align: "start", sortable: true, key: "dateFrom" },
+    { title: i18n.t("providedByLabel"), align: "start", sortable: false, key: "providedBy" },
+    { title: i18n.t("fundingPartsLabel"), align: "start", sortable: false, key: "fundingParts" },
     ...(isDigitalRepositoryEnabled.value ? [{ title: "", align: "end", sortable: false, key: "actions" }] : [])
 ]);
 
