@@ -14,6 +14,12 @@
             item-value="value"
             :rules="requiredSelectionValueRules"
         />
+        <organisation-unit-autocomplete-search
+            v-model="providedBy"
+            label="providedByLabel"
+            allow-manual-clearing
+            disable-submission
+        />
         <flexible-date-picker
             v-model="dateFrom"
             :label="$t('dateFromLabel')"
@@ -38,6 +44,7 @@ import UiInput from '@/components/ui/input/Input.vue';
 import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
 import ProjectAutocompleteSearch from '@/components/project/ProjectAutocompleteSearch.vue';
+import OrganisationUnitAutocompleteSearch from '@/components/organisationUnit/OrganisationUnitAutocompleteSearch.vue';
 import { useLanguageTags } from '@/composables/useLanguageTags';
 import { returnCurrentLocaleContent, toMultilingualTextInput } from '@/i18n/MultilingualContentUtil';
 import { getProjectResearchInfrastructureTypesForGivenLocale } from '@/i18n/projectResearchInfrastructureType';
@@ -64,6 +71,10 @@ const project = ref<{ title: string, value: number } | undefined>(props.presetLi
     value: props.presetLink.projectId
 });
 const relationType = ref<ProjectResearchInfrastructureType | undefined>(props.presetLink?.relationType);
+const providedBy = ref<{ title: string, value: number }>(props.presetLink?.providedById ? {
+    title: returnCurrentLocaleContent(props.presetLink.providedByName) as string,
+    value: props.presetLink.providedById
+} : { title: "", value: -1 });
 const dateFrom = ref<FlexibleDate | undefined>(props.presetLink?.dateFrom);
 const dateTo = ref<FlexibleDate | undefined>(props.presetLink?.dateTo);
 const relationDescription = ref<any>([]);
@@ -77,7 +88,7 @@ const submit = () => {
         dateFrom: dateFrom.value,
         dateTo: dateTo.value,
         relationDescription: relationDescription.value,
-        providedById: props.presetLink?.providedById,
+        providedById: providedBy.value?.value > 0 ? providedBy.value.value : undefined,
         fundingPartIds: props.presetLink?.fundingPartIds ?? []
     };
 
