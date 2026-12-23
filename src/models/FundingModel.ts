@@ -99,6 +99,7 @@ export interface FundingPart {
     fundingApplicationId?: number;
     personProjectContributionId?: number;
     organisationUnitProjectContributionId?: number;
+    projectResearchInfrastructureId?: number;
 }
 
 export interface FundingProgram {

@@ -3,6 +3,7 @@ import { BaseService } from "./BaseService";
 import axios from "axios";
 import type { OrganisationUnitResearchInfrastructure, OrganisationUnitResearchInfrastructureContribution, PersonResearchInfrastructureContribution, ProjectResearchInfrastructure, ResearchInfrastructureDocumentRequest, ResearchInfrastructureDocumentResponse, ResearchInfrastructureIndex, ResearchInfrastructureKind, ResearchInfrastructureOperationalPeriod, ResearchInfrastructureRelationRequest, ResearchInfrastructureRelationResponse, ResearchInfrastructureRequest, ResearchInfrastructureResponse } from "@/models/ResearchInfrastructureModel";
 import type { Page } from "@/models/Common";
+import type { FundingPart } from "@/models/FundingModel";
 import { AccessRights, type DocumentFileResponse, ResourceType } from "@/models/DocumentFileModel";
 import { getNameFromOrdinal } from "@/utils/EnumUtil";
 
@@ -225,6 +226,11 @@ export class ResearchInfrastructureService extends BaseService {
 
   async readProjectLinks(researchInfrastructureId: number): Promise<AxiosResponse<ProjectResearchInfrastructure[]>> {
     return super.sendRequest(axios.get, `research-infrastructure/${researchInfrastructureId}/project`);
+  }
+
+  async readAvailableFundingParts(researchInfrastructureId: number, projectId: number, linkId?: number): Promise<AxiosResponse<FundingPart[]>> {
+    const linkParameter = linkId ? `&linkId=${linkId}` : "";
+    return super.sendRequest(axios.get, `research-infrastructure/${researchInfrastructureId}/project/funding-parts?projectId=${projectId}${linkParameter}`);
   }
 
   async addProjectLink(researchInfrastructureId: number, body: ProjectResearchInfrastructure): Promise<AxiosResponse<ProjectResearchInfrastructure>> {

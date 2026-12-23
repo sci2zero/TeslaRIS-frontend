@@ -76,7 +76,9 @@ const submit = () => {
         relationType: relationType.value as ProjectResearchInfrastructureType,
         dateFrom: dateFrom.value,
         dateTo: dateTo.value,
-        relationDescription: relationDescription.value
+        relationDescription: relationDescription.value,
+        providedById: props.presetLink?.providedById,
+        fundingPartIds: props.presetLink?.fundingPartIds ?? []
     };
 
     if (props.presetLink) {

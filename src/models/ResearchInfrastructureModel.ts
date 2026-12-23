@@ -1,5 +1,6 @@
 import type { ApproveStatus, FlexibleDate, MultilingualContent } from "./Common";
 import type { DocumentFileResponse } from "./DocumentFileModel";
+import type { FundingPart } from "./FundingModel";
 import type { GeoLocation } from "./OrganisationUnitModel";
 import type { PersonContribution, PersonName } from "./PersonModel";
 
@@ -232,6 +233,10 @@ export interface ProjectResearchInfrastructure {
     dateFrom?: FlexibleDate;
     dateTo?: FlexibleDate;
     relationDescription: MultilingualContent[];
+    providedById?: number;
+    providedByName?: MultilingualContent[];
+    fundingPartIds: number[];
+    fundingParts?: FundingPart[];
     proofs?: DocumentFileResponse[];
 }
 

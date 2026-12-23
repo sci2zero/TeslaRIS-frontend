@@ -70,6 +70,7 @@ const projectDocumentId = ref<number>();
 const fundingApplicationId = ref<number>();
 const personProjectContributionId = ref<number>();
 const organisationUnitProjectContributionId = ref<number>();
+const projectResearchInfrastructureId = ref<number>();
 
 onMounted(() => {
     LanguageService.getAllLanguageTags().then(response => {
@@ -84,6 +85,7 @@ onMounted(() => {
         fundingApplicationId.value = props.presetFundingPart.fundingApplicationId;
         personProjectContributionId.value = props.presetFundingPart.personProjectContributionId;
         organisationUnitProjectContributionId.value = props.presetFundingPart.organisationUnitProjectContributionId;
+        projectResearchInfrastructureId.value = props.presetFundingPart.projectResearchInfrastructureId;
     }
 });
 
@@ -96,7 +98,8 @@ const addFundingPart = () => {
         projectDocumentId: projectDocumentId.value,
         fundingApplicationId: fundingApplicationId.value,
         personProjectContributionId: personProjectContributionId.value,
-        organisationUnitProjectContributionId: organisationUnitProjectContributionId.value
+        organisationUnitProjectContributionId: organisationUnitProjectContributionId.value,
+        projectResearchInfrastructureId: projectResearchInfrastructureId.value
     };
 
     if (props.edit) {
