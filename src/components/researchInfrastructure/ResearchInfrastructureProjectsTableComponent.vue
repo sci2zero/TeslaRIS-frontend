@@ -78,13 +78,13 @@
                             <p class="mt-1 text-sm text-slate-600">
                                 {{ linkPeriod(item) }}
                             </p>
-                            <p v-if="item.providedById" class="mt-1 text-sm text-slate-600" @click.stop>
+                            <p v-if="item.providedById" class="mt-1 text-sm text-slate-600">
                                 {{ $t("providedByLabel") }}:
                                 <localized-link class="text-primary" :to="'organisation-units/' + item.providedById">
                                     {{ providedByTitle(item) }}
                                 </localized-link>
                             </p>
-                            <div v-if="item.fundingParts?.length" class="mt-1 flex flex-col gap-1 text-sm" @click.stop>
+                            <div v-if="item.fundingParts?.length" class="mt-1 flex flex-col gap-1 text-sm">
                                 <div v-for="fundingPart in item.fundingParts" :key="fundingPart.id" class="flex items-center gap-2">
                                     <v-icon size="16" class="shrink-0 text-slate-500">
                                         mdi-cash-multiple
