@@ -36,6 +36,10 @@
                     :language-knowledges="person?.languageKnowledges"
                     :person="person" :can-edit="canEdit"
                     @crud="emit('refresh')" />
+                <research-infrastructure-skill-list
+                    v-if="person?.id"
+                    :person-id="person.id"
+                    :can-edit="canEdit" />
                 <prize-list
                     :prizes="person?.prizes"
                     :person="person" :can-edit="canEdit"
@@ -102,6 +106,7 @@ import InvolvementList from "@/components/person/involvement/InvolvementList.vue
 import PrizeList from "@/components/person/prize/PrizeList.vue";
 import ExpertiseOrSkillList from "@/components/person/expertiseOrSkill/ExpertiseOrSkillList.vue";
 import LanguageKnowledgeList from "@/components/person/languageKnowledge/LanguageKnowledgeList.vue";
+import ResearchInfrastructureSkillList from "@/components/researchInfrastructure/ResearchInfrastructureSkillList.vue";
 import ResearcherPersonalDetails from "@/components/researcher/landing/ResearcherPersonalDetails.vue";
 
 interface Props {
