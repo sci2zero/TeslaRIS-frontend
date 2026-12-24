@@ -242,6 +242,34 @@ export interface ProjectResearchInfrastructure {
     proofs?: DocumentFileResponse[];
 }
 
+export enum ResearchInfrastructureSkillType {
+    OPERATION = "OPERATION",
+    MAINTENANCE = "MAINTENANCE",
+    CALIBRATION = "CALIBRATION",
+    TRAINING = "TRAINING",
+    SERVICE_DELIVERY = "SERVICE_DELIVERY"
+}
+
+export enum ResearchInfrastructureSkillLevel {
+    BASIC = "BASIC",
+    INTERMEDIATE = "INTERMEDIATE",
+    ADVANCED = "ADVANCED",
+    EXPERT = "EXPERT"
+}
+
+export interface ResearchInfrastructureSkill {
+    id?: number;
+    personId?: number;
+    skillType: ResearchInfrastructureSkillType;
+    skillLevel: ResearchInfrastructureSkillLevel;
+    researchInfrastructureId?: number;
+    researchInfrastructureName?: MultilingualContent[];
+    researchInfrastructureKind?: ResearchInfrastructureKind;
+    researchInfrastructureTypeId?: number;
+    researchInfrastructureTypeName?: MultilingualContent[];
+    description: MultilingualContent[];
+}
+
 export enum ResearchInfrastructureAssociationPath {
     DIRECT = "DIRECT",
     VIA_PERSONS = "VIA_PERSONS",
