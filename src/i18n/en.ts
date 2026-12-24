@@ -766,6 +766,7 @@ export default {
     updateProjectResearchInfrastructureLinkLabel: "Update research infrastructure link",
     researchInfrastructureRequiredMessage: "You have to select a research infrastructure.",
     researchInfrastructureSkillsLabel: "Research infrastructure skills",
+    addResearchInfrastructureSkillLabel: "Add skill",
     createNewResearchInfrastructureSkillLabel: "Add research infrastructure skill",
     updateResearchInfrastructureSkillLabel: "Update research infrastructure skill",
     skillTypeLabel: "Skill type",

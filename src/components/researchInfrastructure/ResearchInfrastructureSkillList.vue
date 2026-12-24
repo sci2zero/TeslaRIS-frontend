@@ -9,7 +9,16 @@
             <generic-crud-modal
                 :form-component="ResearchInfrastructureSkillForm"
                 entity-name="ResearchInfrastructureSkill"
-                @create="addSkill" />
+                @create="addSkill">
+                <template #activator="{ props: activatorProps }">
+                    <v-btn
+                        v-bind="activatorProps"
+                        variant="outlined" size="small" class="text-none"
+                        prepend-icon="mdi-plus">
+                        {{ $t("addResearchInfrastructureSkillLabel") }}
+                    </v-btn>
+                </template>
+            </generic-crud-modal>
         </template>
         <p v-if="skills.length === 0" class="px-4 py-5 text-sm text-slate-500">
             {{ $t("notYetSetMessage") }}
@@ -39,36 +48,37 @@
                             {{ returnCurrentLocaleContent(skill.researchInfrastructureTypeName) }}
                         </p>
                     </div>
-                    <generic-crud-modal
-                        v-if="canEdit"
-                        :form-component="ResearchInfrastructureSkillForm"
-                        :form-props="{ presetSkill: skill }"
-                        entity-name="ResearchInfrastructureSkill"
-                        is-update
-                        @update="updateSkill(skill.id!, $event)">
-                        <template #activator="{ props: activatorProps }">
-                            <v-menu location="bottom end">
-                                <template #activator="{ props: menuProps }">
-                                    <v-btn
-                                        v-bind="menuProps"
-                                        icon="mdi-dots-horizontal" variant="text" size="small"
-                                        class="shrink-0 text-slate-500"
-                                        :aria-label="$t('moreActionsLabel')" />
-                                </template>
-                                <v-list class="min-w-48 rounded-lg border border-slate-200 py-1" density="compact">
-                                    <v-list-item
-                                        v-bind="activatorProps"
-                                        prepend-icon="mdi-pencil-outline"
-                                        :title="$t('editActionLabel')" />
-                                    <v-list-item
-                                        prepend-icon="mdi-delete-outline"
-                                        :title="$t('deleteLabel')"
-                                        class="text-red-600"
-                                        @click="deleteSkill(skill.id!)" />
-                                </v-list>
-                            </v-menu>
-                        </template>
-                    </generic-crud-modal>
+                    <div v-if="canEdit" class="shrink-0">
+                        <generic-crud-modal
+                            :form-component="ResearchInfrastructureSkillForm"
+                            :form-props="{ presetSkill: skill }"
+                            entity-name="ResearchInfrastructureSkill"
+                            is-update
+                            @update="updateSkill(skill.id!, $event)">
+                            <template #activator="{ props: activatorProps }">
+                                <v-menu location="bottom end">
+                                    <template #activator="{ props: menuProps }">
+                                        <v-btn
+                                            v-bind="menuProps"
+                                            icon="mdi-dots-horizontal" variant="text" size="small"
+                                            class="shrink-0 text-slate-500"
+                                            :aria-label="$t('moreActionsLabel')" />
+                                    </template>
+                                    <v-list class="min-w-48 rounded-lg border border-slate-200 py-1" density="compact">
+                                        <v-list-item
+                                            v-bind="activatorProps"
+                                            prepend-icon="mdi-pencil-outline"
+                                            :title="$t('editActionLabel')" />
+                                        <v-list-item
+                                            prepend-icon="mdi-delete-outline"
+                                            :title="$t('deleteLabel')"
+                                            class="text-red-600"
+                                            @click="deleteSkill(skill.id!)" />
+                                    </v-list>
+                                </v-menu>
+                            </template>
+                        </generic-crud-modal>
+                    </div>
                 </div>
                 <div class="mt-3 flex flex-wrap gap-2">
                     <v-chip variant="tonal" size="small" color="primary">
