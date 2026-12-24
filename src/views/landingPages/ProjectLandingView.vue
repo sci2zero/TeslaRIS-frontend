@@ -3,7 +3,7 @@
         id="project"
         v-model="currentTab"
         :loading="!project"
-        :tab-number="10"
+        :tab-number="11"
     >
         <template #header>
             <entity-landing-header
@@ -97,6 +97,9 @@
             <v-tab value="events">
                 {{ $t("eventListLabel") }}
             </v-tab>
+            <v-tab value="researchInfrastructures">
+                {{ $t("researchInfrastructureLabel") }}
+            </v-tab>
             <v-tab value="additionalInfo">
                 {{ $t("additionalInfoLabel") }}
             </v-tab>
@@ -168,6 +171,14 @@
 
             <v-tabs-window-item value="events">
                 <project-events-table-component
+                    v-if="project?.id"
+                    :project-id="project.id"
+                    :can-edit="canEdit"
+                />
+            </v-tabs-window-item>
+
+            <v-tabs-window-item value="researchInfrastructures">
+                <project-research-infrastructures-table-component
                     v-if="project?.id"
                     :project-id="project.id"
                     :can-edit="canEdit"
@@ -321,6 +332,7 @@ import ProjectPersonsTableComponent from "@/components/project/ProjectPersonsTab
 import ProjectOrganisationsTableComponent from "@/components/project/ProjectOrganisationsTableComponent.vue";
 import ProjectDocumentsTableComponent from "@/components/project/ProjectDocumentsTableComponent.vue";
 import ProjectEventsTableComponent from "@/components/project/ProjectEventsTableComponent.vue";
+import ProjectResearchInfrastructuresTableComponent from "@/components/project/ProjectResearchInfrastructuresTableComponent.vue";
 import RevisionHistoryTableComponent from "@/components/core/revisions/RevisionHistoryTableComponent.vue";
 import DataQualityTabsComponent from "@/components/core/revisions/DataQualityTabsComponent.vue";
 import DataQualityService from "@/services/revision/DataQualityService";
