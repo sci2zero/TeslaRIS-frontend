@@ -229,6 +229,8 @@ export interface ProjectResearchInfrastructure {
     projectId: number;
     projectName?: MultilingualContent[];
     researchInfrastructureId?: number;
+    researchInfrastructureName?: MultilingualContent[];
+    researchInfrastructureKind?: ResearchInfrastructureKind;
     relationType: ProjectResearchInfrastructureType;
     dateFrom?: FlexibleDate;
     dateTo?: FlexibleDate;

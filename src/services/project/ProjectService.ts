@@ -2,6 +2,8 @@ import { BaseService } from "@/services/BaseService";
 import axios, { type AxiosResponse } from "axios";
 import type { OrganisationUnitProjectContribution, PersonProjectContribution, Project, ProjectDocument, ProjectEvent, ProjectIndex, ProjectStatus } from "@/models/ProjectModel";
 import type { Page } from "@/models/Common";
+import type { ProjectResearchInfrastructure } from "@/models/ResearchInfrastructureModel";
+import type { FundingPart } from "@/models/FundingModel";
 
 export class ProjectService extends BaseService {
 
@@ -141,6 +143,27 @@ export class ProjectService extends BaseService {
 
     async removeProjectEvent(projectEventId: number): Promise<AxiosResponse<void>> {
         return super.sendRequest(axios.delete, `project/remove-event/${projectEventId}`);
+    }
+
+    async readResearchInfrastructureLinks(projectId: number): Promise<AxiosResponse<ProjectResearchInfrastructure[]>> {
+        return super.sendRequest(axios.get, `project/${projectId}/research-infrastructure`);
+    }
+
+    async readAvailableFundingPartsForResearchInfrastructure(projectId: number, linkId?: number): Promise<AxiosResponse<FundingPart[]>> {
+        const linkParameter = linkId ? `?linkId=${linkId}` : "";
+        return super.sendRequest(axios.get, `project/${projectId}/research-infrastructure/funding-parts${linkParameter}`);
+    }
+
+    async addResearchInfrastructureLink(projectId: number, body: ProjectResearchInfrastructure): Promise<AxiosResponse<ProjectResearchInfrastructure>> {
+        return super.sendRequest(axios.post, `project/${projectId}/research-infrastructure`, body, ProjectService.idempotencyKey);
+    }
+
+    async updateResearchInfrastructureLink(projectId: number, linkId: number, body: ProjectResearchInfrastructure): Promise<AxiosResponse<void>> {
+        return super.sendRequest(axios.put, `project/${projectId}/research-infrastructure/${linkId}`, body);
+    }
+
+    async deleteResearchInfrastructureLink(projectId: number, linkId: number): Promise<AxiosResponse<void>> {
+        return super.sendRequest(axios.delete, `project/${projectId}/research-infrastructure/${linkId}`);
     }
 }
 
