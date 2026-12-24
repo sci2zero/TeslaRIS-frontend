@@ -1,23 +1,37 @@
 <template>
-    <ui-input
-        v-model="selectedResearchInfrastructure"
-        control="autocomplete"
-        :label="label + (required ? '*' : '')"
-        :items="researchInfrastructures"
-        :custom-filter="((): boolean => true)"
-        :rules="required ? requiredSelectionRules : []"
-        :no-data-text="$t('noDataMessage')"
-        return-object
-        @update:search="searchResearchInfrastructures($event)"
-        @update:model-value="sendContentToParent"
-    />
+    <div class="flex w-full min-w-0 items-start gap-2">
+        <ui-input
+            v-model="selectedResearchInfrastructure"
+            class="min-w-0 flex-1"
+            control="autocomplete"
+            :label="label + (required ? '*' : '')"
+            :items="researchInfrastructures"
+            :custom-filter="((): boolean => true)"
+            :rules="required ? requiredSelectionRules : []"
+            :no-data-text="$t('noDataMessage')"
+            return-object
+            @update:search="searchResearchInfrastructures($event)"
+            @update:model-value="sendContentToParent"
+        />
+        <ui-button
+            v-if="allowManualClearing && hasSelection"
+            variant="ghost"
+            size="icon"
+            class="mt-[1.31rem] shrink-0"
+            :aria-label="$t('clearLabel')"
+            @click="clearInput"
+        >
+            <span class="mdi mdi-delete text-xl" aria-hidden="true" />
+        </ui-button>
+    </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import lodash from 'lodash';
 import UiInput from '@/components/ui/input/Input.vue';
+import { UiButton } from '@/components/ui/button';
 import ResearchInfrastructureService from '@/services/ResearchInfrastructureService';
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import type { ResearchInfrastructureIndex, ResearchInfrastructureKind } from '@/models/ResearchInfrastructureModel';
@@ -30,11 +44,13 @@ const props = withDefaults(defineProps<{
     required?: boolean;
     kinds?: ResearchInfrastructureKind[];
     excludedId?: number;
+    allowManualClearing?: boolean;
 }>(), {
     modelValue: undefined,
     required: false,
     kinds: () => [],
-    excludedId: undefined
+    excludedId: undefined,
+    allowManualClearing: false
 });
 
 const emit = defineEmits<{
@@ -76,5 +92,12 @@ watch(() => props.kinds, () => {
 
 const sendContentToParent = () => {
     emit("update:modelValue", selectedResearchInfrastructure.value);
+};
+
+const hasSelection = computed(() => !!selectedResearchInfrastructure.value && selectedResearchInfrastructure.value.value !== -1);
+
+const clearInput = () => {
+    selectedResearchInfrastructure.value = { ...searchPlaceholder };
+    sendContentToParent();
 };
 </script>
