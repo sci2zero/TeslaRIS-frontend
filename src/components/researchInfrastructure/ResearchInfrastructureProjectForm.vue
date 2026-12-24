@@ -1,6 +1,13 @@
 <template>
     <v-form v-model="isFormValid" class="flex flex-col gap-4" @submit.prevent>
+        <research-infrastructure-autocomplete-search
+            v-if="fixedProjectId"
+            v-model="researchInfrastructure"
+            :label="$t('researchInfrastructureLabel')"
+            required
+        />
         <project-autocomplete-search
+            v-else
             v-model="project"
             required
             disable-submission
@@ -60,9 +67,11 @@ import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
 import ProjectAutocompleteSearch from '@/components/project/ProjectAutocompleteSearch.vue';
 import OrganisationUnitAutocompleteSearch from '@/components/organisationUnit/OrganisationUnitAutocompleteSearch.vue';
+import ResearchInfrastructureAutocompleteSearch from '@/components/researchInfrastructure/ResearchInfrastructureAutocompleteSearch.vue';
 import { useLanguageTags } from '@/composables/useLanguageTags';
 import { returnCurrentLocaleContent, toMultilingualTextInput } from '@/i18n/MultilingualContentUtil';
 import ResearchInfrastructureService from '@/services/ResearchInfrastructureService';
+import ProjectService from '@/services/project/ProjectService';
 import { formatAmount } from '@/utils/MonetaryUtil';
 import { getProjectResearchInfrastructureTypesForGivenLocale } from '@/i18n/projectResearchInfrastructureType';
 import type { ProjectResearchInfrastructure, ProjectResearchInfrastructureType } from '@/models/ResearchInfrastructureModel';
@@ -70,7 +79,8 @@ import type { FlexibleDate } from '@/models/Common';
 import type { FundingPart } from '@/models/FundingModel';
 
 const props = defineProps<{
-    researchInfrastructureId: number;
+    researchInfrastructureId?: number;
+    fixedProjectId?: number;
     presetLink?: ProjectResearchInfrastructure;
 }>();
 
@@ -89,6 +99,10 @@ const project = ref<{ title: string, value: number } | undefined>(props.presetLi
     title: returnCurrentLocaleContent(props.presetLink.projectName) as string,
     value: props.presetLink.projectId
 });
+const researchInfrastructure = ref<{ title: string, value: number }>(props.presetLink?.researchInfrastructureId ? {
+    title: returnCurrentLocaleContent(props.presetLink.researchInfrastructureName) as string,
+    value: props.presetLink.researchInfrastructureId
+} : { title: "", value: -1 });
 const relationType = ref<ProjectResearchInfrastructureType | undefined>(props.presetLink?.relationType);
 const providedBy = ref<{ title: string, value: number }>(props.presetLink?.providedById ? {
     title: returnCurrentLocaleContent(props.presetLink.providedByName) as string,
@@ -103,9 +117,13 @@ const availableFundingParts = ref<FundingPart[]>([]);
 
 const relationTypes = computed(() => getProjectResearchInfrastructureTypesForGivenLocale());
 
-const selectedProjectId = computed(() =>
-    project.value?.value && project.value.value > 0 ? project.value.value : undefined
-);
+const selectedProjectId = computed(() => {
+    if (props.fixedProjectId) {
+        return props.fixedProjectId;
+    }
+
+    return project.value?.value && project.value.value > 0 ? project.value.value : undefined;
+});
 
 const fundingPartOptions = computed(() => availableFundingParts.value.map(fundingPart => ({
     title: `${formatAmount(fundingPart.amount?.amount, i18n.locale.value)} ${fundingPart.amount?.currencyCode ?? ""} · ${returnCurrentLocaleContent(fundingPart.description) ?? ""}`,
@@ -118,9 +136,15 @@ const loadFundingParts = () => {
         return;
     }
 
-    ResearchInfrastructureService.readAvailableFundingParts(
-        props.researchInfrastructureId, selectedProjectId.value, props.presetLink?.id
-    ).then(response => {
+    const request = props.fixedProjectId ?
+        ProjectService.readAvailableFundingPartsForResearchInfrastructure(
+            props.fixedProjectId, props.presetLink?.id
+        ) :
+        ResearchInfrastructureService.readAvailableFundingParts(
+            props.researchInfrastructureId as number, selectedProjectId.value, props.presetLink?.id
+        );
+
+    request.then(response => {
         availableFundingParts.value = response.data;
     });
 };
@@ -138,7 +162,8 @@ watch(selectedProjectId, (newProjectId, oldProjectId) => {
 
 const submit = () => {
     const link: ProjectResearchInfrastructure = {
-        projectId: project.value?.value as number,
+        projectId: selectedProjectId.value as number,
+        researchInfrastructureId: props.fixedProjectId ? researchInfrastructure.value?.value : undefined,
         relationType: relationType.value as ProjectResearchInfrastructureType,
         dateFrom: dateFrom.value,
         dateTo: dateTo.value,
