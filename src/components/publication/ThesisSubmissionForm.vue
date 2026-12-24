@@ -92,17 +92,15 @@
                     ref="alternateTitleRef"
                     v-model="alternateTitle"
                     :label="$t('alternateTitleLabel')" />
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <date-picker
+                <div class="grid grid-cols-1 gap-4">
+                    <flexible-date-picker
                         v-model="topicAcceptanceDate"
                         :label="$t('topicAcceptanceDateLabel')"
-                        color="primary"
                     />
-                    <date-picker
+                    <flexible-date-picker
                         v-if="!isOrganisationUnitDLClient || isAdmin || isHeadOfLibrary"
                         v-model="thesisDefenceDate"
                         :label="$t('defenceDateLabel')"
-                        color="primary"
                     />
                 </div>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -264,7 +262,6 @@ import { getThesisTitleFromValueAutoLocale, getThesisTypesForGivenLocale } from 
 import Toast from '../core/Toast.vue';
 import { useLanguageTags } from '@/composables/useLanguageTags';
 import { useUserRole } from '@/composables/useUserRole';
-import DatePicker from '../core/DatePicker.vue';
 import IDFMetadataPrepopulator from '../core/IDFMetadataPrepopulator.vue';
 import InstitutionDefaultSubmissionContentService from '@/services/InstitutionDefaultSubmissionContentService';
 import type { InstitutionDefaultSubmissionContent } from '@/models/OrganisationUnitModel';
@@ -283,7 +280,7 @@ import { UiButton } from '@/components/ui/button';
 
 export default defineComponent({
     name: "SubmitThesis",
-    components: {MultilingualTextInput, UriInput, PersonPublicationContribution, PublisherAutocompleteSearch, OrganisationUnitAutocompleteSearch, Toast, DatePicker, IDFMetadataPrepopulator, PublicationDeduplicationTable, DocumentCommonFields, FlexibleDatePicker, UiInput, ChoiceCards, FormSection, UiButton},
+    components: {MultilingualTextInput, UriInput, PersonPublicationContribution, PublisherAutocompleteSearch, OrganisationUnitAutocompleteSearch, Toast, IDFMetadataPrepopulator, PublicationDeduplicationTable, DocumentCommonFields, FlexibleDatePicker, UiInput, ChoiceCards, FormSection, UiButton},
     props: {
         inModal: {
             type: Boolean,
@@ -464,8 +461,8 @@ export default defineComponent({
         const numberOfTables = ref<number|null>();
         const numberOfAppendices = ref<number|null>();
         const uris = ref<string[]>([]);
-        const topicAcceptanceDate = ref("");
-        const thesisDefenceDate = ref("");
+        const topicAcceptanceDate = ref<FlexibleDate>();
+        const thesisDefenceDate = ref<FlexibleDate>();
         const eIsbn = ref("");
         const printIsbn = ref("");
         const placeOfKeep = ref<any[]>([]);
@@ -494,10 +491,13 @@ export default defineComponent({
         } = useValidationUtils();
 
         watch(selectedOrganisationUnit, () => {
-            if (selectedOrganisationUnit.value.value > 0) {
-                OrganisationUnitService.readOU(selectedOrganisationUnit.value.value).then((response) => {
+            const organisationUnitId = selectedOrganisationUnit.value?.value ?? -1;
+            if (organisationUnitId > 0) {
+                OrganisationUnitService.readOU(organisationUnitId).then((response) => {
                     isOrganisationUnitDLClient.value = response.data.clientInstitutionDl;
                 });
+            } else {
+                isOrganisationUnitDLClient.value = true;
             }
         });
 
@@ -576,8 +576,8 @@ export default defineComponent({
                     scientificSubAreaRef.value?.clearInput();
                     selectedOrganisationUnit.value = {title: "", value: -1};
                     contributionsRef.value?.clearInput();
-                    topicAcceptanceDate.value = "";
-                    thesisDefenceDate.value = "";
+                    topicAcceptanceDate.value = undefined;
+                    thesisDefenceDate.value = undefined;
                     eIsbn.value = "";
                     printIsbn.value = "";
                     placeOfKeepRef.value?.clearInput();

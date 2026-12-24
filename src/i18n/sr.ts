@@ -898,6 +898,8 @@ export default {
     removeFromPublicReviewLabel: "Skloni sa javnog uvida",
     missingAttachmentsMessage: "Broj preliminarnih dokumenata, dodataka i izveštaja sa konferencije nije jednak.",
     datesOfPublicReviewLabel: "Datumi stavljanja na javni uvid:",
+    partialDatesForPublicReviewMessage: "Završni rad može biti stavljen na javni uvid samo ako su datum prihvatanja teme i datum odbrane, ukoliko su uneseni, potpuni (dan, mesec i godina).",
+    fullDefenceDateRequiredForRegistryBookMessage: "Zapis u matičnu knjigu može biti kreiran samo ako završni rad ima potpun datum odbrane (dan, mesec i godina).",
     noAttachmentsMessage: "Nisu unešeni neophodni podaci i dokumenti za postavljanje na javni uvid. Neophodni podaci su: Naslov, Autor, Naucna ili umetnicka oblast, i Organizaciona jedinica. Neophodni (preliminarni) dokumenti su: disertacija i izveštaj komisije.",
     putOnPublicReviewWarningMessage: "Kada se završni rad stavi na javni uvid, sve izmene biće onemogućene do isteka perioda javnog uvida. Započni javni uvid?",
     putOnShortenedPublicReviewWarningMessage: "Po zaključku nadležnog stručnog veća iz stava 8 člana 26 Pravila doktorskih studija Univerziteta u Novom Sadu izmenjen ili dopunjen izveštaj o oceni doktorske disertacije, odnosno doktorskog umetničkog projekta ponovo se stavlja na uvid javnosti u trajanju od 10 dana. Započni skraćeni javni uvid?",

@@ -26,8 +26,8 @@ export interface EntityIndicatorResponse {
     numericValue?: number;
     booleanValue?: boolean;
     textualValue?: string;
-    fromDate?: string;
-    toDate?: string;
+    dateFrom?: FlexibleDate;
+    dateTo?: FlexibleDate;
     indicatorResponse: IndicatorResponse;
     source: EntityIndicatorSource
     proofs: DocumentFileResponse[];
@@ -111,8 +111,8 @@ export interface EntityIndicator {
     numericValue?: number;
     booleanValue?: boolean;
     textualValue?: string;
-    fromDate?: string;
-    toDate?: string;
+    dateFrom?: FlexibleDate;
+    dateTo?: FlexibleDate;
     indicatorId: number;
 }
 

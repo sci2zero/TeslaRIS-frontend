@@ -897,6 +897,8 @@ export default {
     removeFromPublicReviewLabel: "Remove from public review",
     missingAttachmentsMessage: "Number of preliminary documents, supplements and commission reports.",
     datesOfPublicReviewLabel: "Dates when put on public review:",
+    partialDatesForPublicReviewMessage: "The thesis can be put on public review only when the topic acceptance date and the defence date, if entered, are full dates (day, month and year).",
+    fullDefenceDateRequiredForRegistryBookMessage: "A registry book entry can be created only when the thesis has a full defence date (day, month and year).",
     noAttachmentsMessage: "The required data and documents for public review have not been provided. The required data are: Title, Author, Scientific or artistic area and Organization Unit. The required (preliminary) documents are: the dissertation and the commission report.",
     putOnPublicReviewWarningMessage: "When the thesis is placed under public review, all modifications will be disabled until the public review period ends. Start the public review?",
     putOnShortenedPublicReviewWarningMessage: "Upon the decision of the competent professional council pursuant to paragraph 8 of Article 26 of the Rules for Doctoral Studies of the University of Novi Sad, the revised or supplemented evaluation report of the doctoral dissertation or doctoral art project is again made available for public review for a period of 10 days. Start the shortened public review?",

@@ -95,10 +95,10 @@
                         {{ localiseFlexibleDate(thesis.documentDate) }}
                     </landing-meta-item>
                     <landing-meta-item v-if="thesis?.thesisDefenceDate" :label="$t('defenceDateLabel')" icon="mdi-school" tone="emerald">
-                        {{ localiseDate(thesis.thesisDefenceDate) }}
+                        {{ localiseFlexibleDate(thesis.thesisDefenceDate) }}
                     </landing-meta-item>
                     <landing-meta-item v-if="thesis?.topicAcceptanceDate" :label="$t('topicAcceptanceDateLabel')" icon="mdi-file-check-outline" tone="amber">
-                        {{ localiseDate(thesis.topicAcceptanceDate) }}
+                        {{ localiseFlexibleDate(thesis.topicAcceptanceDate) }}
                     </landing-meta-item>
                     <featured-identifiers
                         :entity-type="ApplicableEntityType.DOCUMENT"
@@ -152,7 +152,7 @@
                         ref="registryModalRef"
                         hide-activator
                         :form-component="RegistryBookEntryForm"
-                        :form-props="{ thesisId: thesisId, presetAuthorName: thesisAuthorName, canSave: (thesis?.publicReviewCompleted && !!thesis?.thesisDefenceDate), cannotSaveReason: (thesis?.publicReviewCompleted && !!thesis?.thesisDefenceDate) ? '' : $t('registryEntryThesisNotEligibleMessage') }"
+                        :form-props="{ thesisId: thesisId, presetAuthorName: thesisAuthorName, canSave: !registryEntryCannotSaveReason, cannotSaveReason: registryEntryCannotSaveReason }"
                         entity-name="RegistryBookEntry"
                         :read-only="(!canCreateRegistryBookEntry) || thesis?.isOnPublicReview"
                         disable-submission
@@ -576,7 +576,7 @@ import { useLandingOverview } from '@/composables/useLandingOverview';
 import RichTitleRenderer from '@/components/core/RichTitleRenderer.vue';
 import LocalizedLink from '@/components/localization/LocalizedLink.vue';
 import { getThesisTitleFromValueAutoLocale } from '@/i18n/thesisType';
-import { localiseDate, localiseFlexibleDate } from '@/utils/DateUtil';
+import { isFullFlexibleDate, localiseDate, localiseFlexibleDate } from '@/utils/DateUtil';
 import { useCrisContextInformation } from '@/composables/useCrisContextInformation';
 
 export default defineComponent({
@@ -681,6 +681,18 @@ export default defineComponent({
             (isAdmin.value || isHeadOfLibrary.value) && !!thesis.value?.isOnPublicReviewPause
         );
         const showRestartPublicReview = computed(() => showContinuePublicReview.value);
+        const registryEntryCannotSaveReason = computed(() => {
+            if (!thesis.value?.publicReviewCompleted || !thesis.value?.thesisDefenceDate) {
+                return i18n.t("registryEntryThesisNotEligibleMessage");
+            }
+
+            if (!isFullFlexibleDate(thesis.value.thesisDefenceDate)) {
+                return i18n.t("fullDefenceDateRequiredForRegistryBookMessage");
+            }
+
+            return "";
+        });
+
         const showArchive = computed(() =>
             !!thesis.value?.thesisDefenceDate && userCanPutOnPublicReview.value && !thesis.value?.isArchived
             && !thesis.value.isOnPublicReview && !thesis.value.isOnPublicReviewPause
@@ -1096,6 +1108,9 @@ export default defineComponent({
                 if (isAdmin.value) {
                     router.push({name: "registryBookLandingPage", params: {id: response.data.id}});
                 }
+            }).catch((error) => {
+                snackbarMessage.value = getErrorMessageForErrorKey(error.response?.data?.message);
+                snackbar.value = true;
             });
         };
 
@@ -1160,7 +1175,7 @@ export default defineComponent({
             thesisId, isUserLoggedIn,
             showPutOnPublicReview, showPutOnPublicReviewShortened,
             showRemoveFromPublicReview, showContinuePublicReview, showRestartPublicReview,
-            showArchive, showUnarchive, showExamineRegistry,
+            showArchive, showUnarchive, showExamineRegistry, registryEntryCannotSaveReason,
             canDefineSubstitution, showRemoveSubstitution,
             showValidateMetadata, showValidateFiles,
             hasMoreActions,

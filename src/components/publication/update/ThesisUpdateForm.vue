@@ -70,18 +70,16 @@
             </v-col>
         </v-row>
         <v-row>
-            <v-col cols="6">
-                <date-picker
+            <v-col cols="12">
+                <flexible-date-picker
                     v-model="topicAcceptanceDate"
                     :label="$t('topicAcceptanceDateLabel')"
-                    color="primary"
                 />
             </v-col>
-            <v-col v-show="!isOrganisationUnitDLClient || presetThesis?.publicReviewCompleted || isAdmin || isHeadOfLibrary" cols="6">
-                <date-picker
+            <v-col v-show="!isOrganisationUnitDLClient || presetThesis?.publicReviewCompleted || isAdmin || isHeadOfLibrary" cols="12">
+                <flexible-date-picker
                     v-model="thesisDefenceDate"
                     :label="$t('defenceDateLabel')"
-                    color="primary"
                 />
             </v-col>
         </v-row>
@@ -301,7 +299,7 @@ import { ApplicableEntityType } from '@/models/Common';
 import { defineComponent, type PropType } from 'vue';
 import MultilingualTextInput from '@/components/core/MultilingualTextInput.vue';
 import { ref } from 'vue';
-import type { LanguageResponse, MultilingualContent } from '@/models/Common';
+import type { FlexibleDate, LanguageResponse, MultilingualContent } from '@/models/Common';
 import { onMounted } from 'vue';
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import type { CommonFieldsData, Thesis, ThesisType } from '@/models/PublicationModel';
@@ -322,7 +320,6 @@ import DocumentPublicationService from '@/services/DocumentPublicationService';
 import { useIdentifierCheck } from '@/composables/useIdentifierCheck';
 import { useLanguageTags } from '@/composables/useLanguageTags';
 import { useUserRole } from '@/composables/useUserRole';
-import DatePicker from '@/components/core/DatePicker.vue';
 import DocumentCommonFields from '../DocumentCommonFields.vue';
 import { getCommonIdentifiers, updateDocumentCommonFields } from '@/utils/CommonDocumentFieldsUtil';
 import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
@@ -331,7 +328,7 @@ import UiInput from '@/components/ui/input/Input.vue';
 
 export default defineComponent({
     name: "ThesisUpdateForm",
-    components: { MultilingualTextInput, UriInput, PublisherAutocompleteSearch, OrganisationUnitAutocompleteSearch, Toast, DatePicker, DocumentCommonFields, FlexibleDatePicker, UiInput },
+    components: { MultilingualTextInput, UriInput, PublisherAutocompleteSearch, OrganisationUnitAutocompleteSearch, Toast, DocumentCommonFields, FlexibleDatePicker, UiInput },
     props: {
         presetThesis: {
             type: Object as PropType<Thesis | undefined>,
@@ -461,8 +458,8 @@ export default defineComponent({
         const webOfScienceId = ref(props.presetThesis?.webOfScienceId)
         const numberOfPages = ref(props.presetThesis?.numberOfPages);
         const uris = ref<string[]>(props.presetThesis?.uris as string[]);
-        const topicAcceptanceDate = ref(props.presetThesis?.topicAcceptanceDate as string);
-        const thesisDefenceDate = ref(props.presetThesis?.thesisDefenceDate as string);
+        const topicAcceptanceDate = ref<FlexibleDate | undefined>(props.presetThesis?.topicAcceptanceDate ?? undefined);
+        const thesisDefenceDate = ref<FlexibleDate | undefined>(props.presetThesis?.thesisDefenceDate ?? undefined);
 
         const scientificArea = ref<any>([]);
         const scientificSubArea = ref<any>([]);
@@ -601,8 +598,8 @@ export default defineComponent({
             doi.value = props.presetThesis?.doi;
             openAlexId.value = props.presetThesis?.openAlexId;
             webOfScienceId.value = props.presetThesis?.webOfScienceId;
-            topicAcceptanceDate.value = props.presetThesis?.topicAcceptanceDate as string;
-            thesisDefenceDate.value = props.presetThesis?.thesisDefenceDate as string;
+            topicAcceptanceDate.value = props.presetThesis?.topicAcceptanceDate ?? undefined;
+            thesisDefenceDate.value = props.presetThesis?.thesisDefenceDate ?? undefined;
             printIsbn.value = props.presetThesis?.printISBN as string;
             eIsbn.value = props.presetThesis?.eisbn as string;
             udc.value = props.presetThesis?.udc as string;

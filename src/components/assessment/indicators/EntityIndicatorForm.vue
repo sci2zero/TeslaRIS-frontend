@@ -14,17 +14,16 @@
         </v-row>
         <v-row>
             <v-col cols="6">
-                <date-picker
-                    v-model="fromDate"
+                <flexible-date-picker
+                    v-model="dateFrom"
                     :label="$t('startDateLabel')"
-                    color="primary"
                 />
             </v-col>
             <v-col cols="6">
-                <date-picker
-                    v-model="toDate"
+                <flexible-date-picker
+                    v-model="dateTo"
                     :label="$t('endDateLabel')"
-                    color="primary"
+                    :additional-rules="dateToAfterDateFromRules"
                 />
             </v-col>
         </v-row>
@@ -108,18 +107,18 @@
 <script lang="ts">
 import { defineComponent, watch, type PropType } from 'vue';
 import { ref } from 'vue';
-import { ApplicableEntityType } from '@/models/Common';
+import { ApplicableEntityType, type FlexibleDate } from '@/models/Common';
 import { onMounted } from 'vue';
 import { useValidationUtils } from '@/utils/ValidationUtils';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
 import { IndicatorContentType, type IndicatorResponse, type DocumentIndicator, type EntityIndicatorResponse, type EntityIndicator, type EventIndicator } from '@/models/AssessmentModel';
 import IndicatorService from '@/services/assessment/IndicatorService';
-import DatePicker from '@/components/core/DatePicker.vue';
+import FlexibleDatePicker from '@/components/core/FlexibleDatePicker.vue';
 
 
 export default defineComponent({
     name: "EntityIndicatorForm",
-    components: { DatePicker },
+    components: { FlexibleDatePicker },
     props: {
         presetDocumentIndicator: {
             type: Object as PropType<EntityIndicatorResponse | undefined>,
@@ -204,18 +203,19 @@ export default defineComponent({
         const numericValue = ref<number>(props.presetDocumentIndicator?.numericValue as number);
         const booleanValue = ref<boolean>(props.presetDocumentIndicator?.booleanValue as boolean ?? false);
         const textualValue = ref<string>(props.presetDocumentIndicator?.textualValue as string);
-        const fromDate = ref<string | undefined>(props.presetDocumentIndicator?.fromDate ? props.presetDocumentIndicator.fromDate : undefined);
-        const toDate = ref<string | undefined>(props.presetDocumentIndicator?.toDate ? props.presetDocumentIndicator.toDate : undefined);
+        const dateFrom = ref<FlexibleDate | undefined>(props.presetDocumentIndicator?.dateFrom ?? undefined);
+        const dateTo = ref<FlexibleDate | undefined>(props.presetDocumentIndicator?.dateTo ?? undefined);
 
-        const { requiredFieldRules, requiredSelectionRules, requiredNumericFieldRules } = useValidationUtils();
+        const { requiredFieldRules, requiredSelectionRules, requiredNumericFieldRules, flexibleDateRangeRules } = useValidationUtils();
+        const dateToAfterDateFromRules = flexibleDateRangeRules(() => dateFrom.value, () => dateTo.value);
 
         const submit = () => {
             const entityIndicator: EntityIndicator = {
                 numericValue: numericValue.value,
                 booleanValue: booleanValue.value,
                 textualValue: textualValue.value,
-                fromDate: fromDate.value,
-                toDate: toDate.value,
+                dateFrom: dateFrom.value,
+                dateTo: dateTo.value,
                 indicatorId: selectedIndicator.value?.value as number,
             };
 
@@ -231,8 +231,8 @@ export default defineComponent({
         return {
             isFormValid, inputType,
             numericValue, booleanValue,
-            textualValue, fromDate,
-            toDate, requiredFieldRules,
+            textualValue, dateFrom,
+            dateTo, dateToAfterDateFromRules, requiredFieldRules,
             requiredSelectionRules, submit,
             applicableIndicators, selectedIndicator,
             IndicatorContentType, typeSelectionEnebled,

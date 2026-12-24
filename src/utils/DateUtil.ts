@@ -96,6 +96,10 @@ export const isValidFlexibleDate = (date: FlexibleDate | undefined | null): date
     return DateTime.fromObject({ year: date.year, month: date.month ?? 1, day: date.day ?? 1 }).isValid;
 };
 
+export const isFullFlexibleDate = (date: FlexibleDate | undefined | null): boolean => {
+    return !!date?.year && !!date.month && date.month > 0 && !!date.day && date.day > 0;
+};
+
 export const flexibleDateFromIso = (value: string | undefined | null): FlexibleDate | undefined => {
     if (!value) {
         return undefined;

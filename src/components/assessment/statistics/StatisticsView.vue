@@ -18,7 +18,7 @@ import type { EntityIndicatorResponse } from '@/models/AssessmentModel';
 import StatisticsService from '@/services/StatisticsService';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
 import { useI18n } from 'vue-i18n';
-import { localiseDate } from '@/utils/DateUtil';
+import { compareFlexibleDatesByStart, localiseFlexibleDate } from '@/utils/DateUtil';
 
 
 export default defineComponent({
@@ -82,14 +82,14 @@ export default defineComponent({
             content.value.splice(0);
             
             statisticsEntityIndicators.value.sort((a, b) => {
-                const dateA = a.fromDate;
-                const dateB = b.fromDate;
+                const dateA = a.dateFrom;
+                const dateB = b.dateFrom;
 
                 if (!dateA && !dateB) return 0;
-                if (!dateA) return 1; // nulls go to the end
+                if (!dateA) return 1;
                 if (!dateB) return -1;
 
-                return -dateA.localeCompare(dateB);
+                return compareFlexibleDatesByStart(dateB, dateA);
             });
 
 
@@ -97,7 +97,7 @@ export default defineComponent({
                 if (statisticsEntityIndicator.indicatorResponse.code === getIndicatorForTotalCount()) {
                     title.value = `${returnCurrentLocaleContent(statisticsEntityIndicator.indicatorResponse.title)}: ${statisticsEntityIndicator.numericValue}`;
                 } else {
-                    content.value.push(`${returnCurrentLocaleContent(statisticsEntityIndicator.indicatorResponse.title)}: ${statisticsEntityIndicator.numericValue} (${localiseDate(statisticsEntityIndicator.fromDate)} - ${localiseDate(statisticsEntityIndicator.toDate)}) - ${returnCurrentLocaleContent(statisticsEntityIndicator.indicatorResponse.description)}`);
+                    content.value.push(`${returnCurrentLocaleContent(statisticsEntityIndicator.indicatorResponse.title)}: ${statisticsEntityIndicator.numericValue} (${localiseFlexibleDate(statisticsEntityIndicator.dateFrom)} - ${localiseFlexibleDate(statisticsEntityIndicator.dateTo)}) - ${returnCurrentLocaleContent(statisticsEntityIndicator.indicatorResponse.description)}`);
                 }
             });
         };

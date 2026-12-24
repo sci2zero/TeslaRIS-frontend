@@ -390,8 +390,8 @@ export interface Thesis extends Document {
     publicReviewEndDates?: string[];
     publicReviewEnd?: string;
     isOnPublicReviewPause?: boolean;
-    topicAcceptanceDate: string;
-    thesisDefenceDate: string;
+    topicAcceptanceDate?: FlexibleDate;
+    thesisDefenceDate?: FlexibleDate;
     eisbn?: string;
     printISBN?: string;
     placeOfKeep?: MultilingualContent[],

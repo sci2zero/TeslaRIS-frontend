@@ -72,10 +72,10 @@ import { ref } from 'vue';
 import { EntityIndicatorSource, type PublicationSeriesIndicatorResponse, type EntityIndicatorResponse, IndicatorContentType } from '@/models/AssessmentModel';
 import { returnCurrentLocaleContent } from '@/i18n/MultilingualContentUtil';
 import { useI18n } from 'vue-i18n';
-import { localiseDate } from '@/utils/DateUtil';
+import { compareFlexibleDatesByStart, localiseFlexibleDate } from '@/utils/DateUtil';
 import EntityIndicatorForm from './EntityIndicatorForm.vue';
 import GenericCrudModal from '@/components/core/GenericCrudModal.vue';
-import { ApplicableEntityType } from '@/models/Common';
+import { ApplicableEntityType, type FlexibleDate } from '@/models/Common';
 import EntityIndicatorService from '@/services/assessment/EntityIndicatorService';
 import { getIndicatorSourceTitleFromValueAutoLocale } from '@/i18n/entityIndicatorSource';
 import DocumentFileSubmissionModal from '@/components/documentFile/DocumentFileSubmissionModal.vue';
@@ -115,7 +115,7 @@ export default defineComponent({
         const contents = ref<string[]>([]);
         const entityIndicatorsFiltered = reactive<EntityIndicatorResponse[]>([]);
 
-        const contentMap = ref<Map<string, {value: string, fromDate: string}[]>>(new Map());
+        const contentMap = ref<Map<string, {value: string, dateFrom?: FlexibleDate}[]>>(new Map());
 
         const openedPanel = ref();
 
@@ -164,14 +164,10 @@ export default defineComponent({
                     }
                 });
 
-                contentMap.value.forEach((value) => {
-                    value.sort((a, b) => {
-                        if(!b.fromDate) {
-                            return 1;
-                        }
-
-                        return b.fromDate.localeCompare(a.fromDate);
-                    });
+                contentMap.value.forEach((lines) => {
+                    const [description, ...entries] = lines;
+                    entries.sort((a, b) => compareFlexibleDatesByStart(b.dateFrom, a.dateFrom));
+                    lines.splice(0, lines.length, description, ...entries);
                 });
             }
         };
@@ -179,10 +175,10 @@ export default defineComponent({
         const addToContentMap = (entityIndicator: EntityIndicatorResponse) => {
             const key = buildDisplayTitle(entityIndicator);
             if (!contentMap.value.has(key)) {
-                contentMap.value.set(key, [{value: returnCurrentLocaleContent(entityIndicator.indicatorResponse.description) as string, fromDate: ""}]);
+                contentMap.value.set(key, [{value: returnCurrentLocaleContent(entityIndicator.indicatorResponse.description) as string}]);
             }
 
-            contentMap.value.get(key)?.push({value: `${buildDisplayDate(entityIndicator)} - ${buildDisplayValue(entityIndicator)}`, fromDate: entityIndicator.fromDate as string});
+            contentMap.value.get(key)?.push({value: `${buildDisplayDate(entityIndicator)} - ${buildDisplayValue(entityIndicator)}`, dateFrom: entityIndicator.dateFrom});
         };
 
         const buildDisplayData = (entityIndicator: EntityIndicatorResponse) => {
@@ -215,8 +211,15 @@ export default defineComponent({
 
         const buildDisplayDate = (entityIndicator: EntityIndicatorResponse) => {
             let date = "";
-            if (entityIndicator.fromDate || entityIndicator.toDate) {
-                date = `(${entityIndicator.fromDate ? localiseDate(entityIndicator.fromDate) : "*"} - ${entityIndicator.toDate ? localiseDate(entityIndicator.toDate) : i18n.t("currentLabel")}) `;
+            if (entityIndicator.dateFrom || entityIndicator.dateTo) {
+                const localisedFrom = localiseFlexibleDate(entityIndicator.dateFrom);
+                const localisedTo = localiseFlexibleDate(entityIndicator.dateTo);
+
+                if (localisedFrom && localisedFrom === localisedTo) {
+                    date = `(${localisedFrom}) `;
+                } else {
+                    date = `(${localisedFrom || "*"} - ${localisedTo || i18n.t("currentLabel")}) `;
+                }
             }
 
             return date;
