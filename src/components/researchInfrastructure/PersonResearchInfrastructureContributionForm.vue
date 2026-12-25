@@ -1,10 +1,17 @@
 <template>
     <v-form v-model="isBaseFormValid" class="flex flex-col gap-4" @submit.prevent>
+        <research-infrastructure-autocomplete-search
+            v-if="selectsResearchInfrastructure"
+            v-model="selectedResearchInfrastructure"
+            :label="$t('researchInfrastructureLabel')"
+            required
+        />
         <person-contribution-base
             :basic="false"
             :required="false"
-            allow-external-associate
-            :is-update="presetContribution !== undefined"
+            :allow-external-associate="!fixedPersonId"
+            :lock-search-field="!!fixedPersonId"
+            :is-update="presetContribution !== undefined || !!fixedPersonId"
             :preset-contribution-value="contribution"
             @set-input="contribution = $event"
         />
@@ -25,6 +32,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import UiInput from '@/components/ui/input/Input.vue';
 import PersonContributionBase from '@/components/core/PersonContributionBase.vue';
+import ResearchInfrastructureAutocompleteSearch from '@/components/researchInfrastructure/ResearchInfrastructureAutocompleteSearch.vue';
 import { getPersonResearchInfrastructureContributionTypesForGivenLocale } from '@/i18n/personResearchInfrastructureContributionType';
 import {
     PersonResearchInfrastructureContributionType,
@@ -34,6 +42,7 @@ import {
 const props = defineProps<{
     presetContribution?: PersonResearchInfrastructureContribution;
     nextOrderNumber?: number;
+    fixedPersonId?: number;
 }>();
 
 const emit = defineEmits<{
@@ -60,7 +69,21 @@ const contribution = ref<any>(props.presetContribution ? {
     dateTo: props.presetContribution.dateTo,
     researchAreas: props.presetContribution.researchAreas,
     researchAreasId: props.presetContribution.researchAreas?.map(researchArea => researchArea.id)
+} : props.fixedPersonId ? {
+    personId: props.fixedPersonId,
+    description: [],
+    affiliationStatement: [],
+    selectedOtherName: [],
+    institutionIds: []
 } : {});
+
+const selectsResearchInfrastructure = computed(() => !!props.fixedPersonId && !props.presetContribution);
+
+const selectedResearchInfrastructure = ref<{ title: string, value: number }>({ title: "", value: -1 });
+
+const researchInfrastructureId = computed(() =>
+    selectedResearchInfrastructure.value?.value > 0 ? selectedResearchInfrastructure.value.value : undefined
+);
 
 const contributionType = ref<PersonResearchInfrastructureContributionType>(
     props.presetContribution?.contributionType ?? PersonResearchInfrastructureContributionType.USER
@@ -77,7 +100,9 @@ const hasContributor = computed(() => {
     return hasPerson || hasTypedName;
 });
 
-const isFormValid = computed(() => isBaseFormValid.value && hasContributor.value);
+const isFormValid = computed(() =>
+    isBaseFormValid.value && hasContributor.value && (!selectsResearchInfrastructure.value || !!researchInfrastructureId.value)
+);
 
 const submit = () => {
     const otherName = contribution.value.selectedOtherName;
@@ -98,7 +123,8 @@ const submit = () => {
         researchAreasId: contribution.value.researchAreasId ?? [],
         dateFrom: contribution.value.dateFrom || undefined,
         dateTo: contribution.value.dateTo || undefined,
-        contributionType: contributionType.value
+        contributionType: contributionType.value,
+        researchInfrastructureId: selectsResearchInfrastructure.value ? researchInfrastructureId.value : undefined
     } as PersonResearchInfrastructureContribution;
 
     if (props.presetContribution) {
