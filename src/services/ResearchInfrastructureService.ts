@@ -156,6 +156,10 @@ export class ResearchInfrastructureService extends BaseService {
     return super.sendRequest(axios.get, `research-infrastructure/${researchInfrastructureId}/person-contribution`);
   }
 
+  async readContributionsForPerson(personId: number): Promise<AxiosResponse<PersonResearchInfrastructureContribution[]>> {
+    return super.sendRequest(axios.get, `person/${personId}/research-infrastructure-contribution`);
+  }
+
   async addPersonContribution(researchInfrastructureId: number, body: PersonResearchInfrastructureContribution): Promise<AxiosResponse<PersonResearchInfrastructureContribution>> {
     return super.sendRequest(axios.post, `research-infrastructure/${researchInfrastructureId}/person-contribution`, body, ResearchInfrastructureService.idempotencyKey);
   }

@@ -188,6 +188,9 @@ export interface PersonResearchInfrastructureContribution extends PersonContribu
     isMainContributor?: boolean;
     isInvitedContributor?: boolean;
     proofs?: DocumentFileResponse[];
+    researchInfrastructureId?: number;
+    researchInfrastructureName?: MultilingualContent[];
+    researchInfrastructureKind?: ResearchInfrastructureKind;
 }
 
 export enum OrganisationUnitResearchInfrastructureContributionType {
