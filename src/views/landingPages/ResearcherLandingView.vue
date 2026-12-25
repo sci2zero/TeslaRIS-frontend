@@ -202,6 +202,9 @@
             <v-tab value="additionalInfo">
                 {{ $t("additionalInfoLabel") }}
             </v-tab>
+            <v-tab value="researchInfrastructures">
+                {{ $t("researchInfrastructureLabel") }}
+            </v-tab>
             <v-tab v-show="personIndicators && personIndicators.length > 0" value="indicators">
                 {{ $t("indicatorListLabel") }}
             </v-tab>
@@ -357,6 +360,16 @@
                     @identifiers-updated="fetchIdentifiers"
                     @add-involvement="addInvolvement"
                 />
+            </v-tabs-window-item>
+            <v-tabs-window-item value="researchInfrastructures">
+                <div v-if="person?.id" class="mt-4 space-y-4">
+                    <person-research-infrastructure-contributions-table-component
+                        :person-id="person.id"
+                        :can-edit="canEdit" />
+                    <research-infrastructure-skill-list
+                        :person-id="person.id"
+                        :can-edit="canEdit" />
+                </div>
             </v-tabs-window-item>
             <v-tabs-window-item value="indicators">
                 <div class="mt-4">
@@ -536,12 +549,14 @@ import DataQualityTabsComponent from '@/components/core/revisions/DataQualityTab
 import { UiButton } from '@/components/ui/button';
 import { useCrisContextInformation } from '@/composables/useCrisContextInformation';
 import ResearcherAdditionalInfoTab from '@/components/researcher/landing/ResearcherAdditionalInfoTab.vue';
+import PersonResearchInfrastructureContributionsTableComponent from '@/components/researchInfrastructure/PersonResearchInfrastructureContributionsTableComponent.vue';
+import ResearchInfrastructureSkillList from '@/components/researchInfrastructure/ResearchInfrastructureSkillList.vue';
 import LandingPageLayout from '@/components/landing/LandingPageLayout.vue';
 import UiCheckbox from '@/components/ui/checkbox/Checkbox.vue';
 
 export default defineComponent({
     name: "ResearcherLandingPage",
-    components: { FeaturedIdentifiers, PublicationTypeFilter, LandingPageLayout, PublicationTableComponent, Toast, GenericCrudModal, PersonOtherNameModal, PersistentQuestionDialog, PersonAssessmentsView, AddPublicationMenu, LandingSectionCard, IndicatorsSection, SearchBarComponent, PersonVisualizations, EntityLandingHeader, LandingMetaItem, IdentifierLink, LocalizedLink, PersonProfileImage, ResearcherFeaturedIndicators, RevisionHistoryTableComponent, DataQualityTabsComponent, UiButton, ResearcherAdditionalInfoTab, ProjectTableComponent, ProjectStatusFilter, UiCheckbox },
+    components: { FeaturedIdentifiers, PublicationTypeFilter, LandingPageLayout, PublicationTableComponent, Toast, GenericCrudModal, PersonOtherNameModal, PersistentQuestionDialog, PersonAssessmentsView, AddPublicationMenu, LandingSectionCard, IndicatorsSection, SearchBarComponent, PersonVisualizations, EntityLandingHeader, LandingMetaItem, IdentifierLink, LocalizedLink, PersonProfileImage, ResearcherFeaturedIndicators, RevisionHistoryTableComponent, DataQualityTabsComponent, UiButton, ResearcherAdditionalInfoTab, ProjectTableComponent, ProjectStatusFilter, UiCheckbox, PersonResearchInfrastructureContributionsTableComponent, ResearchInfrastructureSkillList },
     setup() {
         const currentTab = ref("additionalInfo");
 
